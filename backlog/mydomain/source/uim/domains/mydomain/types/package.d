@@ -1,1 +1,0 @@
-module uim.domains.mydomain.types;

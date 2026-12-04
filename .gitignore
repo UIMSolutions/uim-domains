@@ -8,3 +8,4 @@ __dummy.html
 *.lst
 .vscode/launch.json
 dub.selections.json
+.yamlink/
