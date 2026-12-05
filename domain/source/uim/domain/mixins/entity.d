@@ -63,7 +63,7 @@ mixin template EntityMixin(Tid) {
         }
 
         if (!result.isObject) {
-            throw new JSONException("Expected JSON object for TenantEntity");
+            throw new JSONException("Expected JSON object for EntityMixin");
         }
 
         return result

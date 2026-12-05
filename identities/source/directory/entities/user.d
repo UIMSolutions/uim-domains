@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.directory.domain.entities.user;
+module uim.identities.directory.entities.user;
 
 import uim.identities.directory;
 
@@ -15,7 +15,7 @@ mixin(ShowModule!());
 /// Plain data: no serialization code (see helpers.codec), behaviour lives in
 /// the domain services (passwords, lockout, schemas).
 struct DirectoryUser {
-  mixin TenantEntity!DirectoryUserId;
+  mixin EntityMixin!DirectoryUserId;
 
   string userName; /// unique per tenant (case-insensitive)
   string externalId; /// id in the provisioning source, unique if set

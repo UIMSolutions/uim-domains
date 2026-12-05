@@ -11,7 +11,7 @@ mixin(ShowModule!());
 
 @safe:
 
-mixin template TenantEntity(TId) {
+mixin template EntityMixin(TId) {
 
   TenantId tenantId; // required for multi-tenancy support
   TId id; // unique identifier for the entity
@@ -99,7 +99,7 @@ mixin template TenantEntity(TId) {
 
   Json entityFromJson(Json json) {
     if (!json.isObject) {
-      throw new JSONException("Expected JSON object for TenantEntity");
+      throw new JSONException("Expected JSON object for EntityMixin");
     }
     id = json.getString("id");
     tenantId = TenantId(json.getString("tenantId"));
@@ -127,7 +127,7 @@ mixin template TenantEntity(TId) {
 //   }
 
 //   struct TestEntity {
-//     mixin TenantEntity!TestId;
+//     mixin EntityMixin!TestId;
 
 //     string name;
 //     string description;

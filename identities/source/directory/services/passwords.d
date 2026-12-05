@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Password rules: policy validation, strength classification and expiry.
-module uim.identities.directory.domain.services.passwords;
+module uim.identities.directory.services.passwords;
 
 import std.ascii : isUpper, isLower, isDigit, isAlphaNum;
 import std.uni : toLower;

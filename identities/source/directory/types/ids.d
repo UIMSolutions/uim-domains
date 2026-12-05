@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Strongly typed identifiers of the Identity Directory aggregates.
 /// (TenantId and UserId — the acting user — come from uim-framework.)
-module uim.identities.directory.domain.types.ids;
+module uim.identities.directory.types.ids;
 
 import uim.identities.directory;
 

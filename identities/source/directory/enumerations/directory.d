@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations of users, groups and custom schemas.
-module uim.identities.directory.domain.enumerations.directory;
+module uim.identities.directory.enumerations.directory;
 
 import uim.identities.directory;
 

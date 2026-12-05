@@ -9,7 +9,7 @@
 ///
 ///   userType eq "employee" and (title co "sales" or emails[type eq "work" and value ew "@example.com"])
 ///   not (active eq false) · name.familyName sw "D" · externalId pr · meta.lastModified gt "2026-01-01T00:00:00Z"
-module uim.identities.directory.domain.services.filters;
+module uim.identities.directory.services.filters;
 
 import std.ascii : isAlphaNum, isWhite, isDigit;
 import std.uni : toLower, icmp;

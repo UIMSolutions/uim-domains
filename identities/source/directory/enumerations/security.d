@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations of credentials, API clients and the audit log.
-module uim.identities.directory.domain.enumerations.security;
+module uim.identities.directory.enumerations.security;
 
 import uim.identities.directory;
 

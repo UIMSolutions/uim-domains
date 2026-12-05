@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.directory.domain.entities.schema;
+module uim.identities.directory.entities.schema;
 
 import uim.identities.directory;
 
@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A custom schema extending users or groups with additional attributes
 /// (SCIM schema extension, e.g. "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User").
 struct CustomSchema {
-  mixin TenantEntity!SchemaId;
+  mixin EntityMixin!SchemaId;
 
   string urn; /// unique schema URN (SCIM schema id)
   string name; /// unique short name

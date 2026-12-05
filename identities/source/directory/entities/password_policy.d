@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.directory.domain.entities.password_policy;
+module uim.identities.directory.entities.password_policy;
 
 import uim.identities.directory;
 
@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// Password and sign-in rules. Exactly one policy per tenant is the default;
 /// users may reference another policy by name.
 struct PasswordPolicy {
-  mixin TenantEntity!PasswordPolicyId;
+  mixin EntityMixin!PasswordPolicyId;
 
   string name; /// unique per tenant
   string description;

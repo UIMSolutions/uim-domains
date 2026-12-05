@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Naming, e-mail, URN, scope and attribute-name rules.
-module uim.identities.directory.domain.services.names;
+module uim.identities.directory.services.names;
 
 import std.ascii : isAlpha, isAlphaNum, isDigit;
 import std.uni : icmp;

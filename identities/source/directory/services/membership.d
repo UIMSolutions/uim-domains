@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Group nesting rules: cycle detection and transitive memberships.
-module uim.identities.directory.domain.services.membership;
+module uim.identities.directory.services.membership;
 
 import uim.identities.directory;
 

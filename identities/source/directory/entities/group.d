@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.directory.domain.entities.group;
+module uim.identities.directory.entities.group;
 
 import uim.identities.directory;
 
@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A group of users (SCIM 2.0 group). Nested groups may contain other groups,
 /// dynamic groups compute their members from a membership rule.
 struct DirectoryGroup {
-  mixin TenantEntity!GroupId;
+  mixin EntityMixin!GroupId;
 
   string displayName; /// unique per tenant (case-insensitive)
   string externalId;

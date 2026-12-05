@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.directory.domain.entities.api_client;
+module uim.identities.directory.entities.api_client;
 
 import uim.identities.directory;
 import std.internal.entropy;
@@ -16,7 +16,7 @@ mixin(ShowModule!());
 /// Only a hash of the secret is stored; the secret is shown once on creation
 /// and on rotation.
 struct ApiClient {
-  mixin TenantEntity!ApiClientId;
+  mixin EntityMixin!ApiClientId;
 
   string name; /// unique per tenant
   string description;

@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Generic accessor over the aggregates: the display name.
-module uim.identities.directory.domain.services.scoping;
+module uim.identities.directory.services.scoping;
 
 import uim.identities.directory;
 

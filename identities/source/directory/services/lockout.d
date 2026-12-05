@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Sign-in state machine: failed attempts, lockout and automatic unlock.
-module uim.identities.directory.domain.services.lockout;
+module uim.identities.directory.services.lockout;
 
 import uim.identities.directory;
 
