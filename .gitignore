@@ -9,3 +9,5 @@ __dummy.html
 .vscode/launch.json
 dub.selections.json
 .yamlink/
+domain/build/libuim-platform-domain.a
+uim-domains-test-library

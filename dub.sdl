@@ -8,13 +8,14 @@ license "Apache-2.0"
 // Target
 targetType "library"
 targetName "uim-domains"
+targetPath "build"
 
 // External dependencies
 dependency "dlib" version="~>1.4.1"
 dependency "colored" version="~>0.0.31"
-dependency "vibe-d" version="~>0.10.3"
+dependency "vibe-d" version="~>0.10.7"
 dependency "dyaml" version="~>0.10.0"
-dependency "uim-framework" version="~>26.11.1"
+dependency "uim-framework" version="~>26.12.1"
 
 // uim dependencies
 dependency ":domain" version="*"
