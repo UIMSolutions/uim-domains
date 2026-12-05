@@ -76,12 +76,23 @@ mixin template EntityMixin(Tid) {
     }
     // #endregion convert
 
-    void fromJson(Json json) {
-        id = Tid.fromJson(json.getString("id"));
-        tenantId = TenantId.fromJson(json.getString("tenantId"));
-        createdAt = SysTime.fromJson(json.getString("createdAt"));
-        createdBy = UserId.fromJson(json.getString("createdBy"));
-        updatedAt = SysTime.fromJson(json.getString("updatedAt"));
-        updatedBy = UserId.fromJson(json.getString("updatedBy"));
+    void entityFromJson(Json json) {
+        id.value = json.getString("id");
+        tenantId.value = json.getString("tenantId");
+        createdAt = SysTime.fromISOExtString(json.getString("createdAt"));
+        createdBy.value = json.getString("createdBy");
+        updatedAt = SysTime.fromISOExtString(json.getString("updatedAt"));
+        updatedBy.value = json.getString("updatedBy");
     }
 }
+
+    T entityFromJson(T)(T entity, Json json) {
+        entity.id.value = json.getString("id");
+        entity.tenantId.value = json.getString("tenantId");
+        entity.createdAt = SysTime.fromISOExtString(json.getString("createdAt"));
+        entity.createdBy.value = json.getString("createdBy");
+        entity.updatedAt = SysTime.fromISOExtString(json.getString("updatedAt"));
+        entity.updatedBy.value = json.getString("updatedBy");
+        return entity;
+    }
+

@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 /// Represents a user identifier.
 struct UserId {
-    mixin IdTemplate!UserId;
+    mixin idMixin!UserId;
 }
 UserId[] toUserId(string[] ids) 
     => ids.map!UserId.array;

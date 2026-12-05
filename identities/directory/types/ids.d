@@ -13,9 +13,9 @@ mixin(ShowModule!());
 
 @safe:
 
-struct DirectoryUserId { mixin(IdTemplate); }
-struct GroupId { mixin(IdTemplate); }
-struct SchemaId { mixin(IdTemplate); }
-struct PasswordPolicyId { mixin(IdTemplate); }
-struct ApiClientId { mixin(IdTemplate); }
-struct AuditEventId { mixin(IdTemplate); }
+struct DirectoryUserId { mixin(idMixin); }
+struct GroupId { mixin(idMixin); }
+struct SchemaId { mixin(idMixin); }
+struct PasswordPolicyId { mixin(idMixin); }
+struct ApiClientId { mixin(idMixin); }
+struct AuditEventId { mixin(idMixin); }

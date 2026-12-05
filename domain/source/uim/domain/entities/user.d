@@ -30,17 +30,12 @@ struct User {
 
     static User fromJson(Json json) {
         auto u = User();
-        u.id = UserId.fromJson(json.get("id"));
-        u.tenantId = TenantId.fromJson(json.get("tenantId"));
-        u.createdAt = SysTime.fromJson(json.get("createdAt"));
-        u.createdBy = UserId.fromJson(json.get("createdBy"));
-        u.updatedAt = SysTime.fromJson(json.get("updatedAt"));
-        u.updatedBy = UserId.fromJson(json.get("updatedBy"));
-        u.userName = json.get("userName").str;
-        u.email = json.get("email").str;
-        u.displayName = json.get("displayName").str;
-        u.firstName = json.get("firstName").str;
-        u.lastName = json.get("lastName").str;
+        u.entityFromJson(json);
+        u.userName = json.getString("userName");
+        u.email = json.getString("email");
+        u.displayName = json.getString("displayName");
+        u.firstName = json.getString("firstName");
+        u.lastName = json.getString("lastName");
         return u;
     }
 }

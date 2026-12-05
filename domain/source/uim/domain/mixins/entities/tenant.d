@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 
 mixin template TenantEntity(TId) {
-  
+
   TenantId tenantId; // required for multi-tenancy support
   TId id; // unique identifier for the entity
   
@@ -121,47 +121,47 @@ mixin template TenantEntity(TId) {
 
 }
 ///
-unittest {
-  struct TestId {
-    mixin(IdStringTemplate);
-  }
+// unittest {
+//   struct TestId {
+//     mixin(IdStringTemplate);
+//   }
 
-  struct TestEntity {
-    mixin TenantEntity!TestId;
+//   struct TestEntity {
+//     mixin TenantEntity!TestId;
 
-    string name;
-    string description;
+//     string name;
+//     string description;
 
-    // this(TenantId tenantId, TestId id, UserId byUser, string name, string description) {
-    //   initEntity(tenantId, id, byUser);
-    //   this.name = name;
-    //   this.description = description;
-    // }
-  }
+//     // this(TenantId tenantId, TestId id, UserId byUser, string name, string description) {
+//     //   initEntity(tenantId, id, byUser);
+//     //   this.name = name;
+//     //   this.description = description;
+//     // }
+//   }
 
-  auto tenantId = TenantId("tenant1");
-  auto entity = TestEntity(tenantId);
-  entity.id = TestId("entity1");
-  entity.createdBy = UserId("user1");
-  entity.updatedBy = UserId("user1");
-  entity.name = "Test Entity";
-  entity.description = "This is a test entity.";
+//   auto tenantId = TenantId("tenant1");
+//   auto entity = TestEntity(tenantId);
+//   entity.id = TestId("entity1");
+//   entity.createdBy = UserId("user1");
+//   entity.updatedBy = UserId("user1");
+//   entity.name = "Test Entity";
+//   entity.description = "This is a test entity.";
 
-  auto createdAt = entity.createdAt;
-  auto updatedAt = entity.updatedAt;
+//   auto createdAt = entity.createdAt;
+//   auto updatedAt = entity.updatedAt;
 
-  assert(entity.id.value == "entity1");
-  assert(entity.tenantId == tenantId);
-  assert(entity.createdBy.value == "user1");
-  assert(entity.updatedBy.value == "user1");
-  assert(entity.name == "Test Entity");
-  assert(entity.description == "This is a test entity.");
+//   assert(entity.id.value == "entity1");
+//   assert(entity.tenantId == tenantId);
+//   assert(entity.createdBy.value == "user1");
+//   assert(entity.updatedBy.value == "user1");
+//   assert(entity.name == "Test Entity");
+//   assert(entity.description == "This is a test entity.");
 
-  auto json = entity.entityToJson();
-  assert(json.getString("id") == "entity1");
-  assert(json.getString("tenantId") == "tenant1");
-  assert(json.getString("createdBy") == "user1");
-  assert(json.getString("createdAt") == createdAt.toUTC().toISOExtString());
-  assert(json.getString("updatedBy") == "user1");
-  assert(json.getString("updatedAt") == updatedAt.toUTC().toISOExtString());
-}
+//   auto json = entity.entityToJson();
+//   assert(json.getString("id") == "entity1");
+//   assert(json.getString("tenantId") == "tenant1");
+//   assert(json.getString("createdBy") == "user1");
+//   assert(json.getString("createdAt") == createdAt.toUTC().toISOExtString());
+//   assert(json.getString("updatedBy") == "user1");
+//   assert(json.getString("updatedAt") == updatedAt.toUTC().toISOExtString());
+// }

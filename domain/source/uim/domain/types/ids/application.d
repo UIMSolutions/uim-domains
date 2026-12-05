@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 
 struct ApplicationId {
-    mixin IdTemplate!ApplicationId;
+    mixin idMixin!ApplicationId;
 }
 ApplicationId[] toApplicationId(string[] ids)
     => ids.map!ApplicationId.array;

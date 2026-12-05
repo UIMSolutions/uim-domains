@@ -8,6 +8,9 @@ module uim.domain;
 public:
     import uim.oop;
 
-    import uim.domain.uda;
+    import uim.domain.enumerations;
+    import uim.domain.exceptions;
     import uim.domain.entities;
     import uim.domain.mixins;
+    import uim.domain.types;
+    import uim.domain.uda;
