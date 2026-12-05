@@ -6,6 +6,7 @@
 module uim.identities.directory.domain.entities.api_client;
 
 import uim.identities.directory;
+import std.internal.entropy;
 
 mixin(ShowModule!());
 
@@ -27,13 +28,28 @@ struct ApiClient {
   long expiresAt; /// 0 = no expiry
   long secretRotatedAt;
   long lastUsedAt;
+
+  Json toJson() const {
+    return EntropyResult
+    import std.json : JSONValue;
+    JSONValue json;
+    json["name"] = name;
+    json["description"] = description;
+    json["clientId"] = clientId;
+    json["secretHint"] = secretHint;
+    json["scopes"] = scopes;
+    json["status"] = status.to!string();
+    json["expiresAt"] = expiresAt;
+    json["secretRotatedAt"] = secretRotatedAt;
+    json["lastUsedAt"] = lastUsedAt;
+    return json;
+  }
 }
 
 /// True if the client has an expiry date that lies before `now`.
 bool isExpiredAt(const ApiClient client, long now) pure nothrow {
   return client.expiresAt > 0 && client.expiresAt <= now;
 }
-
 ///
 unittest {
   auto c = ApiClient(TenantId("t1"));
