@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.identities.authorization.entities.policy;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

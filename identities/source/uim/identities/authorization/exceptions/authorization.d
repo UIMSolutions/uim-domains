@@ -7,7 +7,7 @@
 /// protocol (HTTP status, OData error, CLI exit code, GUI dialog).
 module uim.identities.authorization.exceptions.authorization;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

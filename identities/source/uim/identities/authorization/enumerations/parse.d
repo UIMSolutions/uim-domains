@@ -8,7 +8,7 @@ module uim.identities.authorization.enumerations.parse;
 
 import std.traits : EnumMembers;
 import std.uni : icmp;
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

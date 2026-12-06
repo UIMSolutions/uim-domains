@@ -6,7 +6,7 @@
 /// Business enumerations of the authorization domain.
 module uim.identities.authorization.enumerations.authorization;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

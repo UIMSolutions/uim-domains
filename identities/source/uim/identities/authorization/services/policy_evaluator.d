@@ -7,7 +7,7 @@
 module uim.identities.authorization.services.policy_evaluator;
 
 import std.uni : icmp;
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

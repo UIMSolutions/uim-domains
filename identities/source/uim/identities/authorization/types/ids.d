@@ -6,7 +6,7 @@
 /// Typed identifiers (no accidental mix-up of policy and application ids).
 module uim.identities.authorization.types.ids;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

@@ -6,7 +6,7 @@
 /// Time values. Entities store timestamps as std time (hnsecs since 0001-01-01 UTC).
 module uim.identities.authorization.types.time;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

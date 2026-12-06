@@ -6,7 +6,7 @@
 /// The base policies every application gets (AMS "base policies").
 module uim.identities.authorization.services.base_policies;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

@@ -6,7 +6,7 @@
 /// Value helpers for the attributes of an authorization request.
 module uim.identities.authorization.types.attributes;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 

@@ -10,7 +10,7 @@
 /// Values may be quoted with ' or " if they contain ';'.
 module uim.identities.authorization.types.condition;
 
-import neko.services.authorization;
+import uim.identities.authorization;
 
 mixin(ShowModule!());
 
