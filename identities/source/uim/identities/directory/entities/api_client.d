@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.identities.directory.entities.api_client;
 
+import uim.domain;
 import uim.identities.directory;
 import std.internal.entropy;
 
@@ -25,24 +26,37 @@ struct ApiClient {
   string secretHint; /// last characters of the current secret
   string[] scopes;
   ApiClientStatus status = ApiClientStatus.active;
-  long expiresAt; /// 0 = no expiry
-  long secretRotatedAt;
-  long lastUsedAt;
+  SysTime expiresAt; /// 
+  SysTime secretRotatedAt;
+  SysTime lastUsedAt;
 
   Json toJson() const {
-    return EntropyResult
-    import std.json : JSONValue;
-    JSONValue json;
-    json["name"] = name;
-    json["description"] = description;
-    json["clientId"] = clientId;
-    json["secretHint"] = secretHint;
-    json["scopes"] = scopes;
-    json["status"] = status.to!string();
-    json["expiresAt"] = expiresAt;
-    json["secretRotatedAt"] = secretRotatedAt;
-    json["lastUsedAt"] = lastUsedAt;
-    return json;
+    return entityToJson()
+      .set("name", name)
+      .set("description", description)
+      .set("clientId", clientId)
+      .set("secretHint", secretHint)
+      .set("scopes", scopes.toJson)
+      .set("status", status.to!string())
+      .set("expiresAt", expiresAt.toJson)
+      .set("secretRotatedAt", secretRotatedAt.toJson)
+      .set("lastUsedAt", lastUsedAt.toJson);
+  }
+
+  static ApiClient fromJsom(Json json) {
+    auto result = ApiClient();
+    result.entityFromJsom(json);
+    result.name = json.getString("name");
+    result.description = json.getString("description");
+    result.clientId = json.getString("clientId");
+    result.secretHint = json.getString("secretHint");
+    result.scopes = json.getArray("scopes").map!getString.array;;
+    result.status = json.getString("status").to!ApiClientStatus;
+    result.expiresAt = SysTime.fromISOExtString(json.getString("expiresAt"));
+    result.secretRotatedAt = SysTime.fromISOExtString(json.getString("secretRotatedAt"));
+    result.lastUsedAt = SysTime.fromISOExtString(json.getString("lastUsedAt"));
+
+    return result;
   }
 }
 

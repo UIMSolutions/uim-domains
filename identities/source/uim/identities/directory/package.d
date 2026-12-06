@@ -6,10 +6,11 @@
 /// Domain layer (core logic) of the Identity Directory service.
 module uim.identities.directory;
 
-public {
+public:
+  import uim.domain;
+
   import uim.identities.directory.entities;
   import uim.identities.directory.enumerations;
   import uim.identities.directory.exceptions;
   import uim.identities.directory.services;
   import uim.identities.directory.types;
-}

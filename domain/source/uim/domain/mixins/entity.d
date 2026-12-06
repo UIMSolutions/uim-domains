@@ -86,13 +86,12 @@ mixin template EntityMixin(Tid) {
     }
 }
 
-    T entityFromJson(T)(T entity, Json json) {
-        entity.id.value = json.getString("id");
-        entity.tenantId.value = json.getString("tenantId");
-        entity.createdAt = SysTime.fromISOExtString(json.getString("createdAt"));
-        entity.createdBy.value = json.getString("createdBy");
-        entity.updatedAt = SysTime.fromISOExtString(json.getString("updatedAt"));
-        entity.updatedBy.value = json.getString("updatedBy");
-        return entity;
-    }
-
+// T entityFromJson(T)(T entity, Json json) {
+    // entity.id.value = json.getString("id");
+    // entity.tenantId.value = json.getString("tenantId");
+    // entity.createdAt = SysTime.fromISOExtString(json.getString("createdAt"));
+    // entity.createdBy.value = json.getString("createdBy");
+    // entity.updatedAt = SysTime.fromISOExtString(json.getString("updatedAt"));
+    // entity.updatedBy.value = json.getString("updatedBy");
+    // return entity;
+// }
