@@ -6,3 +6,20 @@ import uim.domain;
 string newResourceId() @trusted {
   return randomUUID().toString;
 }
+
+string EnumSwitch(string enumType, string defaultvalue, bool ignoreCase = true) {
+    return `
+    switch (`
+        ~ (ignoreCase ? "value.toLower()" : "value") ~ `) {
+        static foreach (member; __traits(allMembers, `
+        ~ enumType ~ `)) {
+    case `
+        ~ (ignoreCase ? "member.toLower()" : "member") ~ `:
+            return __traits(getMember, `
+        ~ enumType ~ `, member);
+        }
+    default:
+        return `
+        ~ enumType ~ `.` ~ defaultvalue ~ `;
+    }`;
+}
