@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 /// Assignment of a policy to a user or a group, optionally time bound.
 struct PolicyAssignment {
-  mixin TenantEntity!PolicyAssignmentId;
+  mixin EntityMixin!PolicyAssignmentId;
 
   PolicyId policyId;
   PrincipalType principalType = PrincipalType.user;

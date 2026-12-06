@@ -1,4 +1,4 @@
-name "uim-domains"
+name "identities"
 description "An domain-driven framework for D programming language. It provides a set of tools and libraries to build applications based on the principles of Domain-Driven Design (DDD)."
 homepage "https://www.sueel.de/uim/framework"
 authors "Ozan Nurettin Süel" "UI Manufaktur"
@@ -10,22 +10,32 @@ targetType "library"
 targetName "uim-domains"
 targetPath "build"
 
-// External dependencies
-dependency "dlib" version="~>1.4.1"
-dependency "colored" version="~>0.0.31"
-dependency "vibe-d" version="~>0.10.7"
-dependency "dyaml" version="~>0.10.0"
-dependency "uim-framework" version="~>26.12.1"
+// Dependencies
+dependency "uim-domains:domain" path=".."
 
-// uim dependencies
-dependency ":domain" version="*"
-// dependency ":hcm" version="*"
-
-sourceFiles "./source/uim/domains/*"
-
-// Subpackages
-// subPackage "hcm"
-subPackage "domain"
+configuration "default" {
+	targetType "library"
+}
+configuration "modules" {
+	targetType "library"
+	versions "show_module"
+}
+configuration "tests" {
+	targetType "library"
+	versions "show_module" "show_test"
+}
+configuration "inits" {
+	targetType "library"
+	versions "show_module" "show_init"
+}
+configuration "calls" {
+	targetType "library"
+	versions "show_module" "show_test" "show_function"
+}
+configuration "verbose" {
+	targetType "library"
+	versions "show_module" "show_test" "show_init" "show_function"
+}
 
 buildRequirements "allowWarnings" "silenceDeprecations"
 buildOptions "ignoreDeprecations" "debugInfo"

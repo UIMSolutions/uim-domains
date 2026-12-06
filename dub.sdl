@@ -19,6 +19,7 @@ dependency "uim-framework" version="~>26.12.1"
 
 // uim dependencies
 dependency ":domain" version="*"
+dependency ":identities" version="*"
 // dependency ":hcm" version="*"
 
 sourceFiles "./source/uim/domains/*"
@@ -26,6 +27,7 @@ sourceFiles "./source/uim/domains/*"
 // Subpackages
 // subPackage "hcm"
 subPackage "domain"
+subPackage "identities"
 
 buildRequirements "allowWarnings" "silenceDeprecations"
 buildOptions "ignoreDeprecations" "debugInfo"

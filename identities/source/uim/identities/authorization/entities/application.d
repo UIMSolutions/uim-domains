@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// An application whose authorizations are managed by the service (AMS
 /// "application"). Policies and APIs always belong to exactly one application.
 struct ManagedApplication {
-  mixin TenantEntity!ManagedApplicationId;
+  mixin EntityMixin!ManagedApplicationId;
 
   string name; /// unique per tenant, e.g. "incident-management"
   string organizationId = "global";

@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// An authorization check that was answered — the decision log (audit trail)
 /// of the runtime evaluation. Immutable once written.
 struct DecisionRecord {
-  mixin TenantEntity!DecisionRecordId;
+  mixin EntityMixin!DecisionRecordId;
 
   string principalId;
   string[] groups;

@@ -20,7 +20,7 @@ mixin(ShowModule!());
 ///    conditions are fixed (derive a custom policy to restrict them)
 ///  - disabled policies never grant access
 struct AuthorizationPolicy {
-  mixin TenantEntity!PolicyId;
+  mixin EntityMixin!PolicyId;
 
   ManagedApplicationId applicationId;
   string name; /// unique per application

@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 /// An API of an application (endpoint + operations) that policies protect.
 struct ApplicationApi {
-  mixin TenantEntity!ApplicationApiId;
+  mixin EntityMixin!ApplicationApiId;
 
   ManagedApplicationId applicationId;
   string name; /// unique per application

@@ -13,26 +13,21 @@ mixin(ShowModule!());
 @safe:
 
 struct ManagedApplicationId {
-  mixin(IdTemplate);
+  mixin idMixin!ManagedApplicationId;
 }
 
 struct ApplicationApiId {
-  mixin(IdTemplate);
+  mixin idMixin!ApplicationApiId;
 }
 
 struct PolicyId {
-  mixin(IdTemplate);
+  mixin idMixin!PolicyId;
 }
 
 struct PolicyAssignmentId {
-  mixin(IdTemplate);
+  mixin idMixin!PolicyAssignmentId;
 }
 
 struct DecisionRecordId {
-  mixin(IdTemplate);
-}
-
-/// A new random resource id.
-string newResourceId() @trusted {
-  return randomUUID().toString;
+  mixin idMixin!DecisionRecordId;
 }

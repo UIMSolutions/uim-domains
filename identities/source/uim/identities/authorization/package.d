@@ -8,6 +8,8 @@
 module uim.identities.authorization;
 
 public {
+  import uim.domain;
+  
   import uim.identities.authorization.types;
   import uim.identities.authorization.enumerations;
   import uim.identities.authorization.exceptions;
