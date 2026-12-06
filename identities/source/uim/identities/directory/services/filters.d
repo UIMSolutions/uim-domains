@@ -19,6 +19,27 @@ mixin(ShowModule!());
 
 @safe:
 
+/// Text of a JSON scalar as used by SCIM comparisons (empty for null/undefined).
+private string jsonText(Json value) {
+  switch (value.type) {
+  case Json.Type.string:
+    return value.get!string;
+  case Json.Type.undefined:
+  case Json.Type.null_:
+    return "";
+  default:
+    return value.toString;
+  }
+}
+
+/// Boolean value of a JSON bool or "true"/"false" text; `fallback` otherwise.
+private bool jsonBool(Json value, bool fallback) {
+  if (value.type == Json.Type.bool_)
+    return value.get!bool;
+  auto text = jsonText(value).toLower;
+  return text == "true" ? true : text == "false" ? false : fallback;
+}
+
 /// Node of a parsed filter.
 class ScimFilter {
   enum Kind { and_, or_, not_, compare, present, valuePath }

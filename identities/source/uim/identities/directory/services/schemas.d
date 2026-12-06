@@ -7,12 +7,18 @@
 module uim.identities.directory.services.schemas;
 
 import std.ascii : isAlphaNum;
+import std.datetime.systime : SysTime;
 import std.uni : toLower;
 import uim.identities.directory;
 
 mixin(ShowModule!());
 
 @safe:
+
+/// Parse an ISO 8601 timestamp into `SysTime.stdTime`; throws on malformed input.
+private long parseIsoTime(string value) {
+  return SysTime.fromISOExtString(value).stdTime;
+}
 
 /// Throw a validation exception if a schema definition is inconsistent.
 void validateSchemaDefinition(const CustomSchema schema) {
@@ -80,7 +86,7 @@ ExtendedAttribute[] checkExtensions(const ExtendedAttribute[] values, const Cust
     if (v.value.length == 0)
       continue;
     auto schema = schemaFor(schemas, v.schema);
-    if (schema.isNull) {
+    if (schema.urn.length == 0) {
       errors ~= "unknown schema '" ~ v.schema ~ "'";
       continue;
     }
@@ -151,6 +157,6 @@ unittest {
   assert(fails([ExtendedAttribute("Nope", "a", "b")]));
   assert(checkExtensions(null, [ent], SchemaTarget.user).length == 0); // schema not used: nothing required
 
-  assert(isValidValue(AttributeType.dateTime, "2026-11-20") && !isValidValue(AttributeType.dateTime, "x"));
+  assert(isValidValue(AttributeType.dateTime, "2026-11-20T10:00:00Z") && !isValidValue(AttributeType.dateTime, "x"));
   assert(isValidValue(AttributeType.boolean, "TRUE") && isValidValue(AttributeType.binary, "aGk="));
 }

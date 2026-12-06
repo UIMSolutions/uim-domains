@@ -71,6 +71,9 @@ PasswordStrength classifyStrength(const PasswordPolicy p) {
   return PasswordStrength.basic;
 }
 
+/// One day in `SysTime.stdTime` units (hecto-nanoseconds).
+enum long stdTimeDay = 24L * 60 * 60 * 10_000_000;
+
 /// True if a password set at `changedAt` has expired at `now`.
 bool isPasswordExpired(const PasswordPolicy policy, long changedAt, long now) pure nothrow {
   return policy.expiryDays > 0 && changedAt > 0 && now >= changedAt + policy.expiryDays * stdTimeDay;

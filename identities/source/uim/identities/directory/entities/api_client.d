@@ -8,6 +8,7 @@ module uim.identities.directory.entities.api_client;
 import uim.domain;
 import uim.identities.directory;
 import std.internal.entropy;
+import std.datetime;
 
 mixin(ShowModule!());
 
@@ -30,6 +31,17 @@ struct ApiClient {
   SysTime secretRotatedAt;
   SysTime lastUsedAt;
 
+
+  /// True if the client has an expiry date that lies before `now`.
+  bool isExpired() nothrow {
+    return isExpiredAt(Clock.currTime());
+  }
+
+  /// `expiresAt` unset (SysTime.init) means the client never expires.
+  bool isExpiredAt(SysTime now) pure nothrow const {
+    return expiresAt != SysTime.init && expiresAt <= now;
+  }
+
   Json toJson() const {
     return entityToJson()
       .set("name", name)
@@ -45,7 +57,7 @@ struct ApiClient {
 
   static ApiClient fromJsom(Json json) {
     auto result = ApiClient();
-    result.entityFromJsom(json);
+    result.entityFromJson(json);
     result.name = json.getString("name");
     result.description = json.getString("description");
     result.clientId = json.getString("clientId");
@@ -60,14 +72,13 @@ struct ApiClient {
   }
 }
 
-/// True if the client has an expiry date that lies before `now`.
-bool isExpiredAt(const ApiClient client, long now) pure nothrow {
-  return client.expiresAt > 0 && client.expiresAt <= now;
-}
 ///
 unittest {
+  auto now = SysTime(DateTime(2026, 1, 1, 12, 0, 0), UTC());
   auto c = ApiClient(TenantId("t1"));
-  assert(!c.isExpiredAt(100));
-  c.expiresAt = 50;
-  assert(c.isExpiredAt(100) && !c.isExpiredAt(49));
+  assert(!c.isExpiredAt(now));
+  c.expiresAt = now - dur!"days"(1);
+  assert(c.isExpiredAt(now));
+  c.expiresAt = now + dur!"days"(1);
+  assert(!c.isExpiredAt(now));
 }
