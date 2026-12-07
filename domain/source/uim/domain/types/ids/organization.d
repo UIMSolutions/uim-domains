@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 
 struct OrganizationId {
-    mixin idMixin!OrganizationId;
+    mixin IdMixin!OrganizationId;
 }
 OrganizationId[] toOrganizationId(string[] ids)
     => ids.map!OrganizationId.array;

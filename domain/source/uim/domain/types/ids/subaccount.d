@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 
 struct SubaccountId {
-    mixin idMixin!SubaccountId;
+    mixin IdMixin!SubaccountId;
 }
 
 SubaccountId[] toSubaccountId(string[] ids)

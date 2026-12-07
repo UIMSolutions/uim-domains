@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 /// Represents a global account identifier.
 struct GlobalAccountId {
-    mixin idMixin!GlobalAccountId;
+    mixin IdMixin!GlobalAccountId;
 }
 GlobalAccountId[] toGlobalAccountId(string[] ids) 
     => ids.map!GlobalAccountId.array;

@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 
 struct ServiceBindingId {
-    mixin idMixin!ServiceBindingId;
+    mixin IdMixin!ServiceBindingId;
 }
 ServiceBindingId[] toServiceBindingId(string[] ids)
     => ids.map!ServiceBindingId.array;

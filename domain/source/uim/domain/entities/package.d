@@ -6,4 +6,4 @@
 module uim.domain.entities;
 
 public:
-    import uim.domain.entities.user;
+    import uim.domain.entities.repository;

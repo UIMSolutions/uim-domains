@@ -11,7 +11,7 @@ mixin(ShowModule!());
 
 @safe:
 struct SpaceId {
-    mixin idMixin!SpaceId;
+    mixin IdMixin!SpaceId;
 }
 SpaceId[] toSpaceId(string[] ids)
     => ids.map!SpaceId.array;

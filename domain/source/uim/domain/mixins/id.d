@@ -6,7 +6,7 @@ mixin(ShowModule!());
 
 @safe:
 
-mixin template idMixin(TId) {
+mixin template IdMixin(TId) {
     string value;
 
     this(string value) {
@@ -47,7 +47,7 @@ unittest {
     mixin(ShowTest!"Testing IdDefinition mixin...");
     // // writeln("IdDefinition for 'Test':");
     struct TestId {
-        mixin idMixin!TestId;
+        mixin IdMixin!TestId;
     }
 
     // auto id = TestId("test-id");

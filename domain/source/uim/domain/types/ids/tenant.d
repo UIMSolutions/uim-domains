@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 
 struct TenantId {
-    mixin idMixin!TenantId;
+    mixin IdMixin!TenantId;
 }
 TenantId[] toTenantId(string[] ids)
     => ids.map!TenantId.array;
