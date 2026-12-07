@@ -1,0 +1,40 @@
+name "common"
+description "Common donain"
+authors "Ozan Nurettin Süel" "UI Manufaktur"
+copyright "Copyright © 2018-2026, Ozan Nurettin Süel"
+license "Apache-2.0"
+
+// Target
+targetType "library"
+targetName "uim-domains"
+targetPath "build"
+
+// Dependencies
+dependency "uim-domains:domain" path=".."
+
+configuration "default" {
+	targetType "library"
+}
+configuration "modules" {
+	targetType "library"
+	versions "show_module"
+}
+configuration "tests" {
+	targetType "library"
+	versions "show_module" "show_test"
+}
+configuration "inits" {
+	targetType "library"
+	versions "show_module" "show_init"
+}
+configuration "calls" {
+	targetType "library"
+	versions "show_module" "show_test" "show_function"
+}
+configuration "verbose" {
+	targetType "library"
+	versions "show_module" "show_test" "show_init" "show_function"
+}
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+buildOptions "ignoreDeprecations" "debugInfo"

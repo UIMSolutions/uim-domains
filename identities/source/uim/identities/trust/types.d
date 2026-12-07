@@ -14,20 +14,20 @@ mixin(ShowModule!());
 // ID type aliases
 // ---------------------------------------------------------------------------
 struct OAuthClientId {
-    mixin idMixin!OAuthClientId;
+    mixin IdMixin!OAuthClientId;
 }
 struct ScopeId {
-    mixin idMixin!ScopeId;
+    mixin IdMixin!ScopeId;
 }
 struct RoleId {
-    mixin idMixin!RoleId;
+    mixin IdMixin!RoleId;
 }
 struct RoleCollectionId {
-    mixin idMixin!RoleCollectionId;
+    mixin IdMixin!RoleCollectionId;
 }
 struct UserAssignmentId {
-    mixin idMixin!UserAssignmentId;
+    mixin IdMixin!UserAssignmentId;
 }
 struct IdentityProviderId {
-    mixin idMixin!IdentityProviderId;
+    mixin IdMixin!IdentityProviderId;
 }

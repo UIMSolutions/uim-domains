@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.domain.types.ids.globalaccount;
+module uim.domains.common.tenants.id;
 
 import uim.domain;
 
@@ -11,22 +11,11 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Represents a global account identifier.
-struct GlobalAccountId {
-    mixin IdMixin!GlobalAccountId;
+struct TenantId {
+    mixin IdMixin!TenantId;
 }
-GlobalAccountId[] toGlobalAccountId(string[] ids) 
-    => ids.map!GlobalAccountId.array;
+TenantId[] toTenantId(string[] ids)
+    => ids.map!TenantId.array;
 
-string[] toString(GlobalAccountId[] ids)
+string[] toString(TenantId[] ids)
     => ids.map!"a.value".array;
-
-///
-unittest {
-    auto id = GlobalAccountId("XXX");
-    assert(id.value == "XXX");
-    assert(toGlobalAccountId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
-    assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
-}

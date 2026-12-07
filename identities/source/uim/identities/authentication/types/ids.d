@@ -15,30 +15,30 @@ mixin(ShowModule!());
 
 /// Identifier of a user group.
 struct GroupId {
-  mixin idMixin!GroupId;
+  mixin IdMixin!GroupId;
 }
 
 /// Identifier of an authorization policy.
 struct PolicyId {
-  mixin idMixin!PolicyId;
+  mixin IdMixin!PolicyId;
 }
 
 /// Identifier of an authenticated session.
 struct SessionId {
-  mixin idMixin!SessionId;
+  mixin IdMixin!SessionId;
 }
 
 /// Identifier of an issued token.
 struct TokenId {
-  mixin idMixin!TokenId;
+  mixin IdMixin!TokenId;
 }
 
 /// Identifier of a risk-based authentication rule.
 struct RiskRuleId {
-  mixin idMixin!RiskRuleId;
+  mixin IdMixin!RiskRuleId;
 }
 
 /// Identifier of a corporate / external identity provider configuration.
 struct IdpConfigId {
-  mixin idMixin!IdpConfigId;
+  mixin IdMixin!IdpConfigId;
 }

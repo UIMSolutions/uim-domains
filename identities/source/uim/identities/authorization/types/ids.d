@@ -13,21 +13,21 @@ mixin(ShowModule!());
 @safe:
 
 struct ManagedApplicationId {
-  mixin idMixin!ManagedApplicationId;
+  mixin IdMixin!ManagedApplicationId;
 }
 
 struct ApplicationApiId {
-  mixin idMixin!ApplicationApiId;
+  mixin IdMixin!ApplicationApiId;
 }
 
 struct PolicyId {
-  mixin idMixin!PolicyId;
+  mixin IdMixin!PolicyId;
 }
 
 struct PolicyAssignmentId {
-  mixin idMixin!PolicyAssignmentId;
+  mixin IdMixin!PolicyAssignmentId;
 }
 
 struct DecisionRecordId {
-  mixin idMixin!DecisionRecordId;
+  mixin IdMixin!DecisionRecordId;
 }
