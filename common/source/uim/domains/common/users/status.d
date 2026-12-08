@@ -3,9 +3,9 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.authentication.enumerations.user_status;
+module uim.domains.common.users.status;
 
-import uim.identities.authentication;
+import uim.domains.common;
 
 mixin(ShowModule!());
 

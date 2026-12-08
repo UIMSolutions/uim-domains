@@ -9,6 +9,7 @@ module uim.identities.authentication;
 
 public:
   import uim.domain;
+  import uim.domains.common;
   
   import uim.identities.authentication.enumerations;
   import uim.identities.authentication.types;

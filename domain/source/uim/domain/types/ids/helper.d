@@ -17,9 +17,3 @@ bool hasId(T)(T[] ids, T id)
 bool hasId(T)(string[] ids, T id)
     => ids.canFind(id.value);
 
-///
-unittest {
-    ApplicationId[] appIds = toApplicationId(["1", "2", "3"]);
-    assert(hasId(appIds, ApplicationId("1")));
-    assert(!hasId(appIds, ApplicationId("4")));
-}

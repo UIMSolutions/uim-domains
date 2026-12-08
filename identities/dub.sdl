@@ -11,7 +11,7 @@ targetName "uim-domains"
 targetPath "build"
 
 // Dependencies
-dependency "uim-domains:domain" path=".."
+dependency "uim-domains:common" path=".."
 
 configuration "default" {
 	targetType "library"
