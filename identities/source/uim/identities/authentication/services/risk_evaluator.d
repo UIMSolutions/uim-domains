@@ -80,7 +80,7 @@ bool matchesCondition(const RiskCondition cond, const IAUser user, const RiskEva
     matched = values.any!(v => ctx.userGroups.canFind(v));
     break;
   case "auth_method":
-    matched = values.any!(v => sicmp(v, enumValue(ctx.authMethod)) == 0);
+    matched = values.any!(v => sicmp(v, enumToString(ctx.authMethod)) == 0);
     break;
   case "user_agent":
     matched = values.any!(v => ctx.userAgent.toLower.canFind(v.toLower));

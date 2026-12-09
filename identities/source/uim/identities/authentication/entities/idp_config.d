@@ -36,7 +36,7 @@ struct IdpConfig {
   Json toJson() const {
     return entityToJson
       .set("name", name)
-      .set("idpType", enumValue(idpType))
+      .set("idpType", enumToString(idpType))
       .set("metadataUrl", metadataUrl)
       .set("authorizationEndpoint", authorizationEndpoint)
       .set("tokenEndpoint", tokenEndpoint)

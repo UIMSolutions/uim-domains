@@ -52,13 +52,13 @@ bool evaluateRule(const PolicyRule rule, const IAUser user, const PolicyEvaluati
     matched = ipMatchesAny(ctx.ipAddress, rule.value);
     break;
   case "auth_method":
-    matched = values.any!(v => sicmp(v, enumValue(ctx.authMethod)) == 0);
+    matched = values.any!(v => sicmp(v, enumToString(ctx.authMethod)) == 0);
     break;
   case "mfa":
     matched = (ctx.mfaUsed ? "true" : "false") == rule.value.strip.toLower;
     break;
   case "user_status":
-    matched = values.any!(v => sicmp(v, enumValue(user.status)) == 0);
+    matched = values.any!(v => sicmp(v, enumToString(user.status)) == 0);
     break;
   default:
     return false;

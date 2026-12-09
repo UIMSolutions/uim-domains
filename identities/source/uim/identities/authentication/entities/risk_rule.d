@@ -29,8 +29,8 @@ struct RiskRule {
     return entityToJson
       .set("name", name)
       .set("conditions", conditions.map!(c => c.toJson()).array.toJson)
-      .set("riskLevel", enumValue(riskLevel))
-      .set("requiredMfa", enumValue(requiredMfa))
+      .set("riskLevel", enumToString(riskLevel))
+      .set("requiredMfa", enumToString(requiredMfa))
       .set("denyAccess", denyAccess)
       .set("active", active);
   }

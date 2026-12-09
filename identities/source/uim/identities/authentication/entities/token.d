@@ -39,7 +39,7 @@ struct Token {
       .set("userId", userId.value)
       .set("applicationId", applicationId.value)
       .set("sessionId", sessionId.value)
-      .set("tokenType", enumValue(tokenType))
+      .set("tokenType", enumToString(tokenType))
       .set("scopes", scopes.map!(s => Json(s)).array.toJson)
       .set("issuedAt", issuedAt)
       .set("expiresAt", expiresAt)

@@ -13,3 +13,4 @@ domain/build/libuim-platform-domain.a
 uim-domains-test-library
 domain/build/domain-test-default
 common/build/libuim-domains.a
+identities/build/*

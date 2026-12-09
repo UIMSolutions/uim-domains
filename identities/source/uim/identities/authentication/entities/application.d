@@ -41,7 +41,7 @@ struct Application {
     return entityToJson
       .set("name", name)
       .set("description", description)
-      .set("protocol", enumValue(protocol))
+      .set("protocol", enumToString(protocol))
       .set("clientId", clientId)
       .set("redirectUris", redirectUris.map!(s => Json(s)).array.toJson)
       .set("allowedScopes", allowedScopes.map!(s => Json(s)).array.toJson)

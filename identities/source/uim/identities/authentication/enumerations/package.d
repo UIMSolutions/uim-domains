@@ -7,7 +7,6 @@
 module uim.identities.authentication.enumerations;
 
 public:
-  import uim.identities.authentication.enumerations.conversion;
   import uim.identities.authentication.enumerations.mfa_type;
   import uim.identities.authentication.enumerations.risk_level;
   import uim.identities.authentication.enumerations.token_type;

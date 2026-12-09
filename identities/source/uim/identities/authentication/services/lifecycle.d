@@ -34,7 +34,7 @@ bool canTransition(E)(E from, E to) if (is(E == enum)) {
 /// Throws InvalidTransitionException if the change is not allowed.
 void ensureTransition(E)(string entity, E from, E to) if (is(E == enum)) {
   if (!canTransition(from, to))
-    throw new InvalidTransitionException(entity, enumValue(from), enumValue(to));
+    throw new InvalidTransitionException(entity, enumToString(from), enumToString(to));
 }
 ///
 unittest {

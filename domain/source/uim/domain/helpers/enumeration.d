@@ -1,3 +1,5 @@
+module uim.domain.helpers.enumeration;
+
 /****************************************************************************************************************
 * Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
@@ -6,18 +8,24 @@
 /// Generic conversions between enum members and their external (JSON / OData /
 /// CLI) representation. For string based enums the external value is the member
 /// VALUE, otherwise the member NAME.
-module uim.identities.authentication.enumerations.conversion;
-
 import std.traits : EnumMembers, OriginalType, Unqual;
 import std.uni : sicmp;
-import uim.identities.authentication;
+import uim.domain;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// External value of an enum member.
-string enumValue(E)(E value) if (is(E == enum)) {
+string enumToString(E)(E value) if (is(E == enum)) {
+  static if (is(Unqual!(OriginalType!(Unqual!E)) == string))
+    return cast(string) value;
+  else
+    return value.to!string;
+}
+
+/// External value of an enum member.
+string enumToString(E)(E value) if (is(E == enum)) {
   static if (is(Unqual!(OriginalType!(Unqual!E)) == string))
     return cast(string) value;
   else
@@ -25,17 +33,17 @@ string enumValue(E)(E value) if (is(E == enum)) {
 }
 
 /// All external values of an enum, in declaration order.
-string[] enumValues(E)() if (is(E == enum)) {
+string[] enumToStrings(E)() if (is(E == enum)) {
   string[] result;
   foreach (m; EnumMembers!E)
-    result ~= enumValue(m);
+    result ~= enumToString(m);
   return result;
 }
 
 /// Parse an external value (case-insensitive). Returns false if unknown.
 bool tryParseEnum(E)(string text, out E result) if (is(E == enum)) {
   foreach (m; EnumMembers!E) {
-    if (sicmp(enumValue(m), text) == 0) {
+    if (sicmp(enumToString(m), text) == 0) {
       result = m;
       return true;
     }
@@ -50,7 +58,7 @@ E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
 }
 
 /// True if text is a known external value of E.
-bool isEnumValue(E)(string text) if (is(E == enum)) {
+bool isenumToString(E)(string text) if (is(E == enum)) {
   E ignored;
   return tryParseEnum!E(text, ignored);
 }
@@ -58,11 +66,11 @@ bool isEnumValue(E)(string text) if (is(E == enum)) {
 unittest {
   mixin(ShowTest!("enum conversion"));
 
-  assert(enumValue(UserStatus.pendingVerification) == "pendingVerification");
+  assert(enumToString(UserStatus.pendingVerification) == "pendingVerification");
   assert(parseEnum!UserStatus("LOCKED", UserStatus.active) == UserStatus.locked);
   assert(parseEnum!MfaType("bogus", MfaType.none) == MfaType.none);
-  assert(isEnumValue!RiskLevel("critical"));
-  assert(!isEnumValue!RiskLevel("galactic"));
-  assert(enumValues!TokenType() == ["access", "refresh", "idToken", "samlAssertion"]);
-  assert(enumValue(SsoProtocol.oidc) == "oidc");
+  assert(isenumToString!RiskLevel("critical"));
+  assert(!isenumToString!RiskLevel("galactic"));
+  assert(enumToStrings!TokenType() == ["access", "refresh", "idToken", "samlAssertion"]);
+  assert(enumToString(SsoProtocol.oidc) == "oidc");
 }

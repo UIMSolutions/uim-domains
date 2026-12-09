@@ -15,7 +15,7 @@ mixin(ShowModule!());
 @safe:
 
 /// All values of a string enum, in declaration order.
-string[] domainEnumValues(E)() if (is(E : string) && is(E == enum)) {
+string[] domainenumToStrings(E)() if (is(E : string) && is(E == enum)) {
   string[] values;
   static foreach (m; EnumMembers!E)
     values ~= cast(string) m;
@@ -29,7 +29,7 @@ E parseDomainEnum(E)(string text, string field = E.stringof) if (is(E : string) 
     if (icmp(cast(string) m, t) == 0)
       return m;
   throw AuthorizationException.invalid("Invalid " ~ field ~ " '" ~ text ~ "' (allowed: "
-      ~ domainEnumValues!E.join(", ") ~ ")");
+      ~ domainenumToStrings!E.join(", ") ~ ")");
 }
 
 /// Parse or fall back to a default (empty text → default).

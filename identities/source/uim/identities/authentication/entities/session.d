@@ -37,11 +37,11 @@ struct IASession {
     return entityToJson
       .set("userId", userId.value)
       .set("applicationId", applicationId.value)
-      .set("authMethod", enumValue(authMethod))
-      .set("mfaUsed", enumValue(mfaUsed))
+      .set("authMethod", enumToString(authMethod))
+      .set("mfaUsed", enumToString(mfaUsed))
       .set("ipAddress", ipAddress)
       .set("userAgent", userAgent)
-      .set("riskLevel", enumValue(riskLevel))
+      .set("riskLevel", enumToString(riskLevel))
       .set("expiresAt", expiresAt)
       .set("revoked", revoked);
   }

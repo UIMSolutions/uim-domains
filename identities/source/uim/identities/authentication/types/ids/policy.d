@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Strongly-typed identifiers. TenantId, UserId and ApplicationId come from the
 /// platform base types.
-module uim.identities.authentication.types.ids;
+module uim.identities.authentication.types.ids.policy;
 
 import uim.identities.authentication;
 
@@ -13,32 +13,7 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Identifier of a user group.
-struct GroupId {
-  mixin IdMixin!GroupId;
-}
-
 /// Identifier of an authorization policy.
 struct PolicyId {
   mixin IdMixin!PolicyId;
-}
-
-/// Identifier of an authenticated session.
-struct SessionId {
-  mixin IdMixin!SessionId;
-}
-
-/// Identifier of an issued token.
-struct TokenId {
-  mixin IdMixin!TokenId;
-}
-
-/// Identifier of a risk-based authentication rule.
-struct RiskRuleId {
-  mixin IdMixin!RiskRuleId;
-}
-
-/// Identifier of a corporate / external identity provider configuration.
-struct IdpConfigId {
-  mixin IdMixin!IdpConfigId;
 }
