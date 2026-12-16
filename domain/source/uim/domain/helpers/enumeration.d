@@ -72,3 +72,19 @@ unittest {
   assert(tryParseEnum!Level("high", result) && result == Level.high);
   assert(!tryParseEnum!Level("unknown", result));
 }
+
+/// Characterize the legacy wire contract before migrating to Foundation.
+unittest {
+  enum Wire : string { ready = "R", stopped = "S" }
+  enum Numeric { first = 1, version_ = 2 }
+  assert(enumToString(Numeric.version_) == "version_");
+  assert(enumToString(Wire.ready) == "R");
+  assert(parseEnum!Wire("r", Wire.stopped) == Wire.ready);
+  assert(parseEnum!Wire("ready", Wire.stopped) == Wire.stopped);
+  assert(parseEnum!Wire(" R ", Wire.stopped) == Wire.stopped);
+  assert(parseEnum!Numeric("version", Numeric.first) == Numeric.first);
+  assert(parseEnum!Numeric("VERSION_", Numeric.first) == Numeric.version_);
+  Wire result = Wire.stopped;
+  assert(!tryParseEnum!Wire("unknown", result));
+  assert(result == Wire.init);
+}
