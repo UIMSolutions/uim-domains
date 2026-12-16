@@ -78,7 +78,9 @@ enum AuditEventType : string {
 
 ///
 unittest {
+  import uim.identities.directory.enumerations.directory : parseEnum;
   assert(enumText(AuditEventType.loginFailure) == "LOGIN_FAILURE");
   assert(parseEnum!AuditEventType("LOGIN_FAILURE", AuditEventType.custom) == AuditEventType.loginFailure);
   assert(parseEnum!AuditEventType("loginFailure", AuditEventType.custom) == AuditEventType.loginFailure);
+  assert(parseEnum!AuditEventType("unknown", AuditEventType.custom) == AuditEventType.custom);
 }

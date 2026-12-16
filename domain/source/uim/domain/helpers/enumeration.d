@@ -10,19 +10,12 @@ module uim.domain.helpers.enumeration;
 /// VALUE, otherwise the member NAME.
 import std.traits : EnumMembers, OriginalType, Unqual;
 import std.uni : sicmp;
+import std.conv : to;
 import uim.domain;
 
 mixin(ShowModule!());
 
 @safe:
-
-/// External value of an enum member.
-string enumToString(E)(E value) if (is(E == enum)) {
-  static if (is(Unqual!(OriginalType!(Unqual!E)) == string))
-    return cast(string) value;
-  else
-    return value.to!string;
-}
 
 /// External value of an enum member.
 string enumToString(E)(E value) if (is(E == enum)) {
@@ -62,15 +55,20 @@ bool isenumToString(E)(string text) if (is(E == enum)) {
   E ignored;
   return tryParseEnum!E(text, ignored);
 }
-///
+/// Regression coverage independent of downstream identity packages.
 unittest {
   mixin(ShowTest!("enum conversion"));
-
-  assert(enumToString(UserStatus.pendingVerification) == "pendingVerification");
-  assert(parseEnum!UserStatus("LOCKED", UserStatus.active) == UserStatus.locked);
-  assert(parseEnum!MfaType("bogus", MfaType.none) == MfaType.none);
-  assert(isenumToString!RiskLevel("critical"));
-  assert(!isenumToString!RiskLevel("galactic"));
-  assert(enumToStrings!TokenType() == ["access", "refresh", "idToken", "samlAssertion"]);
-  assert(enumToString(SsoProtocol.oidc) == "oidc");
+  enum Status : string { active = "enabled", locked = "locked" }
+  enum Level { low, high }
+  const Status status = Status.active;
+  assert(enumToString(status) == "enabled");
+  assert(enumToString(Level.high) == "high");
+  assert(enumToStrings!Status() == ["enabled", "locked"]);
+  assert(parseEnum!Status("LOCKED", Status.active) == Status.locked);
+  assert(parseEnum!Status("unknown", Status.active) == Status.active);
+  assert(isenumToString!Level("HIGH"));
+  assert(!isenumToString!Level("unknown"));
+  Level result;
+  assert(tryParseEnum!Level("high", result) && result == Level.high);
+  assert(!tryParseEnum!Level("unknown", result));
 }
