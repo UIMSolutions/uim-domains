@@ -6,10 +6,10 @@ name: common
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
     paths-ignore: [ "**.md", "backlog/**" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
     paths-ignore: [ "**.md", "backlog/**" ]
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
     - name: 'Build & Test'
       working-directory: common
       run: |
-        dmd --version
+        "$DC" --version
 
         # Build the project, with its main file included, without unittests
         dub build --compiler=$DC
