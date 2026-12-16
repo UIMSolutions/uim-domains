@@ -9,8 +9,7 @@ __dummy.html
 .vscode/launch.json
 dub.selections.json
 .yamlink/
-domain/build/libuim-platform-domain.a
 uim-domains-test-library
-domain/build/domain-test-default
-common/build/libuim-domains.a
-identities/build/*
+
+# DUB build outputs (root and subpackages)
+**/build/
