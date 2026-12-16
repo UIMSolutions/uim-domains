@@ -37,4 +37,4 @@ Review scripts, fixture use and downstream Windows runtime dependencies before d
 
 ## Sequence
 
-Finish PR #3 validation before merging subsequent changes. Next: verify artifact references, remove only confirmed generated/unneeded artifacts, run all four workflows, then implement a tested enum compatibility adapter. No dependency pins or public API changes in this audit.
+PR #3 passed all four candidate workflows and merged at `271792447fbe589f6570f98f8fd032577a096511`; verify the resulting master CI before merging subsequent changes. Next: verify artifact references, remove only confirmed generated/unneeded artifacts, run all four workflows, then implement a tested enum compatibility adapter. No dependency pins or public API changes in this audit.
