@@ -17,4 +17,4 @@ public:
     import uim.domain.helpers;
     import uim.domain.validation;
 
-    import uim.domain.events;
+    import uim.domain.events : DomainEvent, DomainEventId, createDomainEvent;
