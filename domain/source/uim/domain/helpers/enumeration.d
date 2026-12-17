@@ -26,6 +26,9 @@ string enumToString(E)(E value) if (is(E == enum)) {
     return value.to!string;
 }
 
+/// Compatibility spelling for the external enum value.
+alias enumValue = enumToString;
+
 /// All external values of an enum, in declaration order.
 string[] enumToStrings(E)() if (is(E == enum)) {
   string[] result;
