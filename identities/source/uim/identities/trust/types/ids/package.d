@@ -1,9 +1,9 @@
-module identities.trust.types.ids;
+module uim.identities.trust.types.ids;
 
 public:
-    import identities.trust.types.ids.scope_;
-    import identities.trust.types.ids.rolecollection;
-    import identities.trust.types.ids.oauthclientId;
-    import identities.trust.types.ids.userassignment;
-    import identities.trust.types.ids.identityprovider;
-    import identities.trust.types.ids.role;
+    import uim.identities.trust.types.ids.scope_;
+    import uim.identities.trust.types.ids.rolecollection;
+    import uim.identities.trust.types.ids.oauthclient;
+    import uim.identities.trust.types.ids.userassignment;
+    import uim.identities.trust.types.ids.identityprovider;
+    import uim.identities.trust.types.ids.role;
