@@ -15,6 +15,10 @@ public:
     import uim.domain.types;
     import uim.domain.uda;
     import uim.domain.helpers;
+<<<<<<< HEAD
     import uim.domain.validation;
 
     import uim.domain.events : DomainEvent, DomainEventId, createDomainEvent;
+=======
+    import uim.domain.validation : DomainRule, validateDomain, validateCandidate;
+>>>>>>> b4067ff (Add reusable domain validation rules and Foundation outcomes)
