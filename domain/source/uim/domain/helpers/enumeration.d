@@ -11,6 +11,7 @@ module uim.domain.helpers.enumeration;
 import std.traits : EnumMembers, OriginalType, Unqual;
 import std.uni : sicmp;
 import std.conv : to;
+import uim.foundation.core.enums : tryEnumName, tryEnumWire;
 import uim.domain;
 
 mixin(ShowModule!());
@@ -87,4 +88,26 @@ unittest {
   Wire result = Wire.stopped;
   assert(!tryParseEnum!Wire("unknown", result));
   assert(result == Wire.init);
+}
+
+/// Strict declared enum representation for new protocol integrations.
+/// Unlike enumToString, rejects undeclared values. Existing wire APIs stay unchanged.
+bool tryDeclaredEnumText(E)(E value, out string text) if (is(E == enum)) {
+  alias T = Unqual!E;
+  static if (is(Unqual!(OriginalType!T) == string))
+    return tryEnumWire(cast(T) value, text);
+  else
+    return tryEnumName(cast(T) value, text);
+}
+
+@safe unittest {
+  enum State : int { pending = 1, ready = 7, aliasReady = 7, version_ = 9 }
+  enum Wire : string { ready = "R", stopped = "S" }
+  string text;
+  assert(tryDeclaredEnumText(State.aliasReady, text) && text == "ready");
+  assert(tryDeclaredEnumText(State.version_, text) && text == "version_");
+  assert(!tryDeclaredEnumText(cast(State) 2, text) && text is null);
+  const Wire ready = Wire.ready;
+  assert(tryDeclaredEnumText(ready, text) && text == "R");
+  assert(!tryDeclaredEnumText(cast(Wire) "unknown", text) && text is null);
 }

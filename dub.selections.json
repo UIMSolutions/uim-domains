@@ -16,6 +16,7 @@
 		"stdx-allocator": "2.77.5",
 		"taggedalgebraic": "1.0.1",
 		"tinyendian": "0.2.0",
+		"uim-foundation": "0.1.0",
 		"uim-framework": "26.12.1",
 		"unit-threaded": "2.2.6",
 		"vibe-container": "1.7.2",
