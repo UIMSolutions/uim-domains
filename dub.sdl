@@ -15,6 +15,7 @@ dependency "dlib" version="~>1.4.1"
 dependency "colored" version="~>0.0.31"
 dependency "vibe-d" version="~>0.10.7"
 dependency "dyaml" version="~>0.10.0"
+dependency "uim-foundation" version="~>0.1.0"
 dependency "uim-framework" version="~>26.12.1"
 
 // uim dependencies

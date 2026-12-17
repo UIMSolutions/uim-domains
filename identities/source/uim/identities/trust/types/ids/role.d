@@ -10,24 +10,6 @@ import uim.identities.trust;
 mixin(ShowModule!());
 
 @safe:
-// ---------------------------------------------------------------------------
-// ID type aliases
-// ---------------------------------------------------------------------------
-struct OAuthClientId {
-    mixin IdMixin!OAuthClientId;
-}
-struct ScopeId {
-    mixin IdMixin!ScopeId;
-}
 struct RoleId {
     mixin IdMixin!RoleId;
-}
-struct RoleCollectionId {
-    mixin IdMixin!RoleCollectionId;
-}
-struct UserAssignmentId {
-    mixin IdMixin!UserAssignmentId;
-}
-struct IdentityProviderId {
-    mixin IdMixin!IdentityProviderId;
 }

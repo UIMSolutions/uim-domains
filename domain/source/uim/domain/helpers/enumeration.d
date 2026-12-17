@@ -19,7 +19,7 @@ mixin(ShowModule!());
 @safe:
 
 /// External value of an enum member.
-string enumToString(E)(E value) if (is(E == enum)) {
+string enumValue(E)(E value) if (is(E == enum)) {
   static if (is(Unqual!(OriginalType!(Unqual!E)) == string))
     return cast(string) value;
   else
@@ -46,10 +46,39 @@ bool tryParseEnum(E)(string text, out E result) if (is(E == enum)) {
 }
 
 /// Parse an external value, falling back to a default for unknown input.
-E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
-  E result;
-  return tryParseEnum!E(text, result) ? result : fallback;
+// E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
+//   E result;
+//   return tryParseEnum!E(text, result) ? result : fallback;
+// }
+
+/// Parse an enum by its protocol-facing text or symbolic member name.
+/// Return an enum's protocol-facing text.
+string enumText(E)(E value) if (is(E == enum)) {
+  static foreach (memberName; __traits(allMembers, E)) {
+    static if (memberName != "init") {
+      if (value == mixin("E." ~ memberName)) {
+        static if (is(E : string))
+          return cast(string) value;
+        else static if (memberName[$ - 1] == '_')
+          return memberName[0 .. $ - 1];
+        else
+          return memberName;
+      }
+    }
+  }
+  return value.to!string;
 }
+
+E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
+  static foreach (memberName; __traits(allMembers, E)) {
+    static if (memberName != "init") {
+      if (icmp(text, memberName) == 0 || icmp(text, enumText(mixin("E." ~ memberName))) == 0)
+        return mixin("E." ~ memberName);
+    }
+  }
+  return fallback;
+}
+
 
 /// True if text is a known external value of E.
 bool isenumToString(E)(string text) if (is(E == enum)) {
