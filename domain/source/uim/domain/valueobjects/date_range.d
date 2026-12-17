@@ -67,8 +67,8 @@ unittest {
     assert(single.contains(leap) && !single.contains(first));
     auto touching = DateRange(last, Date(2028, 3, 2));
     assert(period.overlaps(touching) && touching.overlaps(period));
-    auto shared = period.intersection(touching);
-    assert(shared.hasValue && shared.get() == DateRange(last, last));
+    auto overlap = period.intersection(touching);
+    assert(overlap.hasValue && overlap.get() == DateRange(last, last));
     auto disjoint = DateRange(Date(2028, 3, 2), Date(2028, 3, 3));
     assert(!period.overlaps(disjoint));
     assert(!period.intersection(disjoint).hasValue);
