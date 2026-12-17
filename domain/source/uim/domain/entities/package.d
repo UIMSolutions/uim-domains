@@ -8,3 +8,5 @@ module uim.domain.entities;
 public:
     import uim.domain.entities.repository;
     import uim.domain.entities.aggregate_repository;
+
+    import uim.domain.entities.aggregate_state : AggregateState;
