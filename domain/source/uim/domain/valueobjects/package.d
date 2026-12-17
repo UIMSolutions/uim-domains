@@ -5,3 +5,5 @@
 *****************************************************************************************************************/
 module uim.domain.valueobjects;
 
+
+public import uim.domain.valueobjects.money : Money;
