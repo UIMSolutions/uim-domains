@@ -12,6 +12,7 @@ alias DomainCorrelationId = Id!"uim.domain.correlation";
 
 /// Transport-neutral event envelope. Stream revision is assigned by the
 /// aggregate/application, not inferred from wall-clock time.
+/// Payloads must be snapshots; this envelope does not deep-copy reference data.
 struct DomainEvent(TPayload, TAggregateId, TTenantId) {
     DomainEventId eventId;
     TTenantId tenantId;
@@ -46,7 +47,7 @@ ValidationResult validateEvent(P, A, T)(const ref DomainEvent!(P, A, T) event) @
 }
 
 /// Create metadata with injectable infrastructure. Does not publish or persist.
-/// The caller must validate the envelope before dispatch.
+/// Reject invalid metadata before returning; callers must revalidate after mutation.
 DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     P payload, A aggregateId, T tenantId, string eventType,
     uint schemaVersion, ulong aggregateRevision, IClock clock,
@@ -54,7 +55,13 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     DomainEventId causation = DomainEventId.init) @safe {
     if (clock is null || generator is null)
         throw new Exception("Event clock and identifier generator required");
-    return DomainEvent!(P, A, T)(DomainEventId(generator.newId()), tenantId,
+    if (tenantId.isEmpty || aggregateId.isEmpty || eventType.length == 0 ||
+        schemaVersion == 0 || aggregateRevision == 0)
+        throw new Exception("Invalid domain event metadata");
+    auto id = DomainEventId(generator.newId());
+    if (id.isEmpty || id == causation)
+        throw new Exception("Invalid domain event identifier or causation");
+    return DomainEvent!(P, A, T)(id, tenantId,
         aggregateId, eventType, schemaVersion, aggregateRevision, clock.now(),
         correlation, causation, payload);
 }
@@ -67,7 +74,8 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     alias Aggregate = Id!"order";
     struct OrderCreated { int quantity; }
     final class TestGenerator : IIdGenerator {
-        override string newId() @safe { return "event-1"; }
+        string value = "event-1";
+        override string newId() @safe { return value; }
     }
     auto time = SysTime(DateTime(2026, 1, 1), UTC());
     auto clock = new FixedClock(time);
@@ -88,4 +96,20 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     assert(!validateEvent(empty).isValid);
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 1, null, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant.init, "order.created", 1, 1, clock, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate.init,
+        Tenant("t"), "order.created", 1, 1, clock, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant("t"), "", 1, 1, clock, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant("t"), "order.created", 0, 1, clock, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant("t"), "order.created", 1, 0, clock, generator));
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant("t"), "order.created", 1, 1, clock, generator,
+        DomainCorrelationId.init, DomainEventId("event-1")));
+    generator.value = "";
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
+        Tenant("t"), "order.created", 1, 1, clock, generator));
 }
