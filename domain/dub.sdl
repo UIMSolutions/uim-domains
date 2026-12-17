@@ -8,6 +8,7 @@ dependency "uim-foundation" version="~>0.1.0"
 dependency "uim-framework" version="~>26.12.1"
 dependency "uim-foundation:core" version="0.1.0"
 dependency "uim-foundation:types" version="0.1.0"
+dependency "uim-foundation:oop" version="0.1.0"
 
 targetType "library"
 targetName "uim-platform-domain"
