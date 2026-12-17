@@ -32,7 +32,7 @@ struct Money(uint Scale = 6) if (Scale <= 18) {
         else return Money(amount_ - other.amount_, currency_);
     }
 
-    bool opEquals(ref const Money other) const {
+    bool opEquals(const Money other) const {
         return amount_.raw == other.amount_.raw && currency_ == other.currency_;
     }
 
@@ -53,6 +53,11 @@ unittest {
     assert((a - b).toString() == "-0.10 EUR");
     assert(a == M(A.parse("0.10"), "EUR"));
     assert(a != M(A.parse("0.10"), "USD"));
+    auto same = M(A.parse("0.10"), "EUR");
+    const frozen = same;
+    assert(a == same && a == frozen);
+    assert(M(A.parse("0.10"), "EUR") == a);
+    assert(a != M(A.parse("0.11"), "EUR"));
     assert(!M.init.isValid);
     assertThrown!Exception(M.init + a);
     assertThrown!Exception(a + M(A.init, "USD"));
