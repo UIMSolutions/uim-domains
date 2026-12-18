@@ -8,12 +8,13 @@
 module uim.identities.authentication.types.ids.policy;
 
 import uim.identities.authentication;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// Identifier of an authorization policy.
-struct PolicyId {
-  mixin IdMixin!PolicyId;
-}
+alias PolicyId = StringId!"Policy";
+
+Json toJson(PolicyId id)  => Json(id.value);

@@ -6,13 +6,11 @@
 module uim.identities.trust.types.ids.oauthclient;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-// ---------------------------------------------------------------------------
-// ID type aliases
-// ---------------------------------------------------------------------------
-struct OAuthClientId {
-    mixin IdMixin!OAuthClientId;
-}
+alias OAuthClientId = StringId!"OAuthClient";
+
+Json toJson(OAuthClientId id) => Json(id.value);

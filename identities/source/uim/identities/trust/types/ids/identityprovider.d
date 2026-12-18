@@ -6,11 +6,12 @@
 module uim.identities.trust.types.ids.identityprovider;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct IdentityProviderId {
-    mixin IdMixin!IdentityProviderId;
-}
+alias IdentityProviderId = StringId!"IdentityProvider";
+
+Json toJson(IdentityProviderId id) => Json(id.value);

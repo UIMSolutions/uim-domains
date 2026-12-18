@@ -8,12 +8,13 @@
 module uim.identities.authentication.types.ids.risk;
 
 import uim.identities.authentication;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// Identifier of a risk-based authentication rule.
-struct RiskRuleId {
-  mixin IdMixin!RiskRuleId;
-}
+alias RiskRuleId = StringId!"RiskRule";
+
+Json toJson(RiskRuleId id)  => Json(id.value);

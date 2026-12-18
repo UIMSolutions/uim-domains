@@ -6,11 +6,12 @@
 module uim.identities.trust.types.ids.userassignment;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct UserAssignmentId {
-    mixin IdMixin!UserAssignmentId;
-}
+alias UserAssignmentId = StringId!"UserAssignment";
+
+Json toJson(UserAssignmentId id) => Json(id.value);

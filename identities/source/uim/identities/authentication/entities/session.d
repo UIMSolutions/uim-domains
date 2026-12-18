@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.session;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -37,11 +38,11 @@ struct IASession {
     return entityToJson
       .set("userId", userId.value)
       .set("applicationId", applicationId.value)
-      .set("authMethod", enumToString(authMethod))
-      .set("mfaUsed", enumToString(mfaUsed))
+      .set("authMethod", enumText(authMethod))
+      .set("mfaUsed", enumText(mfaUsed))
       .set("ipAddress", ipAddress)
       .set("userAgent", userAgent)
-      .set("riskLevel", enumToString(riskLevel))
+      .set("riskLevel", enumText(riskLevel))
       .set("expiresAt", expiresAt)
       .set("revoked", revoked);
   }

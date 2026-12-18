@@ -6,10 +6,12 @@
 module uim.identities.trust.types.ids.role;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-struct RoleId {
-    mixin IdMixin!RoleId;
-}
+
+alias RoleId = StringId!"Role";
+
+Json toJson(RoleId id) => Json(id.value);

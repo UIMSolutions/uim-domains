@@ -25,13 +25,13 @@ mixin template EntityMixin(Tid) {
     // #region create
     // Call this method when creating a new entity to initialize ID, tenantId, and timestamps
     void initEntity() {
-        id = randomUUID();
+        id = randomUUID().toString;
         createdAt = currentTime();
         updatedAt = createdAt;
     }
 
     void initEntity(UserId userId) {
-        this.id = randomUUID();
+        this.id = randomUUID().toString;
         this.createdAt = currentTime();
         this.createdBy = userId;
         this.updatedAt = this.createdAt;
@@ -68,7 +68,7 @@ mixin template EntityMixin(Tid) {
 
         return result
             .set("id", id.toJson)
-            .set("tenantId", tenantId.toJson)
+            .set("tenantId", id.toJson)
             .set("createdAt", createdAt.toJson)
             .set("createdBy", createdBy.toJson)
             .set("updatedAt", updatedAt.toJson)

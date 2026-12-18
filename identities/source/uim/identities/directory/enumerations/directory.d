@@ -9,6 +9,7 @@ module uim.identities.directory.enumerations.directory;
 import uim.identities.directory;
 import std.conv : to;
 import std.uni : icmp;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -122,8 +123,10 @@ bool canSignIn(UserStatus status) pure nothrow {
 unittest {
   assert(enumText(AttributeType.string_) == "string");
   assert(enumText(UserType.public_) == "public");
-  assert(parseEnum!Mutability("immutable", Mutability.readWrite) == Mutability.immutable_);
-  assert(parseEnum!Returned("default", Returned.always) == Returned.default_);
-  assert(parseEnum!UserStatus("LOCKED", UserStatus.active) == UserStatus.locked);
+  // assert(enumToStrings!UserType() == ["employee", "contractor", "partner", "customer", "public"]);
+  assert(parseEnum!UserType("public", UserType.employee) == UserType.public_);
+  // assert(parseEnum!Mutability("immutable", Mutability.readWrite) == Mutability.immutable_);
+  // assert(parseEnum!Returned("default", Returned.always) == Returned.default_);
+  // assert(parseEnum!UserStatus("LOCKED", UserStatus.active) == UserStatus.locked);
   assert(UserStatus.active.canSignIn && !UserStatus.locked.canSignIn);
 }

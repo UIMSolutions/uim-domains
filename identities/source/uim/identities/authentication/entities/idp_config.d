@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.idp_config;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -36,7 +37,7 @@ struct IdpConfig {
   Json toJson() const {
     return entityToJson
       .set("name", name)
-      .set("idpType", enumToString(idpType))
+      .set("idpType", enumText(idpType))
       .set("metadataUrl", metadataUrl)
       .set("authorizationEndpoint", authorizationEndpoint)
       .set("tokenEndpoint", tokenEndpoint)

@@ -8,12 +8,15 @@
 module uim.identities.authentication.types.ids.token;
 
 import uim.identities.authentication;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// Identifier of an issued token.
-struct TokenId {
-  mixin IdMixin!TokenId;
-}
+alias TokenId = StringId!"Token";
+
+Json toJson(TokenId id) => Json(id.value);
+
+

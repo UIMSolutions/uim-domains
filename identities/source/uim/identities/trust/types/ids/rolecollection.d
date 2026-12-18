@@ -6,10 +6,11 @@
 module uim.identities.trust.types.ids.rolecollection;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-struct RoleCollectionId {
-    mixin IdMixin!RoleCollectionId;
-}
+
+alias RoleCollectionId = StringId!"RoleCollection";
+

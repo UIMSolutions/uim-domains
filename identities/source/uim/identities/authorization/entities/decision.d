@@ -6,6 +6,8 @@
 module uim.identities.authorization.entities.decision;
 
 import uim.identities.authorization;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
+import uim.identities.authentication.types.ids.decisionrecord;
 
 mixin(ShowModule!());
 

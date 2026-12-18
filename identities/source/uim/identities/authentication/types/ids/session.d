@@ -8,12 +8,14 @@
 module uim.identities.authentication.types.ids.session;
 
 import uim.identities.authentication;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
+
 /// Identifier of an authenticated session.
-struct SessionId {
-  mixin IdMixin!SessionId;
-}
+alias SessionId = StringId!"Session";
+
+Json toJson(SessionId id)  => Json(id.value);

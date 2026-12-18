@@ -5,15 +5,15 @@
 *****************************************************************************************************************/
 module uim.domains.common.applications.id;
 
+import uim.foundation.core.datatypes.identifiers.typed;
 import uim.domain;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct ApplicationId {
-    mixin IdMixin!ApplicationId;
-}
+alias ApplicationId = StringId!"ApplicationId";
+
 ApplicationId[] toApplicationId(string[] ids)
     => ids.map!ApplicationId.array;
 

@@ -7,6 +7,7 @@
 module uim.identities.authentication.services.policy_evaluator;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -52,13 +53,13 @@ bool evaluateRule(const PolicyRule rule, const IAUser user, const PolicyEvaluati
     matched = ipMatchesAny(ctx.ipAddress, rule.value);
     break;
   case "auth_method":
-    matched = values.any!(v => sicmp(v, enumToString(ctx.authMethod)) == 0);
+    matched = values.any!(v => sicmp(v, enumText(ctx.authMethod)) == 0);
     break;
   case "mfa":
     matched = (ctx.mfaUsed ? "true" : "false") == rule.value.strip.toLower;
     break;
   case "user_status":
-    matched = values.any!(v => sicmp(v, enumToString(user.status)) == 0);
+    matched = values.any!(v => sicmp(v, enumText(user.status)) == 0);
     break;
   default:
     return false;

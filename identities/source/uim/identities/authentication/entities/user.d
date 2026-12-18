@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.user;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -60,8 +61,8 @@ struct IAUser {
       .set("firstName", firstName)
       .set("lastName", lastName)
       .set("displayName", displayName)
-      .set("status", enumToString(status))
-      .set("mfaType", enumToString(mfaType))
+      .set("status", enumText(status))
+      .set("mfaType", enumText(mfaType))
       .set("groupIds", groupIds.map!(id => Json(id.value)).array.toJson)
       .set("phoneNumber", phoneNumber)
       .set("externalIdpId", externalIdpId)

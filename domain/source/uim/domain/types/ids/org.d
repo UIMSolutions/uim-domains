@@ -6,14 +6,16 @@
 module uim.domain.types.ids.org;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct OrgId {
-    mixin IdMixin!OrgId;
-}
+alias OrgId = StringId!"Org";
+
+Json toJson(OrgId id) => Json(id.value);
+
 OrgId[] toOrgId(string[] ids)
     => ids.map!(id => OrgId(id)).array;
 

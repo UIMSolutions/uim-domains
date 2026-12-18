@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.risk_rule;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -29,8 +30,8 @@ struct RiskRule {
     return entityToJson
       .set("name", name)
       .set("conditions", conditions.map!(c => c.toJson()).array.toJson)
-      .set("riskLevel", enumToString(riskLevel))
-      .set("requiredMfa", enumToString(requiredMfa))
+      .set("riskLevel", enumText(riskLevel))
+      .set("requiredMfa", enumText(requiredMfa))
       .set("denyAccess", denyAccess)
       .set("active", active);
   }

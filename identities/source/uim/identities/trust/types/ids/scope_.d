@@ -6,10 +6,9 @@
 module uim.identities.trust.types.ids.scope_;
 
 import uim.identities.trust;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-struct ScopeId {
-    mixin IdMixin!ScopeId;
-}
+alias ScopeId = StringId!"Scope";

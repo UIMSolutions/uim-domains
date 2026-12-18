@@ -6,6 +6,7 @@
 module uim.identities.trust.entities.scope_entity;
 
 import uim.identities.trust;
+import uim.identities.trust.types.ids.scope_;
 
 mixin(ShowModule!());
 

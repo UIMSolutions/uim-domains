@@ -7,6 +7,7 @@
 module uim.identities.authorization.enumerations.authorization;
 
 import uim.identities.authorization;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -76,5 +77,5 @@ unittest {
   assert(parseOperator("!=") == ConditionOperator.ne);
   assert(parseDomainEnumOr!PrincipalType("", PrincipalType.user) == PrincipalType.user);
   assert(parseDomainEnum!PolicyStatus("Disabled") == PolicyStatus.disabled);
-  assert(domainenumToStrings!PrincipalType == ["user", "group"]);
+  assert(domainenumTexts!PrincipalType == ["user", "group"]);
 }

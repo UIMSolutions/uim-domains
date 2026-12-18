@@ -6,14 +6,16 @@
 module uim.domains.common.connections.id;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct ConnectionId {
-    mixin IdMixin!ConnectionId;
-}
+alias ConnectionId = StringId!"Connection";
+
+Json toJson(ConnectionId id) => Json(id.value);
+    
 ConnectionId[] toConnectionId(string[] ids)
     => ids.map!ConnectionId.array;
 

@@ -7,27 +7,17 @@
 module uim.identities.authorization.types.ids;
 
 import uim.identities.authorization;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct ManagedApplicationId {
-  mixin IdMixin!ManagedApplicationId;
-}
+alias ManagedApplicationId = StringId!"ManagedApplication";
+Json toJson(ManagedApplicationId id)  => Json(id.value);
 
-struct ApplicationApiId {
-  mixin IdMixin!ApplicationApiId;
-}
+alias ApplicationApiId = StringId!"ApplicationApi";
+Json toJson(ApplicationApiId id)  => Json(id.value);
 
-struct PolicyId {
-  mixin IdMixin!PolicyId;
-}
-
-struct PolicyAssignmentId {
-  mixin IdMixin!PolicyAssignmentId;
-}
-
-struct DecisionRecordId {
-  mixin IdMixin!DecisionRecordId;
-}
+alias PolicyId = StringId!"Policy";
+Json toJson(PolicyId id)  => Json(id.value);

@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.token;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -39,7 +40,7 @@ struct Token {
       .set("userId", userId.value)
       .set("applicationId", applicationId.value)
       .set("sessionId", sessionId.value)
-      .set("tokenType", enumToString(tokenType))
+      .set("tokenType", enumText(tokenType))
       .set("scopes", scopes.map!(s => Json(s)).array.toJson)
       .set("issuedAt", issuedAt)
       .set("expiresAt", expiresAt)

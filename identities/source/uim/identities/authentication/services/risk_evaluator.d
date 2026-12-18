@@ -7,6 +7,7 @@
 module uim.identities.authentication.services.risk_evaluator;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -80,7 +81,7 @@ bool matchesCondition(const RiskCondition cond, const IAUser user, const RiskEva
     matched = values.any!(v => ctx.userGroups.canFind(v));
     break;
   case "auth_method":
-    matched = values.any!(v => sicmp(v, enumToString(ctx.authMethod)) == 0);
+    matched = values.any!(v => sicmp(v, enumText(ctx.authMethod)) == 0);
     break;
   case "user_agent":
     matched = values.any!(v => ctx.userAgent.toLower.canFind(v.toLower));

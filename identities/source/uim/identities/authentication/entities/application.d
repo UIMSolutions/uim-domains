@@ -6,6 +6,7 @@
 module uim.identities.authentication.entities.application;
 
 import uim.identities.authentication;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -41,7 +42,7 @@ struct Application {
     return entityToJson
       .set("name", name)
       .set("description", description)
-      .set("protocol", enumToString(protocol))
+      .set("protocol", enumText(protocol))
       .set("clientId", clientId)
       .set("redirectUris", redirectUris.map!(s => Json(s)).array.toJson)
       .set("allowedScopes", allowedScopes.map!(s => Json(s)).array.toJson)
