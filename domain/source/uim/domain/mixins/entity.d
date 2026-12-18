@@ -67,8 +67,8 @@ mixin template EntityMixin(Tid) {
         }
 
         return result
-            .set("id", id.toJson)
-            .set("tenantId", id.toJson)
+            .set("id", id.value.toJson)
+            .set("tenantId", id.value.toJson)
             .set("createdAt", createdAt.toJson)
             .set("createdBy", createdBy.toJson)
             .set("updatedAt", updatedAt.toJson)
