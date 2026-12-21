@@ -16,7 +16,15 @@ mixin(ShowModule!());
 
 /// Identifier of an issued token.
 alias TokenId = StringId!"Token";
+mixin(stringIdFunctions("TokenId"));
+///
+unittest {
+    auto id = TokenId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(TokenId id) => Json(id.value);
+    assert(toTokenId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

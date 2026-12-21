@@ -3,8 +3,6 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Strongly-typed identifiers. TenantId, UserId and ApplicationId come from the
-/// platform base types.
 module uim.identities.authentication.types.ids.session;
 
 import uim.identities.authentication;
@@ -17,5 +15,15 @@ mixin(ShowModule!());
 
 /// Identifier of an authenticated session.
 alias SessionId = StringId!"Session";
+mixin(stringIdFunctions("SessionId"));
+///
+unittest {
+    auto id = SessionId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(SessionId id)  => Json(id.value);
+    assert(toSessionId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

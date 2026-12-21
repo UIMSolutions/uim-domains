@@ -16,5 +16,15 @@ mixin(ShowModule!());
 
 /// Identifier of an authorization policy.
 alias PolicyId = StringId!"Policy";
+mixin(stringIdFunctions("PolicyId"));
+///
+unittest {
+    auto id = PolicyId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(PolicyId id)  => Json(id.value);
+    assert(toPolicyId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

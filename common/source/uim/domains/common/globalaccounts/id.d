@@ -6,27 +6,23 @@
 module uim.domains.common.globalaccounts.id;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// Represents a global account identifier.
-struct GlobalAccountId {
-    mixin IdMixin!GlobalAccountId;
-}
-GlobalAccountId[] toGlobalAccountId(string[] ids) 
-    => ids.map!GlobalAccountId.array;
-
-string[] toString(GlobalAccountId[] ids)
-    => ids.map!"a.value".array;
-
+alias GlobalAccountId = StringId!"GlobalAccount";
+mixin(stringIdFunctions("GlobalAccountId"));
 ///
 unittest {
     auto id = GlobalAccountId("XXX");
     assert(id.value == "XXX");
+
     assert(toGlobalAccountId(["XXX"])[0] == id);
     assert(toString([id])[0] == "XXX");
+
     assert(hasId([id], id));
     assert(hasId(["XXX"], id));
 }

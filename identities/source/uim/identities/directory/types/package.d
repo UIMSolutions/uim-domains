@@ -6,7 +6,7 @@
 /// Value objects and strongly typed identifiers.
 module uim.identities.directory.types;
 
-public {
+public:
   import uim.identities.directory.types.ids;
   import uim.identities.directory.types.values;
-}
+

@@ -3,8 +3,6 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Strongly-typed identifiers. TenantId, UserId and ApplicationId come from the
-/// platform base types.
 module uim.identities.authentication.types.ids.risk;
 
 import uim.identities.authentication;
@@ -16,5 +14,15 @@ mixin(ShowModule!());
 
 /// Identifier of a risk-based authentication rule.
 alias RiskRuleId = StringId!"RiskRule";
+mixin(stringIdFunctions("RiskRuleId"));
+///
+unittest {
+    auto id = RiskRuleId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(RiskRuleId id)  => Json(id.value);
+    assert(toRiskRuleId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

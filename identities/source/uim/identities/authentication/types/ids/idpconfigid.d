@@ -8,12 +8,24 @@
 module uim.identities.authentication.types.ids.idpconfigid;
 
 import uim.identities.authentication;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 /// Identifier of a corporate / external identity provider configuration.
-struct IdpConfigId {
-  mixin IdMixin!IdpConfigId;
+alias IdpConfigId = StringId!"IdpConfig";
+mixin(stringIdFunctions("IdpConfigId"));
+
+///
+unittest {
+    auto id = IdpConfigId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toIdpConfigId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }

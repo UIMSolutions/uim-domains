@@ -3,8 +3,6 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Strongly-typed identifiers. TenantId, UserId and ApplicationId come from the
-/// platform base types.
 module uim.identities.authentication.types.ids.decisionrecord;
 
 import uim.identities.authentication;
@@ -16,5 +14,16 @@ mixin(ShowModule!());
 
 /// Identifier of an authorization policy.
 alias DecisionRecordId = StringId!"DecisionRecord";
+mixin(stringIdFunctions("DecisionRecordId"));
 
-Json toJson(DecisionRecordId id)  => Json(id.value);
+///
+unittest {
+    auto id = DecisionRecordId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toGlobalAccountId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

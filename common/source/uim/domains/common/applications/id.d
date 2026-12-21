@@ -5,30 +5,23 @@
 *****************************************************************************************************************/
 module uim.domains.common.applications.id;
 
-import uim.foundation.core.datatypes.identifiers.typed;
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
 alias ApplicationId = StringId!"ApplicationId";
-
-ApplicationId[] toApplicationId(string[] ids)
-    => ids.map!ApplicationId.array;
-
-string[] toString(ApplicationId[] ids)
-    => ids.map!"a.value".array;
-
+mixin(stringIdFunctions("ApplicationId"));
 ///
 unittest {
-    ApplicationId[] appIds = toApplicationId(["1", "2", "3"]);
-    assert(hasId(appIds, ApplicationId("1")));
-    assert(!hasId(appIds, ApplicationId("4")));
-    assert(appIds.hasId(ApplicationId("1")));
-    assert(!appIds.hasId(ApplicationId("4")));
-    assert(hasId(["1", "2", "3"], ApplicationId("2")));
-    assert(!hasId(["1", "2", "3"], ApplicationId("4")));
-    assert(["1", "2", "3"].hasId(ApplicationId("2")));
-    assert(!["1", "2", "3"].hasId(ApplicationId("4")));
+    auto id = ApplicationId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toApplicationId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }

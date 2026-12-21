@@ -3,36 +3,26 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Strongly typed identifiers of the Identity Directory aggregates.
-/// (TenantId and UserId — the acting user — come from uim-framework.)
-module uim.identities.directory.types.ids;
+module uim.identities.directory.types.ids.directoryuser;
 
 import uim.identities.directory;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct DirectoryUserId {
-    mixin IdMixin!DirectoryUserId;
-}
+/// Identifier of a user DirectoryUser.
+alias DirectoryUserId = StringId!"DirectoryUser";
+mixin(stringIdFunctions("DirectoryUserId"));
+///
+unittest {
+    auto id = DirectoryUserId("XXX");
+    assert(id.value == "XXX");
 
-struct GroupId {
-    mixin IdMixin!GroupId;
-}
+    assert(toDirectoryUserId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-struct SchemaId {
-    mixin IdMixin!SchemaId;
-}
-
-struct PasswordPolicyId {
-    mixin IdMixin!PasswordPolicyId;
-}
-
-struct ApiClientId {
-    mixin IdMixin!ApiClientId;
-}
-
-struct AuditEventId {
-    mixin IdMixin!AuditEventId;
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }

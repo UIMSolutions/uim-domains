@@ -71,3 +71,15 @@ unittest {
     // assert(id.isNull());
     // assert(id.isEmpty());
 }
+
+string stringIdFunctions(string name) {
+    return format(
+    `Json toJson(%s id) => Json(id.value);
+    Json toJson(%s[] ids) => Json(ids.map!toJson.array); 
+    %s to%s(string value) => %s.fromValue(value);
+    %s[] to%s(string[] values) => values.map!to%s.array;
+    string toString(%s id) => id.value;
+    string[] toString(%s[] ids) => ids.map!toString.array;`,
+    name, name, name, name, name, name, name, name, name, name);
+}
+

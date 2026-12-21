@@ -14,5 +14,15 @@ mixin(ShowModule!());
 
 /// A unique identifier for a PolicyAssignment entity.
 alias PolicyAssignmentId = StringId!"PolicyAssignment";
+mixin(stringIdFunctions("PolicyAssignmentId"));
+///
+unittest {
+    auto id = PolicyAssignmentId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(PolicyAssignmentId id)  => Json(id.value);
+    assert(toPolicyAssignmentId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

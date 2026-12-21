@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Typed identifiers (no accidental mix-up of policy and application ids).
-module uim.identities.authorization.types.ids;
+module uim.identities.authorization.types.ids.managedapplication;
 
 import uim.identities.authorization;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
@@ -14,10 +14,15 @@ mixin(ShowModule!());
 @safe:
 
 alias ManagedApplicationId = StringId!"ManagedApplication";
-Json toJson(ManagedApplicationId id)  => Json(id.value);
+mixin(stringIdFunctions("ManagedApplicationId"));
+///
+unittest {
+    auto id = ManagedApplicationId("XXX");
+    assert(id.value == "XXX");
 
-alias ApplicationApiId = StringId!"ApplicationApi";
-Json toJson(ApplicationApiId id)  => Json(id.value);
+    assert(toManagedApplicationId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-alias PolicyId = StringId!"Policy";
-Json toJson(PolicyId id)  => Json(id.value);
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

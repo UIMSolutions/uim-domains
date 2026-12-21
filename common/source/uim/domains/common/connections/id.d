@@ -13,24 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias ConnectionId = StringId!"Connection";
-
-Json toJson(ConnectionId id) => Json(id.value);
-    
-ConnectionId[] toConnectionId(string[] ids)
-    => ids.map!ConnectionId.array;
-
-string[] toString(ConnectionId[] ids)
-    => ids.map!"a.value".array;
-
+mixin(stringIdFunctions("ConnectionId"));
 ///
 unittest {
-    ConnectionId[] ids = toConnectionId(["1", "2", "3"]);
-    assert(hasId(ids, ConnectionId("1")));
-    assert(!hasId(ids, ConnectionId("4")));
-    assert(ids.hasId(ConnectionId("1")));
-    assert(!ids.hasId(ConnectionId("4")));
-    assert(hasId(["1", "2", "3"], ConnectionId("2")));
-    assert(!hasId(["1", "2", "3"], ConnectionId("4")));
-    assert(["1", "2", "3"].hasId(ConnectionId("2")));
-    assert(!["1", "2", "3"].hasId(ConnectionId("4")));
+    auto id = ConnectionId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toConnectionId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }
