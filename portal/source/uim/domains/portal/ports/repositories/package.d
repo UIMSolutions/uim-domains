@@ -1,6 +1,6 @@
 module uim.domains.portal.application;
 
-public {
+public:
     import uim.domains.portal.ports.repositories.catalogs;
     import uim.domains.portal.ports.repositories.menu_items;
     import uim.domains.portal.ports.repositories.pages;
@@ -11,4 +11,3 @@ public {
     import uim.domains.portal.ports.repositories.themes;
     import uim.domains.portal.ports.repositories.tiles;
     import uim.domains.portal.ports.repositories.translations;
-}

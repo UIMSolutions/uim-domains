@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.enumerations;
 
-public {
+public:
   import uim.domains.auditlog.enumerations.category;
   import uim.domains.auditlog.enumerations.severity;
   import uim.domains.auditlog.enumerations.action;
@@ -14,4 +14,3 @@ public {
   import uim.domains.auditlog.enumerations.export_status;
   import uim.domains.auditlog.enumerations.export_format;
   import uim.domains.auditlog.enumerations.config_status;
-}

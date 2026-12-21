@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.authorization.types;
 
-public {
+public:
   import uim.domains.authorization.types.ids;
   import uim.domains.authorization.types.time;
   import uim.domains.authorization.types.condition;
   import uim.domains.authorization.types.attributes;
-}
+

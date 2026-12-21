@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.events.entities;
 
-public {
+public:
   import uim.domains.events.entities.stored_file;
   import uim.domains.events.entities.base;
   import uim.domains.events.entities.broker_service;
@@ -20,4 +20,3 @@ public {
   import uim.domains.events.entities.user_account;
   import uim.domains.events.entities.role;
   import uim.domains.events.entities.log_entry;
-}

@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.events.exceptions;
 
-public {
+public:
   import uim.domains.events.exceptions.messages;
   import uim.domains.events.exceptions.errors;
-}

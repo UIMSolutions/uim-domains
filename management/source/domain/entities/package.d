@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.management.entities;
 
-public {
+public:
     import uim.domains.management.entities.directory;
     import uim.domains.management.entities.entitlement;
     import uim.domains.management.entities.environment;
@@ -15,4 +15,3 @@ public {
     import uim.domains.management.entities.service_plan;
     import uim.domains.management.entities.subscription;
     import uim.domains.management.entities.subaccount;
-}

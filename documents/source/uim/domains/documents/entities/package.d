@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.entities;
 
-public {
+public:
   import uim.domains.documents.entities.base;
   import uim.domains.documents.entities.repository;
   import uim.domains.documents.entities.folder;
@@ -16,4 +16,4 @@ public {
   import uim.domains.documents.entities.favorite;
   import uim.domains.documents.entities.user;
   import uim.domains.documents.entities.refresh_token;
-}
+

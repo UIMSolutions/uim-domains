@@ -5,10 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.authorization.entities;
 
-public {
+public:
   import uim.domains.authorization.entities.application;
   import uim.domains.authorization.entities.application_api;
   import uim.domains.authorization.entities.policy;
   import uim.domains.authorization.entities.assignment;
   import uim.domains.authorization.entities.decision;
-}

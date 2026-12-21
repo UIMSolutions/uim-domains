@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.events.types;
 
-public {
+public:
   import uim.domains.events.types.ids;
   import uim.domains.events.types.names;
   import uim.domains.events.types.scopes;
   import uim.domains.events.types.time;
-}
+

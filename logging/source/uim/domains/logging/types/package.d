@@ -5,8 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.logging.types;
 
-public {
+public:
   import uim.domains.logging.types.ids;
   import uim.domains.logging.types.time;
   import uim.domains.logging.types.query;
-}

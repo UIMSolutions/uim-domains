@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.management.types;
 
-public {
+public:
   import uim.domains.management.types.ids;
   import uim.domains.management.types.properties;
-}

@@ -5,6 +5,5 @@
 *****************************************************************************************************************/
 module uim.domains.authorization.exceptions;
 
-public {
+public:
   import uim.domains.authorization.exceptions.authorization;
-}

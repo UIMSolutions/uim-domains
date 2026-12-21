@@ -7,7 +7,7 @@
 /// pure domain services. Depends on nothing but neko-services-platform:service basics.
 module uim.domains.authorization;
 
-public {
+public:
   import uim.domain;
   
   import uim.domains.authorization.types;
@@ -15,4 +15,3 @@ public {
   import uim.domains.authorization.exceptions;
   import uim.domains.authorization.entities;
   import uim.domains.authorization.services;
-}

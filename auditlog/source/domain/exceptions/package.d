@@ -5,6 +5,5 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.exceptions;
 
-public {
+public:
   import uim.domains.auditlog.exceptions.audit;
-}

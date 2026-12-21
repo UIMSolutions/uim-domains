@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 module uim.domains.documents.types;
 
-public {
+public:
   import uim.domains.documents.types.ids;
   import uim.domains.documents.types.time;
   import uim.domains.documents.types.query;
-}
+

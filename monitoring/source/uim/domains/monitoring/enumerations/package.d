@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.monitoring.enumerations;
 
-public {
+public:
   import uim.domains.monitoring.enumerations.helpers;
   import uim.domains.monitoring.enumerations.resources;
   import uim.domains.monitoring.enumerations.metrics;
@@ -13,4 +13,3 @@ public {
   import uim.domains.monitoring.enumerations.alerting;
   import uim.domains.monitoring.enumerations.channels;
   import uim.domains.monitoring.enumerations.security;
-}

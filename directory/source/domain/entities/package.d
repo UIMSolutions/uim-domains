@@ -6,11 +6,10 @@
 /// Aggregate roots. Plain structs: no serialization code (see helpers.codec).
 module uim.domains.directory.entities;
 
-public {
+public:
   import uim.domains.directory.entities.api_client;
   import uim.domains.directory.entities.audit_event;
   import uim.domains.directory.entities.group;
   import uim.domains.directory.entities.password_policy;
   import uim.domains.directory.entities.schema;
   import uim.domains.directory.entities.user;
-}

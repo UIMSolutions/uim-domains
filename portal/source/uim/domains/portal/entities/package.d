@@ -1,6 +1,6 @@
 module uim.domains.portal.entities;
 
-public {
+public:
     import uim.domains.portal.entities.catalog;
     import uim.domains.portal.entities.content_provider;
     import uim.domains.portal.entities.menu_item;
@@ -11,4 +11,3 @@ public {
     import uim.domains.portal.entities.theme;
     import uim.domains.portal.entities.tile;
     import uim.domains.portal.entities.translation;
-}

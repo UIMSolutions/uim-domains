@@ -5,8 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.monitoring.types;
 
-public {
+public:
   import uim.domains.monitoring.types.ids;
   import uim.domains.monitoring.types.time;
   import uim.domains.monitoring.types.query;
-}

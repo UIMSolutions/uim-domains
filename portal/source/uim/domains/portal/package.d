@@ -1,8 +1,7 @@
 module uim.domains.portal;
 
-public {
+public:
     import uim.domains.portal.entities;
     import uim.domains.portal.ports;
     import uim.domains.portal.services;
     import uim.domains.portal.types;
-}

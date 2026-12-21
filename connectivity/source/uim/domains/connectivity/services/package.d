@@ -6,11 +6,10 @@
 /// Pure domain services (business-only operations, no I/O).
 module uim.domains.connectivity.services;
 
-public {
+public:
   import uim.domains.connectivity.services.access_control;
   import uim.domains.connectivity.services.auth_flow;
   import uim.domains.connectivity.services.certificate_validity;
   import uim.domains.connectivity.services.endpoints;
   import uim.domains.connectivity.services.lifecycle;
   import uim.domains.connectivity.services.names;
-}

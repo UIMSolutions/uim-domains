@@ -5,10 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.documents.services;
 
-public {
+public:
   import uim.domains.documents.services.access_policy;
   import uim.domains.documents.services.password_policy;
   import uim.domains.documents.services.naming;
   import uim.domains.documents.services.permission_resolver;
   import uim.domains.documents.services.validators;
-}

@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.logging.enumerations;
 
-public {
+public:
   import uim.domains.logging.enumerations.helpers;
   import uim.domains.logging.enumerations.level;
   import uim.domains.logging.enumerations.tracing;
@@ -14,4 +14,3 @@ public {
   import uim.domains.logging.enumerations.pipelines;
   import uim.domains.logging.enumerations.resources;
   import uim.domains.logging.enumerations.security;
-}

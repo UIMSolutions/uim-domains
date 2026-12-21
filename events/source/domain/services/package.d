@@ -5,10 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.events.services;
 
-public {
+public:
   import uim.domains.events.services.quotas;
   import uim.domains.events.services.roles;
   import uim.domains.events.services.schemas;
   import uim.domains.events.services.selectors;
   import uim.domains.events.services.topics;
-}
