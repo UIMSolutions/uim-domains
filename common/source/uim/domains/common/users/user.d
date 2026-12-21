@@ -51,8 +51,11 @@ unittest {
     user.lastName = "User";
 
     auto json = user.toJson();
+    assert(json.getString("id") == "");
+    assert(json.getString("tenantId") == "");
     auto userFromJson = UserEntity.fromJson(json);
 
+    assert(!userFromJson.id.isAssigned && !userFromJson.tenantId.isAssigned);
     assert(userFromJson.userName == user.userName);
     assert(userFromJson.email == user.email);
     assert(userFromJson.displayName == user.displayName);

@@ -16,7 +16,7 @@ alias ConnectionId = StringId!"Connection";
 mixin(stringIdFunctions("ConnectionId"));
 ///
 unittest {
-    auto id = ConnectionId("XXX");
+    auto id = ConnectionId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toConnectionId(["XXX"])[0] == id);

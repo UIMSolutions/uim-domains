@@ -132,7 +132,7 @@ ExtendedAttribute[] checkExtensions(const ExtendedAttribute[] values, const Cust
 
 ///
 unittest {
-  auto ent = CustomSchema(TenantId("t1"));
+  auto ent = CustomSchema(TenantId.fromValue("t1"));
   ent.urn = "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User";
   ent.name = "Enterprise User";
   ent.attributes = [SchemaAttribute("employeeNumber", "", AttributeType.string_, false, true),

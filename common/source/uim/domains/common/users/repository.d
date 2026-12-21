@@ -41,7 +41,7 @@ unittest {
     }
 
     auto repo = new DummyUserRepository();
-    auto userId = UserId("dummy");
+    auto userId = UserId.fromValue("dummy");
     assert(repo.exists(userId));
     auto user = repo.getById(userId);
     repo.save(user);

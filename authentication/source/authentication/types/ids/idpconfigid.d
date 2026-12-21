@@ -20,7 +20,7 @@ mixin(stringIdFunctions("IdpConfigId"));
 
 ///
 unittest {
-    auto id = IdpConfigId("XXX");
+    auto id = IdpConfigId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toIdpConfigId(["XXX"])[0] == id);

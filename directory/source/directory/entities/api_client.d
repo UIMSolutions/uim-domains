@@ -75,7 +75,7 @@ struct ApiClient {
 ///
 unittest {
   auto now = SysTime(DateTime(2026, 1, 1, 12, 0, 0), UTC());
-  auto c = ApiClient(TenantId("t1"));
+  auto c = ApiClient(TenantId.fromValue("t1"));
   assert(!c.isExpiredAt(now));
   c.expiresAt = now - dur!"days"(1);
   assert(c.isExpiredAt(now));

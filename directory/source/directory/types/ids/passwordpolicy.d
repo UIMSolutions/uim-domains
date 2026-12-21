@@ -16,7 +16,7 @@ alias PasswordPolicyId = StringId!"PasswordPolicy";
 mixin(stringIdFunctions("PasswordPolicyId"));
 ///
 unittest {
-    auto id = PasswordPolicyId("XXX");
+    auto id = PasswordPolicyId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toPasswordPolicyId(["XXX"])[0] == id);

@@ -16,7 +16,7 @@ alias GroupId = StringId!"Group";
 mixin(stringIdFunctions("GroupId"));
 ///
 unittest {
-    auto id = GroupId("XXX");
+    auto id = GroupId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toGroupId(["XXX"])[0] == id);

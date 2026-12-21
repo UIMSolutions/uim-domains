@@ -17,7 +17,7 @@ alias PolicyId = StringId!"Policy";
 mixin(stringIdFunctions("PolicyId"));
 ///
 unittest {
-    auto id = PolicyId("XXX");
+    auto id = PolicyId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toPolicyId(["XXX"])[0] == id);

@@ -17,7 +17,7 @@ mixin(stringIdFunctions("ServiceBindingId"));
 ///
 unittest {
     writeln("Set ServiceBindingId...");
-    auto id = ServiceBindingId("XXX");
+    auto id = ServiceBindingId.fromValue("XXX");
     writeln("ServiceBindingId: ", id);
     assert(id.value == "XXX");
 

@@ -35,7 +35,7 @@ const(SchemaAttribute) attributeOf(const CustomSchema schema, string name) {
 
 ///
 unittest {
-  auto s = CustomSchema(TenantId("t1"));
+  auto s = CustomSchema(TenantId.fromValue("t1"));
   s.attributes = [SchemaAttribute("costCenter")];
   assert(s.attributeOf("COSTCENTER").name == "costCenter");
   assert(s.attributeOf("nope").name.length == 0);

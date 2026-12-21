@@ -16,7 +16,7 @@ alias AuditEventId = StringId!"AuditEvent";
 mixin(stringIdFunctions("AuditEventId"));
 ///
 unittest {
-    auto id = AuditEventId("XXX");
+    auto id = AuditEventId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toAuditEventId(["XXX"])[0] == id);

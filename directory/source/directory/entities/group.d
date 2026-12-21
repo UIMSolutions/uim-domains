@@ -44,7 +44,7 @@ string[] memberIds(const DirectoryGroup group, MemberType type) {
 
 ///
 unittest {
-  auto g = DirectoryGroup(TenantId("t1"));
+  auto g = DirectoryGroup(TenantId.fromValue("t1"));
   g.members = [GroupMember("u1", MemberType.user, "jane"), GroupMember("g2", MemberType.group, "Sales")];
   assert(g.hasMember("u1") && !g.hasMember("u2"));
   assert(g.memberIds(MemberType.group) == ["g2"]);

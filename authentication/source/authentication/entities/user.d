@@ -7,7 +7,6 @@ module uim.domains.authentication.entities.user;
 
 import uim.domains.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
-import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -31,7 +30,7 @@ struct IAUser {
   string phoneNumber;
   string externalIdpId;
   /// Identifier across the landscape (like the SAP Global User ID).
-  UserId globalUserId = UserId(NULLID);
+  UserId globalUserId = UserId.init;
   /// Consecutive failed logins since the last successful one.
   int failedLoginAttempts;
   long lastLoginAt;
@@ -67,7 +66,7 @@ struct IAUser {
       .set("groupIds", groupIds.map!(id => Json(id.value)).array.toJson)
       .set("phoneNumber", phoneNumber)
       .set("externalIdpId", externalIdpId)
-      .set("globalUserId", globalUserId.value)
+      .set("globalUserId", idToText(globalUserId))
       .set("failedLoginAttempts", failedLoginAttempts)
       .set("lastLoginAt", lastLoginAt)
       .set("passwordChangedAt", passwordChangedAt);
@@ -77,7 +76,7 @@ struct IAUser {
 unittest {
   mixin(ShowTest!("IAUser"));
 
-  auto u = IAUser(TenantId("t1"));
+  auto u = IAUser(TenantId.fromValue("t1"));
   u.userName = "jdoe";
   u.passwordHash = "secret-hash";
   u.mfaSecret = "SEED";

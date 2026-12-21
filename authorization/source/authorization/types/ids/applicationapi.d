@@ -17,7 +17,7 @@ alias ApplicationApiId = StringId!"ApplicationApi";
 mixin(stringIdFunctions("ApplicationApiId"));
 ///
 unittest {
-    auto id = ApplicationApiId("XXX");
+    auto id = ApplicationApiId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toApplicationApiId(["XXX"])[0] == id);

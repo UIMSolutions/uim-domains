@@ -24,7 +24,7 @@ struct AuthorizationPolicy {
   bool active = true;
 
   bool appliesTo(ApplicationId appId) const {
-    return applicationIds.length == 0 || applicationIds.canFind(appId.value);
+    return appId.isAssigned && (applicationIds.length == 0 || applicationIds.canFind(appId.value));
   }
 
   Json toJson() const {
@@ -77,7 +77,7 @@ unittest {
   assert(r.toText == "ip_range:in:10.0.0.0/8");
 
   AuthorizationPolicy p;
-  assert(p.appliesTo(ApplicationId("any")));
+  assert(p.appliesTo(ApplicationId.fromValue("any")));
   p.applicationIds = ["a1"];
-  assert(p.appliesTo(ApplicationId("a1")) && !p.appliesTo(ApplicationId("a2")));
+  assert(p.appliesTo(ApplicationId.fromValue("a1")) && !p.appliesTo(ApplicationId.fromValue("a2")));
 }

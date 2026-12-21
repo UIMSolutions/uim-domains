@@ -7,7 +7,6 @@ module uim.domains.authentication.entities.token;
 
 import uim.domains.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
-import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -18,9 +17,9 @@ mixin(ShowModule!());
 struct Token {
   mixin EntityMixin!TokenId;
 
-  UserId userId = UserId(NULLID);
-  ApplicationId applicationId = ApplicationId(NULLID);
-  SessionId sessionId = SessionId(NULLID);
+  UserId userId = UserId.init;
+  ApplicationId applicationId = ApplicationId.init;
+  SessionId sessionId = SessionId.init;
   TokenType tokenType = TokenType.access;
   string tokenHash;
   string[] scopes;
@@ -38,9 +37,9 @@ struct Token {
 
   Json toJson() const {
     return entityToJson
-      .set("userId", userId.value)
-      .set("applicationId", applicationId.value)
-      .set("sessionId", sessionId.value)
+      .set("userId", idToText(userId))
+      .set("applicationId", idToText(applicationId))
+      .set("sessionId", idToText(sessionId))
       .set("tokenType", enumText(tokenType))
       .set("scopes", scopes.map!(s => Json(s)).array.toJson)
       .set("issuedAt", issuedAt)
@@ -52,7 +51,7 @@ struct Token {
 unittest {
   mixin(ShowTest!("Token"));
 
-  auto t = Token(TenantId("t1"));
+  auto t = Token(TenantId.fromValue("t1"));
   t.expiresAt = 100;
   assert(t.isActive(50) && !t.isActive(100));
   t.revoked = true;

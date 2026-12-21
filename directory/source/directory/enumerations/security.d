@@ -7,7 +7,7 @@
 module uim.domains.directory.enumerations.security;
 
 import uim.domains.directory;
-import uim.foundation.core.enumerations.conversion;
+import uim.foundation.core.enumerations.conversion : enumText, parseEnum;
 mixin(ShowModule!());
 
 @safe:

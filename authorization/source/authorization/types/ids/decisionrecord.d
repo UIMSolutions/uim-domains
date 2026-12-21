@@ -18,7 +18,7 @@ mixin(stringIdFunctions("DecisionRecordId"));
 
 ///
 unittest {
-    auto id = DecisionRecordId("XXX");
+    auto id = DecisionRecordId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toDecisionRecordId(["XXX"])[0] == id);

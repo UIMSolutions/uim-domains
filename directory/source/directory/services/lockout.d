@@ -54,7 +54,7 @@ unittest {
   PasswordPolicy p;
   p.maxFailedAttempts = 3;
   p.lockoutMinutes = 10;
-  auto u = DirectoryUser(TenantId("t1"));
+  auto u = DirectoryUser(TenantId.fromValue("t1"));
   assert(!registerFailedLogin(u, p, 100));
   assert(!registerFailedLogin(u, p, 100));
   assert(registerFailedLogin(u, p, 100));

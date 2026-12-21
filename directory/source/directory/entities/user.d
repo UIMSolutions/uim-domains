@@ -77,7 +77,7 @@ string primaryEmail(const DirectoryUser user) {
 
 ///
 unittest {
-  auto u = DirectoryUser(TenantId("t1"));
+  auto u = DirectoryUser(TenantId.fromValue("t1"));
   u.userName = "jane";
   assert(fullName(u) == "jane");
   u.givenName = "Jane";

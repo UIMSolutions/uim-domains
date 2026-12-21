@@ -16,7 +16,7 @@ alias SchemaId = StringId!"Schema";
 mixin(stringIdFunctions("SchemaId"));
 ///
 unittest {
-    auto id = SchemaId("XXX");
+    auto id = SchemaId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toSchemaId(["XXX"])[0] == id);

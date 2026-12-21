@@ -107,7 +107,7 @@ bool matchesCondition(const RiskCondition cond, const IAUser user, const RiskEva
 unittest {
   mixin(ShowTest!("assessRisk"));
 
-  auto user = IAUser(TenantId("t"));
+  auto user = IAUser(TenantId.fromValue("t"));
   user.failedLoginAttempts = 3;
   RiskEvaluationContext ctx;
   ctx.ipAddress = "203.0.113.9";

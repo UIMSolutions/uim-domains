@@ -15,7 +15,12 @@ bool hasId(T)(T[] ids, T id)
     => ids.canFind(id);
 
 bool hasId(T)(string[] ids, T id)
-    => ids.canFind(id.value);
+{
+    static if (is(typeof(id.isAssigned()) == bool)) {
+        if (!id.isAssigned()) return false;
+    }
+    return ids.canFind(id.value);
+}
 
 
 /// Explicit conversion for legacy IDs; preserve nominal type through the kind.
@@ -48,7 +53,12 @@ private enum isStringIdentifier(T) = is(T == struct)
 /// Text of an identifier; empty when it is unassigned.
 string idToText(T)(const T id)
 if (isStringIdentifier!T)
-    => id.isNull ? "" : id.value;
+{
+    static if (is(typeof(id.isAssigned()) == bool))
+        return id.isAssigned() ? id.value : "";
+    else
+        return id.isNull ? "" : id.value;
+}
 
 /// Identifier from text; empty text yields the unassigned identifier.
 T idFromText(T)(string text)
@@ -62,8 +72,10 @@ if (isStringIdentifier!T) {
 unittest {
     assert(idToText(TenantId.init) == "");
     assert(idToText(toTenantId("t1")) == "t1");
-    assert(idFromText!TenantId("") == TenantId.init);
-    assert(idFromText!TenantId("t1") == toTenantId("t1"));
+    assert(idToText(toTenantId("000123")) == "000123");
+    assert(!hasId([""], TenantId.init));
+    assert(idFromText!TenantId.fromValue("") == TenantId.init);
+    assert(idFromText!TenantId.fromValue("t1") == toTenantId("t1"));
 }
 
 unittest {

@@ -15,7 +15,7 @@ alias OAuthClientId = StringId!"OAuthClient";
 mixin(stringIdFunctions("OAuthClientId"));
 ///
 unittest {
-    auto id = OAuthClientId("XXX");
+    auto id = OAuthClientId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toOAuthClientId(["XXX"])[0] == id);

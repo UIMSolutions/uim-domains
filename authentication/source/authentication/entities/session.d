@@ -7,7 +7,6 @@ module uim.domains.authentication.entities.session;
 
 import uim.domains.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
-import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -17,8 +16,8 @@ mixin(ShowModule!());
 struct IASession {
   mixin EntityMixin!SessionId;
 
-  UserId userId = UserId(NULLID);
-  ApplicationId applicationId = ApplicationId(NULLID);
+  UserId userId = UserId.init;
+  ApplicationId applicationId = ApplicationId.init;
   AuthMethod authMethod = AuthMethod.form;
   MfaType mfaUsed = MfaType.none;
   string ipAddress;
@@ -37,8 +36,8 @@ struct IASession {
 
   Json toJson() const {
     return entityToJson
-      .set("userId", userId.value)
-      .set("applicationId", applicationId.value)
+      .set("userId", idToText(userId))
+      .set("applicationId", idToText(applicationId))
       .set("authMethod", enumText(authMethod))
       .set("mfaUsed", enumText(mfaUsed))
       .set("ipAddress", ipAddress)

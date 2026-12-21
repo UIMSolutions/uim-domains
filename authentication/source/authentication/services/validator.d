@@ -128,7 +128,7 @@ unittest {
   assert(IdentityValidator.validatePassword("abc").length == 2);
   assert(IdentityValidator.validatePassword("Secret123").length == 0);
 
-  auto u = IAUser(TenantId("t"));
+  auto u = IAUser(TenantId.fromValue("t"));
   u.userName = "jane";
   u.email = "jane@example.com";
   assert(IdentityValidator.validate(u).length == 0);

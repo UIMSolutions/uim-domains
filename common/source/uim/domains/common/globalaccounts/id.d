@@ -17,7 +17,7 @@ alias GlobalAccountId = StringId!"GlobalAccount";
 mixin(stringIdFunctions("GlobalAccountId"));
 ///
 unittest {
-    auto id = GlobalAccountId("XXX");
+    auto id = GlobalAccountId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toGlobalAccountId(["XXX"])[0] == id);

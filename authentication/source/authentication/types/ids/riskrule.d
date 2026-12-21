@@ -17,7 +17,7 @@ alias RiskRuleId = StringId!"RiskRule";
 mixin(stringIdFunctions("RiskRuleId"));
 ///
 unittest {
-    auto id = RiskRuleId("XXX");
+    auto id = RiskRuleId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toRiskRuleId(["XXX"])[0] == id);

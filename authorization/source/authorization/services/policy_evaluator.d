@@ -101,13 +101,18 @@ class PolicyEvaluator {
     AccessDecision d;
     auto at = request.at != 0 ? request.at : nowStdTime();
 
+    if (!request.applicationId.isAssigned) {
+      d.reason = "Application identifier required";
+      return d;
+    }
+
     bool[string] assigned;
     foreach (a; assignments)
-      if (a.appliesTo(request.principalId, request.groups) && a.isEffective(at))
+      if (a.policyId.isAssigned && a.appliesTo(request.principalId, request.groups) && a.isEffective(at))
         assigned[a.policyId.value] = true;
 
     foreach (p; policies) {
-      if (p.applicationId != request.applicationId || (p.id.value in assigned) is null)
+      if (!p.id.isAssigned || p.applicationId != request.applicationId || (p.id.value in assigned) is null)
         continue;
       d.candidatePolicies++;
       if (!p.isActive)
@@ -159,9 +164,9 @@ unittest {
   assert(!e.conditionMatches(PolicyCondition("region", ConditionOperator.eq, "EU"), attrs));
   assert(e.conditionMatches(PolicyCondition("dept", ConditionOperator.exists, ""), attrs));
 
-  auto app = ManagedApplicationId("app");
+  auto app = ManagedApplicationId.fromValue("app");
   AuthorizationPolicy reader;
-  reader.id = PolicyId("p1");
+  reader.id = PolicyId.fromValue("p1");
   reader.applicationId = app;
   reader.name = "reader-us";
   reader.resource = "*";
@@ -180,8 +185,12 @@ unittest {
   r.resource = "Incident";
   r.action = "read";
   r.attributes = attrs;
-  auto granted = e.decide(r, [reader], [viaGroup]);
+  auto granted = e.decide(r, [reader, AuthorizationPolicy.init], [viaGroup, PolicyAssignment.init]);
   assert(granted.allowed && granted.matchedPolicyNames == ["reader-us"], granted.reason);
+
+  auto invalid = r;
+  invalid.applicationId = ManagedApplicationId.init;
+  assert(!e.decide(invalid, [reader], [viaGroup]).allowed);
 
   r.attributes["country"] = "DE";
   auto denied = e.decide(r, [reader], [viaGroup]);

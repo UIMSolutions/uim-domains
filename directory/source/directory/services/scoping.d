@@ -28,11 +28,11 @@ string nameOf(TEntity)(const TEntity entity) {
 
 ///
 unittest {
-  auto u = DirectoryUser(TenantId("t1"));
+  auto u = DirectoryUser(TenantId.fromValue("t1"));
   u.userName = "jane";
-  auto g = DirectoryGroup(TenantId("t1"));
+  auto g = DirectoryGroup(TenantId.fromValue("t1"));
   g.displayName = "Sales";
-  auto p = PasswordPolicy(TenantId("t1"));
+  auto p = PasswordPolicy(TenantId.fromValue("t1"));
   p.name = "Standard";
   assert(nameOf(u) == "jane" && nameOf(g) == "Sales" && nameOf(p) == "Standard");
 }

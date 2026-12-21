@@ -74,7 +74,7 @@ unittest {
   mixin(ShowTest!("AuthorizationPolicy"));
 
   AuthorizationPolicy p;
-  p.applicationId = ManagedApplicationId("app");
+  p.applicationId = ManagedApplicationId.fromValue("app");
   p.name = "reader";
   p.resource = "*";
   p.action = "Read";

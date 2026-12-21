@@ -16,7 +16,7 @@ alias RoleCollectionId = StringId!"RoleCollection";
 mixin(stringIdFunctions("RoleCollectionId"));
 ///
 unittest {
-    auto id = RoleCollectionId("XXX");
+    auto id = RoleCollectionId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toRoleCollectionId(["XXX"])[0] == id);

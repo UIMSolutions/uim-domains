@@ -56,7 +56,7 @@ unittest {
   mixin(ShowTest!("PolicyAssignment"));
 
   PolicyAssignment a;
-  a.policyId = PolicyId("p");
+  a.policyId = PolicyId.fromValue("p");
   a.principalType = PrincipalType.group;
   a.principalId = "Support";
   a.validFrom = 100;

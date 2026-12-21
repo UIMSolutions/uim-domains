@@ -70,7 +70,7 @@ bool evaluateRule(const PolicyRule rule, const IAUser user, const PolicyEvaluati
 unittest {
   mixin(ShowTest!("evaluatePolicy"));
 
-  auto user = IAUser(TenantId("t"));
+  auto user = IAUser(TenantId.fromValue("t"));
   PolicyEvaluationContext ctx;
   ctx.ipAddress = "10.1.1.1";
   ctx.userGroups = ["g1", "admins"];

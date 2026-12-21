@@ -17,7 +17,7 @@ mixin(stringIdFunctions("OrganizationId"));
 ///
 unittest {
     writeln("Set OrganizationId...");
-    auto id = OrganizationId("XXX");
+    auto id = OrganizationId.fromValue("XXX");
     writeln("OrganizationId: ", id);
     assert(id.value == "XXX");
 

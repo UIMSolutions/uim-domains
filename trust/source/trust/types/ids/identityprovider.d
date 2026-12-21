@@ -16,7 +16,7 @@ alias IdentityProviderId = StringId!"IdentityProvider";
 mixin(stringIdFunctions("IdentityProviderId"));
 ///
 unittest {
-    auto id = IdentityProviderId("XXX");
+    auto id = IdentityProviderId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toIdentityProviderId(["XXX"])[0] == id);

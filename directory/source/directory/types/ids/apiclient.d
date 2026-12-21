@@ -17,7 +17,7 @@ alias ApiClientId = StringId!"ApiClient";
 mixin(stringIdFunctions("ApiClientId"));
 ///
 unittest {
-    auto id = ApiClientId("XXX");
+    auto id = ApiClientId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toApiClientId(["XXX"])[0] == id);

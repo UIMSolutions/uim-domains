@@ -15,7 +15,7 @@ alias ScopeId = StringId!"Scope";
 mixin(stringIdFunctions("ScopeId"));
 ///
 unittest {
-    auto id = ScopeId("XXX");
+    auto id = ScopeId.fromValue("XXX");
     assert(id.value == "XXX");
 
     assert(toScopeId(["XXX"])[0] == id);
