@@ -13,6 +13,7 @@
 module uim.domains.events.entities.tenant_entry;
 
 import uim.domains.events;
+import uim.foundation.core.datatypes.identifiers.helper;
 
 mixin(ShowModule!());
 

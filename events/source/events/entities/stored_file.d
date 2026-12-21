@@ -10,6 +10,7 @@
 module uim.domains.events.entities.stored_file;
 
 import uim.domains.events;
+import uim.foundation.core.datatypes.identifiers.helper;
 
 mixin(ShowModule!());
 

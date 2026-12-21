@@ -10,6 +10,7 @@
 module uim.domains.events.entities.role;
 
 import uim.domains.events;
+import uim.foundation.core.datatypes.identifiers.helper;
 
 mixin(ShowModule!());
 
