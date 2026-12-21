@@ -3,25 +3,24 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.domains.authentication.types.ids.group;
+module uim.domains.monitoring.types.ids.healthcheckresult;
 
-import uim.domains.authentication;
+import uim.domains.monitoring;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
-
-mixin(ShowModule!());
 
 @safe:
 
-/// Identifier of a user group.
-alias GroupId = StringId!"Group";
-mixin(stringIdFunctions("GroupId"));
-
+alias HealthCheckResultId = StringId!"HealthCheckResult";
+mixin(stringIdFunctions("HealthCheckResultId"));
 ///
 unittest {
-    auto id = GroupId("abc");
+    auto id = HealthCheckResultId("abc");
     assert(id.value == "abc");
 
-    assert(toGroupId(["abc"])[0] == id);
+    auto id2 = HealthCheckResultId.fromValue("abc");
+    assert(id2.value == "abc");
+
+    assert(toHealthCheckResultId(["abc"])[0] == id);
     assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));

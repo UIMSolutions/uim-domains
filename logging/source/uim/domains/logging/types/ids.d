@@ -11,21 +11,7 @@ module uim.domains.logging.types.ids;
 
 @safe:
 
-mixin template StringId() {
-  string value;
 
-  bool isEmpty() const pure nothrow @nogc {
-    return value.length == 0;
-  }
-
-  string toString() const pure nothrow @nogc {
-    return value;
-  }
-
-  static typeof(this) fromString(string s) pure nothrow @nogc {
-    return typeof(this)(s);
-  }
-}
 
 struct TenantId { mixin StringId; }
 struct UserId { mixin StringId; }

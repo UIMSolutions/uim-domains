@@ -7,10 +7,11 @@
 /// Has no dependency on vibe.d or any other framework.
 module uim.domains.monitoring;
 
-public {
+public:
+  import uim.domains.common;
+
   import uim.domains.monitoring.types;
   import uim.domains.monitoring.enumerations;
   import uim.domains.monitoring.entities;
   import uim.domains.monitoring.services;
   import uim.domains.monitoring.exceptions;
-}
