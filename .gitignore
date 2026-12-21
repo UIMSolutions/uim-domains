@@ -13,3 +13,4 @@ uim-domains-test-library
 
 # DUB build outputs (root and subpackages)
 **/build/
+update.sh
