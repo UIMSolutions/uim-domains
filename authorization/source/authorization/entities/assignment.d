@@ -7,7 +7,6 @@ module uim.domains.authorization.entities.assignment;
 
 import uim.domains.authorization;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
-import uim.domains.authentication.types.ids.policyassignment;
 
 mixin(ShowModule!());
 
