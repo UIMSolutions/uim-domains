@@ -15,13 +15,13 @@ alias ScopeId = StringId!"Scope";
 mixin(stringIdFunctions("ScopeId"));
 ///
 unittest {
-    auto id = ScopeId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = ScopeId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toScopeId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toScopeId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }
 

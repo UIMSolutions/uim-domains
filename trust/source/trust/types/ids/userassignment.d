@@ -16,12 +16,12 @@ alias UserAssignmentId = StringId!"UserAssignment";
 mixin(stringIdFunctions("UserAssignmentId"));
 ///
 unittest {
-    auto id = UserAssignmentId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = UserAssignmentId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toUserAssignmentId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toUserAssignmentId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

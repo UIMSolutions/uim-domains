@@ -17,12 +17,12 @@ alias DirectoryUserId = StringId!"DirectoryUser";
 mixin(stringIdFunctions("DirectoryUserId"));
 ///
 unittest {
-    auto id = DirectoryUserId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = DirectoryUserId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toDirectoryUserId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toDirectoryUserId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

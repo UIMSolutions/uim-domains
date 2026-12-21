@@ -74,8 +74,8 @@ unittest {
     assert(idToText(toTenantId("t1")) == "t1");
     assert(idToText(toTenantId("000123")) == "000123");
     assert(!hasId([""], TenantId.init));
-    assert(idFromText!TenantId.fromValue("") == TenantId.init);
-    assert(idFromText!TenantId.fromValue("t1") == toTenantId("t1"));
+    assert(idFromText!TenantId("") == TenantId.init);
+    assert(idFromText!TenantId("t1") == toTenantId("t1"));
 }
 
 unittest {

@@ -17,16 +17,16 @@ mixin(stringIdFunctions("OrganizationId"));
 ///
 unittest {
     writeln("Set OrganizationId...");
-    auto id = OrganizationId.fromValue("XXX");
+    auto id = OrganizationId.fromValue("abc");
     writeln("OrganizationId: ", id);
-    assert(id.value == "XXX");
+    assert(id.value == "abc");
 
-    auto id2 = toOrganizationId("XXX");
-    assert(id2.value == "XXX");
+    auto id2 = toOrganizationId("abc");
+    assert(id2.value == "abc");
 
-    assert(toOrganizationId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toOrganizationId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

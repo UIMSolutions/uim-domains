@@ -29,3 +29,6 @@ jobs:
         # In this mode, `mainSourceFile` is excluded and `version (unittest)` are included
         # See https://dub.pm/package-format-json.html#configurations
         dub test --compiler=$DC
+
+        # The root test does not run subpackage unit tests.
+        dub test :events --compiler="$DC"

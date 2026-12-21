@@ -16,12 +16,15 @@ alias GroupId = StringId!"Group";
 mixin(stringIdFunctions("GroupId"));
 ///
 unittest {
-    auto id = GroupId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = GroupId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toGroupId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    auto id2 = GroupId("abc");
+    assert(id2.value == "abc");
+
+    assert(toGroupId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

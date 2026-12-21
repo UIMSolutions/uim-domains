@@ -16,12 +16,12 @@ alias PasswordPolicyId = StringId!"PasswordPolicy";
 mixin(stringIdFunctions("PasswordPolicyId"));
 ///
 unittest {
-    auto id = PasswordPolicyId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = PasswordPolicyId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toPasswordPolicyId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toPasswordPolicyId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

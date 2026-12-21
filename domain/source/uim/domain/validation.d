@@ -66,7 +66,9 @@ Outcome!T validateCandidate(T)(T candidate, const(IDomainRule!T)[] rules,
                 result.addError("negative", "quantity", "Quantity must be nonnegative");
         }
     }
-    const(IDomainRule!Product)[] rules = [new NameRule, new QuantityRule];
+    const(IDomainRule!Product) nameRule = new NameRule;
+    const(IDomainRule!Product) quantityRule = new QuantityRule;
+    const(IDomainRule!Product)[] rules = [nameRule, quantityRule];
     auto good = Product("Item", 0);
     auto clean = validateDomain(good, rules);
     assert(clean.isValid && clean.issues.length == 0);

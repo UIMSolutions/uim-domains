@@ -18,12 +18,12 @@ mixin(stringIdFunctions("DecisionRecordId"));
 
 ///
 unittest {
-    auto id = DecisionRecordId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = DecisionRecordId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toDecisionRecordId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toDecisionRecordId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

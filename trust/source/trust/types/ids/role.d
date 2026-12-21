@@ -16,12 +16,12 @@ alias RoleId = StringId!"Role";
 mixin(stringIdFunctions("RoleId"));
 ///
 unittest {
-    auto id = RoleId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = RoleId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toRoleId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toRoleId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

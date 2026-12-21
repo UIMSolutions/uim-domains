@@ -17,12 +17,12 @@ alias PolicyId = StringId!"Policy";
 mixin(stringIdFunctions("PolicyId"));
 ///
 unittest {
-    auto id = PolicyId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = PolicyId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toPolicyId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toPolicyId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

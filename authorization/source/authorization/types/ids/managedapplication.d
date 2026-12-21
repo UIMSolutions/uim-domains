@@ -17,12 +17,12 @@ alias ManagedApplicationId = StringId!"ManagedApplication";
 mixin(stringIdFunctions("ManagedApplicationId"));
 ///
 unittest {
-    auto id = ManagedApplicationId.fromValue("XXX");
-    assert(id.value == "XXX");
+    auto id = ManagedApplicationId.fromValue("abc");
+    assert(id.value == "abc");
 
-    assert(toManagedApplicationId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toManagedApplicationId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }
