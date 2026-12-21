@@ -17,16 +17,16 @@ mixin(stringIdFunctions("TenantId"));
 ///
 unittest {
     writeln("Set TenantId...");
-    auto id = TenantId("XXX");
+    auto id = TenantId("abc");
     writeln("TenantId: ", id);
-    assert(id.value == "XXX");
+    assert(id.value == "abc");
 
-    auto id2 = toTenantId("XXX");
-    assert(id2.value == "XXX");
+    auto id2 = toTenantId("abc");
+    assert(id2.value == "abc");
 
-    assert(toTenantId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toTenantId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

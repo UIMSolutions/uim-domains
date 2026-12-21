@@ -17,12 +17,12 @@ alias ApplicationApiId = StringId!"ApplicationApi";
 mixin(stringIdFunctions("ApplicationApiId"));
 ///
 unittest {
-    auto id = ApplicationApiId("XXX");
-    assert(id.value == "XXX");
+    auto id = ApplicationApiId("abc");
+    assert(id.value == "abc");
 
-    assert(toApplicationApiId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toApplicationApiId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }

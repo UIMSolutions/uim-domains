@@ -19,6 +19,7 @@ dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-f
 dependency ":authorization" path="authorization"
 dependency ":authentication" path="authentication"
 dependency ":directory" path="directory"
+dependency ":events" path="events"
 dependency ":trust" path="trust"
 
 sourceFiles "./source/uim/domains/*"
@@ -30,4 +31,5 @@ subPackage "common"
 subPackage "authorization"
 subPackage "authentication"
 subPackage "directory"
+subPackage "events"
 subPackage "trust"

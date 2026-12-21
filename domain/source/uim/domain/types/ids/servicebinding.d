@@ -17,16 +17,16 @@ mixin(stringIdFunctions("ServiceBindingId"));
 ///
 unittest {
     writeln("Set ServiceBindingId...");
-    auto id = ServiceBindingId("XXX");
+    auto id = ServiceBindingId("abc");
     writeln("ServiceBindingId: ", id);
-    assert(id.value == "XXX");
+    assert(id.value == "abc");
 
-    auto id2 = toServiceBindingId("XXX");
-    assert(id2.value == "XXX");
+    auto id2 = toServiceBindingId("abc");
+    assert(id2.value == "abc");
 
-    assert(toServiceBindingId(["XXX"])[0] == id);
-    assert(toString([id])[0] == "XXX");
+    assert(toServiceBindingId(["abc"])[0] == id);
+    assert(toString([id])[0] == "abc");
 
     assert(hasId([id], id));
-    assert(hasId(["XXX"], id));
+    assert(hasId(["abc"], id));
 }
