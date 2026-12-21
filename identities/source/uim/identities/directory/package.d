@@ -4,13 +4,13 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Domain layer (core logic) of the Identity Directory service.
-module uim.identities.directory;
+module uim.domains.directory;
 
 public:
   import uim.domain;
 
-  import uim.identities.directory.entities;
-  import uim.identities.directory.enumerations;
-  import uim.identities.directory.exceptions;
-  import uim.identities.directory.services;
-  import uim.identities.directory.types;
+  import uim.domains.directory.entities;
+  import uim.domains.directory.enumerations;
+  import uim.domains.directory.exceptions;
+  import uim.domains.directory.services;
+  import uim.domains.directory.types;

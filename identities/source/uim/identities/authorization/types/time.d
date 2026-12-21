@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Time values. Entities store timestamps as std time (hnsecs since 0001-01-01 UTC).
-module uim.identities.authorization.types.time;
+module uim.domains.authorization.types.time;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

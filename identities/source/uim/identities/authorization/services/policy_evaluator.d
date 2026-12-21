@@ -4,10 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Pure decision logic (no I/O): which policies grant a request.
-module uim.identities.authorization.services.policy_evaluator;
+module uim.domains.authorization.services.policy_evaluator;
 
 import std.uni : icmp;
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

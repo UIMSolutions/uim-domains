@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Lifecycle (status transition) rules of the identity directory.
-module uim.identities.authentication.services.lifecycle;
+module uim.domains.authentication.services.lifecycle;
 
-import uim.identities.authentication;
+import uim.domains.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());

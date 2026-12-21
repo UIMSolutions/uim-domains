@@ -4,15 +4,15 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business objects with their own identity.
-module uim.identities.authentication.entities;
+module uim.domains.authentication.entities;
 
 public:
-  import uim.identities.authentication.entities.user;
-  import uim.identities.authentication.entities.group;
-  import uim.identities.authentication.entities.application;
-  import uim.identities.authentication.entities.policy;
-  import uim.identities.authentication.entities.risk_rule;
-  import uim.identities.authentication.entities.idp_config;
-  import uim.identities.authentication.entities.session;
-  import uim.identities.authentication.entities.token;
+  import uim.domains.authentication.entities.user;
+  import uim.domains.authentication.entities.group;
+  import uim.domains.authentication.entities.application;
+  import uim.domains.authentication.entities.policy;
+  import uim.domains.authentication.entities.risk_rule;
+  import uim.domains.authentication.entities.idp_config;
+  import uim.domains.authentication.entities.session;
+  import uim.domains.authentication.entities.token;
 

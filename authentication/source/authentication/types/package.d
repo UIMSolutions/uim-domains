@@ -4,8 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Value objects and composite types.
-module uim.identities.authentication.types;
+module uim.domains.authentication.types;
 
 public:
-  import uim.identities.authentication.types.ids;
+  import uim.domains.authentication.types.ids;
 

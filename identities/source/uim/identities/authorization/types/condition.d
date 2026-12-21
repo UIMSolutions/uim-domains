@@ -8,9 +8,9 @@
 /// Conditions are written (CLI, GUI, Fiori, OData) as a compact text:
 ///   "country eq US; department in Sales,Support; level ge 3"
 /// Values may be quoted with ' or " if they contain ';'.
-module uim.identities.authorization.types.condition;
+module uim.domains.authorization.types.condition;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

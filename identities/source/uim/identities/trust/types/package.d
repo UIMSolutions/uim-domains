@@ -1,4 +1,4 @@
-module uim.identities.trust.types;
+module uim.domains.trust.types;
 
 public:
-    import uim.identities.trust.types.ids;
+    import uim.domains.trust.types.ids;

@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Value objects and strongly typed identifiers.
-module uim.identities.directory.types;
+module uim.domains.directory.types;
 
 public:
-  import uim.identities.directory.types.ids;
-  import uim.identities.directory.types.values;
+  import uim.domains.directory.types.ids;
+  import uim.domains.directory.types.values;
 

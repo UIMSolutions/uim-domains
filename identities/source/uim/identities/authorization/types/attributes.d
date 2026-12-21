@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Value helpers for the attributes of an authorization request.
-module uim.identities.authorization.types.attributes;
+module uim.domains.authorization.types.attributes;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

@@ -4,12 +4,12 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Custom schema rules: definition checks and validation of extension values.
-module uim.identities.directory.services.schemas;
+module uim.domains.directory.services.schemas;
 
 import std.ascii : isAlphaNum;
 import std.datetime.systime : SysTime;
 import std.uni : toLower;
-import uim.identities.directory;
+import uim.domains.directory;
 
 mixin(ShowModule!());
 

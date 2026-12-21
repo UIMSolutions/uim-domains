@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations & status values.
-module uim.identities.directory.enumerations;
+module uim.domains.directory.enumerations;
 
 public {
-  import uim.identities.directory.enumerations.directory;
-  import uim.identities.directory.enumerations.security;
+  import uim.domains.directory.enumerations.directory;
+  import uim.domains.directory.enumerations.security;
 }

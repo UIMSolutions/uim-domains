@@ -4,12 +4,12 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Pure domain services (business-only operations, no I/O).
-module uim.identities.authentication.services;
+module uim.domains.authentication.services;
 
 public:
-  import uim.identities.authentication.services.network;
-  import uim.identities.authentication.services.lifecycle;
-  import uim.identities.authentication.services.policy_evaluator;
-  import uim.identities.authentication.services.risk_evaluator;
-  import uim.identities.authentication.services.validator;
+  import uim.domains.authentication.services.network;
+  import uim.domains.authentication.services.lifecycle;
+  import uim.domains.authentication.services.policy_evaluator;
+  import uim.domains.authentication.services.risk_evaluator;
+  import uim.domains.authentication.services.validator;
 

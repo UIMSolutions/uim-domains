@@ -4,13 +4,13 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Aggregate roots. Plain structs: no serialization code (see helpers.codec).
-module uim.identities.directory.entities;
+module uim.domains.directory.entities;
 
 public {
-  import uim.identities.directory.entities.api_client;
-  import uim.identities.directory.entities.audit_event;
-  import uim.identities.directory.entities.group;
-  import uim.identities.directory.entities.password_policy;
-  import uim.identities.directory.entities.schema;
-  import uim.identities.directory.entities.user;
+  import uim.domains.directory.entities.api_client;
+  import uim.domains.directory.entities.audit_event;
+  import uim.domains.directory.entities.group;
+  import uim.domains.directory.entities.password_policy;
+  import uim.domains.directory.entities.schema;
+  import uim.domains.directory.entities.user;
 }

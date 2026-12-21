@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// The base policies every application gets (AMS "base policies").
-module uim.identities.authorization.services.base_policies;
+module uim.domains.authorization.services.base_policies;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

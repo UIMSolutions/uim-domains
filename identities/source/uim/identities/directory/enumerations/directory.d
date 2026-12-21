@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations of users, groups and custom schemas.
-module uim.identities.directory.enumerations.directory;
+module uim.domains.directory.enumerations.directory;
 
-import uim.identities.directory;
+import uim.domains.directory;
 import std.conv : to;
 import std.uni : icmp;
 import uim.foundation.core.enumerations.conversion : enumText;

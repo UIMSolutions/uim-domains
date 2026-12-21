@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 /// Business exceptions. Driving adapters translate the kind into their
 /// protocol (HTTP status, OData error, CLI exit code, GUI dialog).
-module uim.identities.authorization.exceptions.authorization;
+module uim.domains.authorization.exceptions.authorization;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 
 mixin(ShowModule!());
 

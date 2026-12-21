@@ -1,9 +1,9 @@
-module uim.identities.directory.types.ids;
+module uim.domains.directory.types.ids;
 
 public:
-    import uim.identities.directory.types.ids.apiclient;
-    import uim.identities.directory.types.ids.auditevent;
-    import uim.identities.directory.types.ids.directoryuser;
-    import uim.identities.directory.types.ids.group;
-    import uim.identities.directory.types.ids.passwordpolicy;
-    import uim.identities.directory.types.ids.schema;
+    import uim.domains.directory.types.ids.apiclient;
+    import uim.domains.directory.types.ids.auditevent;
+    import uim.domains.directory.types.ids.directoryuser;
+    import uim.domains.directory.types.ids.group;
+    import uim.domains.directory.types.ids.passwordpolicy;
+    import uim.domains.directory.types.ids.schema;

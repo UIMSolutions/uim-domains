@@ -3,11 +3,11 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.authorization.entities.decision;
+module uim.domains.authorization.entities.decision;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
-import uim.identities.authentication.types.ids.decisionrecord;
+import uim.domains.authentication.types.ids.decisionrecord;
 
 mixin(ShowModule!());
 

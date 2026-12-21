@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 /// Value objects embedded in the aggregates (exchanged as OData complex types
 /// and SCIM multi-valued attributes).
-module uim.identities.directory.types.values;
+module uim.domains.directory.types.values;
 
-import uim.identities.directory;
+import uim.domains.directory;
 
 mixin(ShowModule!());
 

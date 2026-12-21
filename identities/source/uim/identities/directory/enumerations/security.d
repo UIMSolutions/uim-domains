@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations of credentials, API clients and the audit log.
-module uim.identities.directory.enumerations.security;
+module uim.domains.directory.enumerations.security;
 
-import uim.identities.directory;
+import uim.domains.directory;
 
 mixin(ShowModule!());
 
@@ -78,7 +78,7 @@ enum AuditEventType : string {
 
 ///
 unittest {
-  import uim.identities.directory.enumerations.directory : parseEnum;
+  import uim.domains.directory.enumerations.directory : parseEnum;
   assert(enumText(AuditEventType.loginFailure) == "LOGIN_FAILURE");
   assert(parseEnum!AuditEventType("LOGIN_FAILURE", AuditEventType.custom) == AuditEventType.loginFailure);
   assert(parseEnum!AuditEventType("loginFailure", AuditEventType.custom) == AuditEventType.loginFailure);

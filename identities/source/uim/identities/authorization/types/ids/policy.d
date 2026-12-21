@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Typed identifiers (no accidental mix-up of policy and application ids).
-module uim.identities.authorization.types.ids.policy;
+module uim.domains.authorization.types.ids.policy;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());

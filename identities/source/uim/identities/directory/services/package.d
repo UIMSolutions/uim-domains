@@ -4,14 +4,14 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Pure domain services (business-only operations).
-module uim.identities.directory.services;
+module uim.domains.directory.services;
 
 public {
-  import uim.identities.directory.services.filters;
-  import uim.identities.directory.services.lockout;
-  import uim.identities.directory.services.membership;
-  import uim.identities.directory.services.names;
-  import uim.identities.directory.services.passwords;
-  import uim.identities.directory.services.schemas;
-  import uim.identities.directory.services.scoping;
+  import uim.domains.directory.services.filters;
+  import uim.domains.directory.services.lockout;
+  import uim.domains.directory.services.membership;
+  import uim.domains.directory.services.names;
+  import uim.domains.directory.services.passwords;
+  import uim.domains.directory.services.schemas;
+  import uim.domains.directory.services.scoping;
 }

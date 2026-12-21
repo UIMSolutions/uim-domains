@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 /// Strongly-typed identifiers. TenantId, UserId and ApplicationId come from the
 /// platform base types.
-module uim.identities.authentication.types.ids.token;
+module uim.domains.authentication.types.ids.token;
 
-import uim.identities.authentication;
+import uim.domains.authentication;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());

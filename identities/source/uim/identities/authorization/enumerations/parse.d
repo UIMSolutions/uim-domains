@@ -4,11 +4,11 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Parsing of the string valued domain enumerations (case insensitive).
-module uim.identities.authorization.enumerations.parse;
+module uim.domains.authorization.enumerations.parse;
 
 import std.traits : EnumMembers;
 import std.uni : icmp;
-import uim.identities.authorization;
+import uim.domains.authorization;
 import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());

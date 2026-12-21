@@ -3,11 +3,11 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.identities.trust;
+module uim.domains.trust;
 
 public:
   import uim.domain;
 
-  import uim.identities.trust.enumerations;
-  import uim.identities.trust.types;
-  import uim.identities.trust.entities;
+  import uim.domains.trust.enumerations;
+  import uim.domains.trust.types;
+  import uim.domains.trust.entities;

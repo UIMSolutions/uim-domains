@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations of the authorization domain.
-module uim.identities.authorization.enumerations.authorization;
+module uim.domains.authorization.enumerations.authorization;
 
-import uim.identities.authorization;
+import uim.domains.authorization;
 import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());

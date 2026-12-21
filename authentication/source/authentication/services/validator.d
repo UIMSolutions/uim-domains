@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Domain validation rules. Each validate() returns the list of violations.
-module uim.identities.authentication.services.validator;
+module uim.domains.authentication.services.validator;
 
-import uim.identities.authentication;
+import uim.domains.authentication;
 
 mixin(ShowModule!());
 

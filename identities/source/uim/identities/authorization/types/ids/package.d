@@ -1,6 +1,6 @@
-module uim.identities.authorization.types.ids;
+module uim.domains.authorization.types.ids;
 
 public:
-    import uim.identities.authorization.types.ids.managedapplication;
-    import uim.identities.authorization.types.ids.applicationapi;
-    import uim.identities.authorization.types.ids.policy;
+    import uim.domains.authorization.types.ids.managedapplication;
+    import uim.domains.authorization.types.ids.applicationapi;
+    import uim.domains.authorization.types.ids.policy;

@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Domain service: evaluates authorization policies against a user.
-module uim.identities.authentication.services.policy_evaluator;
+module uim.domains.authentication.services.policy_evaluator;
 
-import uim.identities.authentication;
+import uim.domains.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());

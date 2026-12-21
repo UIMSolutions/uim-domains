@@ -1,6 +1,6 @@
-module uim.identities;
+module uim.domains;
 
-import uim.identities.authorization;
-import uim.identities.authentication;
-import uim.identities.directory;
-import uim.identities.trust;
+import uim.domains.authorization;
+import uim.domains.authentication;
+import uim.domains.directory;
+import uim.domains.trust;

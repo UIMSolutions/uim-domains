@@ -4,8 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business exceptions and error types.
-module uim.identities.authentication.exceptions;
+module uim.domains.authentication.exceptions;
 
 public:
-  import uim.identities.authentication.exceptions.identity;
+  import uim.domains.authentication.exceptions.identity;
 

@@ -8,7 +8,7 @@ Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
 | --- | --- | --- |
 | `uim-domains:domain` | `uim.domain` | Existing entity and domain infrastructure |
 | `uim-domains:common` | `uim.domains.common` | Shared application, account, tenant and user models |
-| `uim-domains:identities` | `uim.identities` | Authentication, authorization, directory and trust models |
+| `uim-domains:identities` | `uim.domains` | Authentication, authorization, directory and trust models |
 
 The root package aggregates these dependencies. `backlog/` and `mydomain/` are not registered root subpackages and are not supported public APIs.
 

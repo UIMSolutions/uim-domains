@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// IPv4 address and CIDR range matching used by policies and risk rules.
-module uim.identities.authentication.services.network;
+module uim.domains.authentication.services.network;
 
-import uim.identities.authentication;
+import uim.domains.authentication;
 
 mixin(ShowModule!());
 
