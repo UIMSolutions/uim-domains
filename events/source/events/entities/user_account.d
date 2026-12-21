@@ -9,6 +9,7 @@
 module uim.domains.events.entities.user_account;
 
 import uim.domains.events;
+import uim.foundation.core.datatypes.identifiers.helper;
 
 mixin(ShowModule!());
 
