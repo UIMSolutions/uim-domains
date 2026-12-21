@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.logging.entities;
 
-public {
+public:
   import uim.domains.logging.entities.base;
   import uim.domains.logging.entities.log_entry;
   import uim.domains.logging.entities.span;
@@ -18,4 +18,3 @@ public {
   import uim.domains.logging.entities.pipeline;
   import uim.domains.logging.entities.user;
   import uim.domains.logging.entities.refresh_token;
-}

@@ -1,5 +1,4 @@
 module uim.domains.portal.ports;
 
-public {
+public:
     import uim.domains.portal.ports.repositories;
-}

@@ -5,8 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.services;
 
-public {
+public:
   import uim.domains.auditlog.services.audit_filter_service;
   import uim.domains.auditlog.services.audit_policy;
   import uim.domains.auditlog.services.retention_enforcer;
-}

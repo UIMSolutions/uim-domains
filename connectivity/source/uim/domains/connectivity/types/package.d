@@ -6,7 +6,7 @@
 /// Value objects and strongly typed identifiers.
 module uim.domains.connectivity.types;
 
-public {
+public:
   import uim.domains.connectivity.types.ids;
   import uim.domains.connectivity.types.values;
-}
+

@@ -5,9 +5,8 @@
 *****************************************************************************************************************/
 module uim.domains.documents.enumerations;
 
-public {
+public:
   import uim.domains.documents.enumerations.helpers;
   import uim.domains.documents.enumerations.documents;
   import uim.domains.documents.enumerations.access;
   import uim.domains.documents.enumerations.security;
-}

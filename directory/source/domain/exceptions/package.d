@@ -6,6 +6,6 @@
 /// Business exceptions and error types.
 module uim.domains.directory.exceptions;
 
-public {
+public:
   import uim.domains.directory.exceptions.directory;
-}
+

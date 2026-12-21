@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types;
 
-public {
+public:
   import uim.domains.auditlog.types.ids;
   import uim.domains.auditlog.types.time_range;
-}
+

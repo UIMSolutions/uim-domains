@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.monitoring.entities;
 
-public {
+public:
   import uim.domains.monitoring.entities.base;
   import uim.domains.monitoring.entities.monitored_resource;
   import uim.domains.monitoring.entities.metric_definition;
@@ -17,4 +17,3 @@ public {
   import uim.domains.monitoring.entities.notification_channel;
   import uim.domains.monitoring.entities.user;
   import uim.domains.monitoring.entities.refresh_token;
-}

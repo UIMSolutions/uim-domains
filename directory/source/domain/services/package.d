@@ -6,7 +6,7 @@
 /// Pure domain services (business-only operations).
 module uim.domains.directory.services;
 
-public {
+public:
   import uim.domains.directory.services.filters;
   import uim.domains.directory.services.lockout;
   import uim.domains.directory.services.membership;
@@ -14,4 +14,3 @@ public {
   import uim.domains.directory.services.passwords;
   import uim.domains.directory.services.schemas;
   import uim.domains.directory.services.scoping;
-}

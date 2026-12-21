@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.management.services;
 
-public {
+public:
   import uim.domains.management.services.entitlement_evaluator;
   import uim.domains.management.services.environment_provisioner;
-}

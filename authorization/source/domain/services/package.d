@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.authorization.services;
 
-public {
+public:
   import uim.domains.authorization.services.policy_evaluator;
   import uim.domains.authorization.services.base_policies;
-}
+

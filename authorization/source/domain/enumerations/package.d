@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.authorization.enumerations;
 
-public {
+public:
   import uim.domains.authorization.enumerations.parse;
   import uim.domains.authorization.enumerations.authorization;
-}

@@ -5,6 +5,5 @@
 *****************************************************************************************************************/
 module uim.domains.management.exceptions;
 
-public {
+public:
   import uim.domains.management.exceptions.errors;
-}

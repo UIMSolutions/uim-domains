@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.events.enumerations;
 
-public {
+public:
   import uim.domains.events.enumerations.event_mesh;
   import uim.domains.events.enumerations.parse;
-}

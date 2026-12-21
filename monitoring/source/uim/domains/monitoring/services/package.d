@@ -5,10 +5,9 @@
 *****************************************************************************************************************/
 module uim.domains.monitoring.services;
 
-public {
+public:
   import uim.domains.monitoring.services.access_policy;
   import uim.domains.monitoring.services.password_policy;
   import uim.domains.monitoring.services.validators;
   import uim.domains.monitoring.services.threshold_evaluator;
   import uim.domains.monitoring.services.health_evaluator;
-}

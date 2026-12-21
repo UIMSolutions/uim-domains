@@ -5,11 +5,10 @@
 *****************************************************************************************************************/
 module uim.domains.logging.services;
 
-public {
+public:
   import uim.domains.logging.services.validators;
   import uim.domains.logging.services.alert_evaluator;
   import uim.domains.logging.services.pipeline_processor;
   import uim.domains.logging.services.retention_evaluator;
   import uim.domains.logging.services.access_policy;
   import uim.domains.logging.services.password_policy;
-}

@@ -6,7 +6,6 @@
 /// Business enumerations & status values.
 module uim.domains.directory.enumerations;
 
-public {
+public:
   import uim.domains.directory.enumerations.directory;
   import uim.domains.directory.enumerations.security;
-}

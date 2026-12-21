@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.domains.management.enumerations;
 
-public {
+public:
   import uim.domains.management.enumerations.statuses;
   import uim.domains.management.enumerations.names;
-}

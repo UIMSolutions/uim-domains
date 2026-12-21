@@ -7,10 +7,9 @@
 /// (helpers.enums: case-insensitive, trailing "_" dropped).
 module uim.domains.connectivity.enumerations;
 
-public {
+public:
   import uim.domains.connectivity.enumerations.access;
   import uim.domains.connectivity.enumerations.certificates;
   import uim.domains.connectivity.enumerations.connectors;
   import uim.domains.connectivity.enumerations.destinations;
   import uim.domains.connectivity.enumerations.events;
-}

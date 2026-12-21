@@ -6,6 +6,5 @@
 /// Business exceptions and error types.
 module uim.domains.connectivity.exceptions;
 
-public {
+public:
   import uim.domains.connectivity.exceptions.connectivity;
-}
