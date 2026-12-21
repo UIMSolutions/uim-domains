@@ -36,22 +36,22 @@ string[] enumTexts(E)() if (is(E == enum)) {
   return result;
 }
 
-/// Parse an external value (case-insensitive). Returns false if unknown.
-bool tryParseEnum(E)(string text, out E result) if (is(E == enum)) {
-  foreach (m; EnumMembers!E) {
-    if (sicmp(enumToString(m), text) == 0) {
-      result = m;
-      return true;
-    }
-  }
-  return false;
-}
+// /// Parse an external value (case-insensitive). Returns false if unknown.
+// bool tryParseEnum(E)(string text, out E result) if (is(E == enum)) {
+//   foreach (m; EnumMembers!E) {
+//     if (sicmp(enumToString(m), text) == 0) {
+//       result = m;
+//       return true;
+//     }
+//   }
+//   return false;
+// }
 
-/// Parse an external value, falling back to a default for unknown input.
-E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
-  E result;
-  return tryParseEnum!E(text, result) ? result : fallback;
-}
+// /// Parse an external value, falling back to a default for unknown input.
+// E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
+//   E result;
+//   return tryParseEnum!E(text, result) ? result : fallback;
+// }
 
 /// True if text is a known external value of E.
 bool isenumText(E)(string text) if (is(E == enum)) {

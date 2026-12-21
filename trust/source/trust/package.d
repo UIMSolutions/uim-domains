@@ -11,3 +11,5 @@ public:
   import uim.domains.trust.enumerations;
   import uim.domains.trust.types;
   import uim.domains.trust.entities;
+  import uim.domains.trust.exceptions;
+  import uim.domains.trust.services;

@@ -10,6 +10,7 @@ import std.ascii : isAlphaNum;
 import std.datetime.systime : SysTime;
 import std.uni : toLower;
 import uim.domains.directory;
+import uim.foundation.core.enumerations.conversion : parseEnum, enumText;
 
 mixin(ShowModule!());
 

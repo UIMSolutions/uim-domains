@@ -9,7 +9,7 @@ module uim.domains.directory.enumerations.directory;
 import uim.domains.directory;
 import std.conv : to;
 import std.uni : icmp;
-import uim.foundation.core.enumerations.conversion : enumText;
+import uim.foundation.core.enumerations.conversion : enumText, parseEnum;
 
 mixin(ShowModule!());
 
@@ -86,33 +86,33 @@ enum Uniqueness {
   global,
 }
 
-/// Return an enum's protocol-facing text.
-string enumText(E)(E value) if (is(E == enum)) {
-  static foreach (memberName; __traits(allMembers, E)) {
-    static if (memberName != "init") {
-      if (value == mixin("E." ~ memberName)) {
-        static if (is(E : string))
-          return cast(string) value;
-        else static if (memberName[$ - 1] == '_')
-          return memberName[0 .. $ - 1];
-        else
-          return memberName;
-      }
-    }
-  }
-  return value.to!string;
-}
+// /// Return an enum's protocol-facing text.
+// string enumText(E)(E value) if (is(E == enum)) {
+//   static foreach (memberName; __traits(allMembers, E)) {
+//     static if (memberName != "init") {
+//       if (value == mixin("E." ~ memberName)) {
+//         static if (is(E : string))
+//           return cast(string) value;
+//         else static if (memberName[$ - 1] == '_')
+//           return memberName[0 .. $ - 1];
+//         else
+//           return memberName;
+//       }
+//     }
+//   }
+//   return value.to!string;
+// }
 
-/// Parse an enum by its protocol-facing text or symbolic member name.
-E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
-  static foreach (memberName; __traits(allMembers, E)) {
-    static if (memberName != "init") {
-      if (icmp(text, memberName) == 0 || icmp(text, enumText(mixin("E." ~ memberName))) == 0)
-        return mixin("E." ~ memberName);
-    }
-  }
-  return fallback;
-}
+// /// Parse an enum by its protocol-facing text or symbolic member name.
+// E parseEnum(E)(string text, E fallback) if (is(E == enum)) {
+//   static foreach (memberName; __traits(allMembers, E)) {
+//     static if (memberName != "init") {
+//       if (icmp(text, memberName) == 0 || icmp(text, enumText(mixin("E." ~ memberName))) == 0)
+//         return mixin("E." ~ memberName);
+//     }
+//   }
+//   return fallback;
+// }
 
 /// Status of user status values that allow signing in.
 bool canSignIn(UserStatus status) pure nothrow {
