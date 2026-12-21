@@ -7,6 +7,7 @@ module uim.identities.authentication.entities.user;
 
 import uim.identities.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -30,7 +31,7 @@ struct IAUser {
   string phoneNumber;
   string externalIdpId;
   /// Identifier across the landscape (like the SAP Global User ID).
-  UserId globalUserId;
+  UserId globalUserId = UserId(NULLID);
   /// Consecutive failed logins since the last successful one.
   int failedLoginAttempts;
   long lastLoginAt;

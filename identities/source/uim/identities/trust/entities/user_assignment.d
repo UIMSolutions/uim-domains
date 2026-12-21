@@ -15,10 +15,10 @@ mixin(ShowModule!());
 struct UserAssignment {
   mixin EntityMixin!UserAssignmentId;
 
-  UserId           userId;           // subject identifier from IdP
-  string           userEmail;        // human-readable email
-  RoleCollectionId roleCollectionId; // assigned role collection
-  string           origin;           // IdP alias from which the user originates
+  UserId userId = UserId(NULLID);           // subject identifier from IdP
+  string userEmail;        // human-readable email
+  RoleCollectionId roleCollectionId = RoleCollectionId(NULLID); // assigned role collection
+  string origin;           // IdP alias from which the user originates
   
   Json toJson() const {
     return entityToJson

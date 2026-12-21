@@ -21,7 +21,7 @@ unittest {
     auto id = DecisionRecordId("XXX");
     assert(id.value == "XXX");
 
-    assert(toGlobalAccountId(["XXX"])[0] == id);
+    assert(toDecisionRecordId(["XXX"])[0] == id);
     assert(toString([id])[0] == "XXX");
 
     assert(hasId([id], id));

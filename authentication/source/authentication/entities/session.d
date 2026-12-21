@@ -7,6 +7,7 @@ module uim.identities.authentication.entities.session;
 
 import uim.identities.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -16,8 +17,8 @@ mixin(ShowModule!());
 struct IASession {
   mixin EntityMixin!SessionId;
 
-  UserId userId;
-  ApplicationId applicationId;
+  UserId userId = UserId(NULLID);
+  ApplicationId applicationId = ApplicationId(NULLID);
   AuthMethod authMethod = AuthMethod.form;
   MfaType mfaUsed = MfaType.none;
   string ipAddress;

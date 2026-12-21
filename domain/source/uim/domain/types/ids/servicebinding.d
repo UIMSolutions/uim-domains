@@ -16,8 +16,13 @@ alias ServiceBindingId = StringId!"ServiceBinding";
 mixin(stringIdFunctions("ServiceBindingId"));
 ///
 unittest {
-    auto id = toServiceBindingId("XXX");
+    writeln("Set ServiceBindingId...");
+    auto id = ServiceBindingId("XXX");
+    writeln("ServiceBindingId: ", id);
     assert(id.value == "XXX");
+
+    auto id2 = toServiceBindingId("XXX");
+    assert(id2.value == "XXX");
 
     assert(toServiceBindingId(["XXX"])[0] == id);
     assert(toString([id])[0] == "XXX");

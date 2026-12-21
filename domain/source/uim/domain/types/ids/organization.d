@@ -16,8 +16,13 @@ alias OrganizationId = StringId!"Organization";
 mixin(stringIdFunctions("OrganizationId"));
 ///
 unittest {
-    auto id = toOrganizationId("XXX");
+    writeln("Set OrganizationId...");
+    auto id = OrganizationId("XXX");
+    writeln("OrganizationId: ", id);
     assert(id.value == "XXX");
+
+    auto id2 = toOrganizationId("XXX");
+    assert(id2.value == "XXX");
 
     assert(toOrganizationId(["XXX"])[0] == id);
     assert(toString([id])[0] == "XXX");

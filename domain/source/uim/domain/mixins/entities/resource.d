@@ -1,6 +1,7 @@
 module uim.domain.mixins.entities.resource;
 
 import uim.domain;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -8,12 +9,12 @@ mixin(ShowModule!());
 
 mixin template ResourceEntity(TId) {
     
-    ResourceGroupId resourceGroupId; // required for multi-tenancy support
-    TId id; // unique identifier for the entity
-    UserId createdBy; // user who created the entity
+    ResourceGroupId resourceGroupId = ResourceGroupId(NULLID); // required for multi-tenancy support
+    TId id = TId(NULLID); // unique identifier for the entity
+    UserId createdBy = UserId(NULLID); // user who created the entity
     SysTime createdAt; // timestamp of when the entity was created
-    UserId updatedBy; // user who last updated the entity
-    SysTime updatedAt;; // timestamp of when the entity was last updated
+    UserId updatedBy = UserId(NULLID); // user who last updated the entity
+    SysTime updatedAt; // timestamp of when the entity was last updated
 
     // Helper method to check if the entity is new (i.e. has no ID assigned yet)
     bool isNull() const {

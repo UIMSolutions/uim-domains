@@ -6,15 +6,17 @@
 module uim.domain.mixins.entity;
 
 import uim.domain;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
-mixin template EntityMixin(Tid) {
+mixin template EntityMixin(TId) {
+    import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
-    TenantId tenantId; // required for multi-tenancy support
-    Tid id; // unique identifier for the entity
+    TenantId tenantId = TenantId(NULLID); // required for multi-tenancy support
+    TId id = TId(NULLID); // unique identifier for the entity
 
-    UserId createdBy; // user who created the entity
+    UserId createdBy = UserId(NULLID); // user who created the entity
     SysTime createdAt; // timestamp of when the entity was created
-    UserId updatedBy; // user who last updated the entity
+    UserId updatedBy = UserId(NULLID); // user who last updated the entity
     SysTime updatedAt; // timestamp of when the entity was last updated
 
     // Helper method to check if the entity is new (i.e. has no ID assigned yet)

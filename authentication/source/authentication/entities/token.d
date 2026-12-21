@@ -7,6 +7,7 @@ module uim.identities.authentication.entities.token;
 
 import uim.identities.authentication;
 import uim.foundation.core.enumerations.conversion : enumText;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
 
@@ -17,9 +18,9 @@ mixin(ShowModule!());
 struct Token {
   mixin EntityMixin!TokenId;
 
-  UserId userId;
-  ApplicationId applicationId;
-  SessionId sessionId;
+  UserId userId = UserId(NULLID);
+  ApplicationId applicationId = ApplicationId(NULLID);
+  SessionId sessionId = SessionId(NULLID);
   TokenType tokenType = TokenType.access;
   string tokenHash;
   string[] scopes;

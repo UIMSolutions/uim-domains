@@ -16,8 +16,13 @@ alias TenantId = StringId!"Tenant";
 mixin(stringIdFunctions("TenantId"));
 ///
 unittest {
-    auto id = toTenantId("XXX");
+    writeln("Set TenantId...");
+    auto id = TenantId("XXX");
+    writeln("TenantId: ", id);
     assert(id.value == "XXX");
+
+    auto id2 = toTenantId("XXX");
+    assert(id2.value == "XXX");
 
     assert(toTenantId(["XXX"])[0] == id);
     assert(toString([id])[0] == "XXX");
