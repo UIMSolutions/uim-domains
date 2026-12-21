@@ -12,7 +12,6 @@ import std.uni : sicmp;
 import std.conv : to;
 import uim.foundation.core.enums : tryEnumName, tryEnumWire;
 import uim.domain;
-import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -33,14 +32,14 @@ alias enumValue = enumToString;
 string[] enumTexts(E)() if (is(E == enum)) {
   string[] result;
   foreach (m; EnumMembers!E)
-    result ~= enumText(m);
+    result ~= enumToString(m);
   return result;
 }
 
 /// Parse an external value (case-insensitive). Returns false if unknown.
 bool tryParseEnum(E)(string text, out E result) if (is(E == enum)) {
   foreach (m; EnumMembers!E) {
-    if (sicmp(enumText(m), text) == 0) {
+    if (sicmp(enumToString(m), text) == 0) {
       result = m;
       return true;
     }
@@ -65,8 +64,8 @@ unittest {
   enum Status : string { active = "enabled", locked = "locked" }
   enum Level { low, high }
   const Status status = Status.active;
-  assert(enumText(status) == "enabled");
-  assert(enumText(Level.high) == "high");
+  assert(enumToString(status) == "enabled");
+  assert(enumToString(Level.high) == "high");
   assert(enumTexts!Status() == ["enabled", "locked"]);
   assert(parseEnum!Status("LOCKED", Status.active) == Status.locked);
   assert(parseEnum!Status("unknown", Status.active) == Status.active);
@@ -81,8 +80,8 @@ unittest {
 unittest {
   enum Wire : string { ready = "R", stopped = "S" }
   enum Numeric { first = 1, version_ = 2 }
-  assert(enumText(Numeric.version_) == "version_");
-  assert(enumText(Wire.ready) == "R");
+  assert(enumToString(Numeric.version_) == "version_");
+  assert(enumToString(Wire.ready) == "R");
   assert(parseEnum!Wire("r", Wire.stopped) == Wire.ready);
   assert(parseEnum!Wire("ready", Wire.stopped) == Wire.stopped);
   assert(parseEnum!Wire(" R ", Wire.stopped) == Wire.stopped);
@@ -94,7 +93,7 @@ unittest {
 }
 
 /// Strict declared enum representation for new protocol integrations.
-/// Unlike enumText, rejects undeclared values. Existing wire APIs stay unchanged.
+/// Unlike enumToString, rejects undeclared values. Existing wire APIs stay unchanged.
 bool tryDeclaredEnumText(E)(E value, out string text) if (is(E == enum)) {
   alias T = Unqual!E;
   static if (is(Unqual!(OriginalType!T) == string))

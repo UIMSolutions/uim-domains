@@ -23,16 +23,24 @@ ValidationResult validateDomain(T)(const ref T candidate,
     return result;
 }
 
-/// Convert a validated candidate into a Foundation outcome.
-/// Warnings alone do not reject the candidate. Use validateDomain directly
-/// when successful callers also need the warning diagnostics.
-Outcome!T validateCandidate(T)(T candidate, scope const(DomainRule!T)[] rules,
-                              ErrorContext context = ErrorContext.init) @safe {
-    auto validation = validateDomain(candidate, rules);
+/// Convert business validation errors to a Foundation outcome.
+/// Warning-only results permit the operation. Keep the original result
+/// if the caller needs to present warnings on success.
+Outcome!T validatedDomainValue(T)(T candidate, const ref ValidationResult result,
+                                  ErrorContext context = ErrorContext.init) {
     ErrorInfo error;
-    if (tryValidationError(validation, error, context))
+    if (tryValidationError(result, error, context))
         return Outcome!T.err(error);
     return Outcome!T.ok(candidate);
+}
+
+/// Evaluate the rules and convert the candidate into a Foundation outcome.
+/// Warnings alone do not reject the candidate. Use validateDomain directly
+/// when successful callers also need the warning diagnostics.
+Outcome!T validateCandidate(T)(T candidate, const(IDomainRule!T)[] rules,
+                               ErrorContext context = ErrorContext.init) {
+    auto validation = validateDomain(candidate, rules);
+    return validatedDomainValue(candidate, validation, context);
 }
 
 @safe unittest {
@@ -78,6 +86,13 @@ Outcome!T validateCandidate(T)(T candidate, scope const(DomainRule!T)[] rules,
     auto error = rejected.error();
     assert(error.category == ErrorCategory.validation);
     assert(error.issues.length == 2 && error.context.correlationId == "test-1");
+
+    assert(validateCandidate(good, rules).isOk);
+    assert(validateCandidate(shortName, rules).isOk);
+    auto refused = validateCandidate(invalid, rules, ErrorContext("create", "test-2"));
+    assert(refused.isErr && refused.error().issues.length == 2);
+    assert(refused.error().context.correlationId == "test-2");
+
     const(IDomainRule!Product)[] broken = [null];
     assertThrown!Exception(validateDomain(good, broken));
 }

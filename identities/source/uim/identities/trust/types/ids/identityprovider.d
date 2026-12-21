@@ -13,5 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias IdentityProviderId = StringId!"IdentityProvider";
+mixin(stringIdFunctions("IdentityProviderId"));
+///
+unittest {
+    auto id = IdentityProviderId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(IdentityProviderId id) => Json(id.value);
+    assert(toIdentityProviderId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

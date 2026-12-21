@@ -23,19 +23,52 @@ bool hasId(T)(string[] ids, T id)
 import uim.foundation.core.identifiers : FoundationId = Id;
 import std.traits : fullyQualifiedName;
 
+/// An unassigned typed identifier maps to an empty Foundation ID and back.
 FoundationId!(fullyQualifiedName!T) toFoundationId(T)(T id)
-if (is(T == struct) && is(typeof(id.value) == string)) {
+if (isStringIdentifier!T) {
+    static if (is(typeof(id.isAssigned()) == bool)) {
+        if (!id.isAssigned())
+            return typeof(return).init;
+    }
     return FoundationId!(fullyQualifiedName!T)(id.value);
 }
 
 T fromFoundationId(T)(FoundationId!(fullyQualifiedName!T) id)
-if (is(T == struct) && is(typeof(T.init.value) == string)) {
-    return T(id.value);
+if (isStringIdentifier!T) {
+    static if (is(typeof(T.fromValue(id.value)) == T))
+        return id.isEmpty ? T.init : T.fromValue(id.value);
+    else
+        return T(id.value);
+}
+
+/// True for structs whose `value` reads as a string, be it a field or a method.
+private enum isStringIdentifier(T) = is(T == struct)
+    && is(typeof((T id) { string text = id.value; }));
+
+/// Text of an identifier; empty when it is unassigned.
+string idToText(T)(const T id)
+if (isStringIdentifier!T)
+    => id.isNull ? "" : id.value;
+
+/// Identifier from text; empty text yields the unassigned identifier.
+T idFromText(T)(string text)
+if (isStringIdentifier!T) {
+    T id;
+    if (text.length > 0)
+        id = text;
+    return id;
 }
 
 unittest {
-    auto tenant = TenantId("legacy-tenant");
-    auto user = UserId("legacy-tenant");
+    assert(idToText(TenantId.init) == "");
+    assert(idToText(toTenantId("t1")) == "t1");
+    assert(idFromText!TenantId("") == TenantId.init);
+    assert(idFromText!TenantId("t1") == toTenantId("t1"));
+}
+
+unittest {
+    auto tenant = toTenantId("legacy-tenant");
+    auto user = toUserId("legacy-tenant");
     auto foundationTenant = toFoundationId(tenant);
     auto foundationUser = toFoundationId(user);
     static assert(!is(typeof(foundationTenant) == typeof(foundationUser)));
@@ -43,5 +76,5 @@ unittest {
     assert(fromFoundationId!TenantId(foundationTenant) == tenant);
     assert(fromFoundationId!UserId(foundationUser) == user);
     assert(toFoundationId(TenantId.init).isEmpty);
-    assert(fromFoundationId!TenantId(typeof(foundationTenant).init).isEmpty);
+    assert(!fromFoundationId!TenantId(typeof(foundationTenant).init).isAssigned);
 }

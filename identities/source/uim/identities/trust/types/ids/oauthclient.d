@@ -12,5 +12,15 @@ mixin(ShowModule!());
 
 @safe:
 alias OAuthClientId = StringId!"OAuthClient";
+mixin(stringIdFunctions("OAuthClientId"));
+///
+unittest {
+    auto id = OAuthClientId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(OAuthClientId id) => Json(id.value);
+    assert(toOAuthClientId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

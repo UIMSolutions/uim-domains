@@ -6,16 +6,21 @@
 module uim.domain.types.ids.space;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-struct SpaceId {
-    mixin IdMixin!SpaceId;
+alias SpaceId = StringId!"Space";
+mixin(stringIdFunctions("SpaceId"));
+///
+unittest {
+    auto id = toSpaceId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toSpaceId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }
-SpaceId[] toSpaceId(string[] ids)
-    => ids.map!SpaceId.array;
-
-string[] toString(SpaceId[] ids)
-    => ids.map!"a.value".array;
-

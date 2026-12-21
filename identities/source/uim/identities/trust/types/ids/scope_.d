@@ -12,3 +12,16 @@ mixin(ShowModule!());
 
 @safe:
 alias ScopeId = StringId!"Scope";
+mixin(stringIdFunctions("ScopeId"));
+///
+unittest {
+    auto id = ScopeId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toScopeId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}
+

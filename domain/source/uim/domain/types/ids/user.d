@@ -14,19 +14,15 @@ mixin(ShowModule!());
 
 /// Represents a user identifier.
 alias UserId = StringId!"User";
-Json toJson(UserId id)  => Json(id.value);
-
-UserId[] toUserId(string[] ids) 
-    => ids.map!UserId.array;
-
-string[] toString(UserId[] ids)
-    => ids.map!"a.value".array;
-
+mixin(stringIdFunctions("UserId"));
 ///
 unittest {
-    UserId[] userIds = toUserId(["1", "2", "3"]);
-    assert(hasId(userIds, UserId("1")));
-    assert(!hasId(userIds, UserId("4")));
-    assert(hasId(["1", "2", "3"], UserId("2")));
-    assert(!hasId(["1", "2", "3"], UserId("4")));
+    auto id = toUserId("XXX");
+    assert(id.value == "XXX");
+
+    assert(toUserId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
 }

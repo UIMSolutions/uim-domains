@@ -12,13 +12,16 @@ mixin(ShowModule!());
 
 @safe:
 
-
 alias TenantId = StringId!"Tenant";
+mixin(stringIdFunctions("TenantId"));
+///
+unittest {
+    auto id = toTenantId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(TenantId id)  => Json(id.value);
-    
-TenantId[] toTenantId(string[] ids)
-    => ids.map!TenantId.array;
+    assert(toTenantId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-string[] toString(TenantId[] ids)
-    => ids.map!"a.value".array;
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

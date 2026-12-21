@@ -13,11 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias ServiceBindingId = StringId!"ServiceBinding";
+mixin(stringIdFunctions("ServiceBindingId"));
+///
+unittest {
+    auto id = toServiceBindingId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(ServiceBindingId id)  => Json(id.value);
-    
-ServiceBindingId[] toServiceBindingId(string[] ids)
-    => ids.map!ServiceBindingId.array;
+    assert(toServiceBindingId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-string[] toString(ServiceBindingId[] ids)
-    => ids.map!"a.value".array;
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

@@ -13,13 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias OrgId = StringId!"Org";
+mixin(stringIdFunctions("OrgId"));
+///
+unittest {
+    auto id = toOrgId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(OrgId id) => Json(id.value);
+    assert(toOrgId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
 
-OrgId[] toOrgId(string[] ids)
-    => ids.map!(id => OrgId(id)).array;
-
-string[] toString(OrgId[] ids) 
-    => ids.map!"a.value".array;
-
-
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

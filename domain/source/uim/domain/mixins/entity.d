@@ -19,7 +19,7 @@ mixin template EntityMixin(Tid) {
 
     // Helper method to check if the entity is new (i.e. has no ID assigned yet)
     bool isNull() const {
-        return id.value.length == 0;
+        return id.isNull;
     }
 
     // #region create
@@ -67,23 +67,51 @@ mixin template EntityMixin(Tid) {
         }
 
         return result
-            .set("id", id.value.toJson)
-            .set("tenantId", id.value.toJson)
+            .set("id", idToText(id))
+            .set("tenantId", idToText(tenantId))
             .set("createdAt", createdAt.toJson)
-            .set("createdBy", createdBy.toJson)
+            .set("createdBy", idToText(createdBy))
             .set("updatedAt", updatedAt.toJson)
-            .set("updatedBy", updatedBy.toJson);
+            .set("updatedBy", idToText(updatedBy));
     }
     // #endregion convert
 
     void entityFromJson(Json json) {
-        id.value = json.getString("id");
-        tenantId.value = json.getString("tenantId");
+        id = idFromText!(typeof(id))(json.getString("id"));
+        tenantId = idFromText!(typeof(tenantId))(json.getString("tenantId"));
         createdAt = SysTime.fromISOExtString(json.getString("createdAt"));
-        createdBy.value = json.getString("createdBy");
+        createdBy = idFromText!(typeof(createdBy))(json.getString("createdBy"));
         updatedAt = SysTime.fromISOExtString(json.getString("updatedAt"));
-        updatedBy.value = json.getString("updatedBy");
+        updatedBy = idFromText!(typeof(updatedBy))(json.getString("updatedBy"));
     }
+}
+
+///
+unittest {
+    struct TestEntity {
+        mixin EntityMixin!UserId;
+    }
+
+    TestEntity entity;
+    assert(entity.isNull);
+
+    entity.initEntity();
+    entity.tenantId = "tenant1";
+    assert(!entity.isNull);
+
+    // No user set: the unassigned identifiers must survive a round trip.
+    auto json = entity.entityToJson();
+    assert(json.getString("id") == entity.id.value);
+    assert(json.getString("tenantId") == "tenant1");
+    assert(json.getString("createdBy") == "");
+
+    TestEntity copy;
+    copy.entityFromJson(json);
+    assert(copy == entity);
+
+    entity.updateEntity(toUserId("user1"));
+    copy.entityFromJson(entity.entityToJson());
+    assert(copy.updatedBy.value == "user1");
 }
 
 // T entityFromJson(T)(T entity, Json json) {

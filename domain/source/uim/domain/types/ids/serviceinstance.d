@@ -6,18 +6,22 @@
 module uim.domain.types.ids.serviceinstance;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct ServiceInstanceId {
-    mixin IdMixin!ServiceInstanceId;
-}
-ServiceInstanceId[] toServiceInstanceId(string[] ids) {
-    return ids.map!ServiceInstanceId.array;
-}
-string[] toString(ServiceInstanceId[] ids) {
-    return ids.map!"a.value".array;
-}
+alias ServiceInstanceId = StringId!"ServiceInstance";
+mixin(stringIdFunctions("ServiceInstanceId"));
+///
+unittest {
+    auto id = toServiceInstanceId("XXX");
+    assert(id.value == "XXX");
 
+    assert(toServiceInstanceId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

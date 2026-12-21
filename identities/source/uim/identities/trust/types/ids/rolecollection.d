@@ -13,4 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias RoleCollectionId = StringId!"RoleCollection";
+mixin(stringIdFunctions("RoleCollectionId"));
+///
+unittest {
+    auto id = RoleCollectionId("XXX");
+    assert(id.value == "XXX");
 
+    assert(toRoleCollectionId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}

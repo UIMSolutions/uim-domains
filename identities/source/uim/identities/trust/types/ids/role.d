@@ -13,5 +13,15 @@ mixin(ShowModule!());
 @safe:
 
 alias RoleId = StringId!"Role";
+mixin(stringIdFunctions("RoleId"));
+///
+unittest {
+    auto id = RoleId("XXX");
+    assert(id.value == "XXX");
 
-Json toJson(RoleId id) => Json(id.value);
+    assert(toRoleId(["XXX"])[0] == id);
+    assert(toString([id])[0] == "XXX");
+
+    assert(hasId([id], id));
+    assert(hasId(["XXX"], id));
+}
