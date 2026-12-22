@@ -17,7 +17,7 @@ mixin(stringIdFunctions("SecurityEventId"));
 ///
 unittest {
     SecurityEventId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = SecurityEventId("abc");
     assert(id1.value == "abc");

@@ -20,7 +20,7 @@ mixin(stringIdFunctions("RefreshTokenId"));
 ///
 unittest {
     RefreshTokenId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = RefreshTokenId("abc");
     assert(id1.value == "abc");

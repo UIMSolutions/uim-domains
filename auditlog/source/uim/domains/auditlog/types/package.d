@@ -9,3 +9,4 @@ public:
   import uim.domains.auditlog.types.ids;
   import uim.domains.auditlog.types.time_range;
 
+  public import uim.domains.auditlog.types.requests;

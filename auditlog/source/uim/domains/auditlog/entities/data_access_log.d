@@ -24,7 +24,7 @@ struct DataAccessLog {
 
   Json toJson() const {
     return entityToJson()
-      .set("accessedBy", accessedBy)
+      .set("accessedBy", idToText(accessedBy))
       .set("dataSubject", dataSubject)
       .set("dataObjectType", dataObjectType)
       .set("dataObjectId", dataObjectId)

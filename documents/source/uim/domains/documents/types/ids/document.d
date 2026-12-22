@@ -16,7 +16,7 @@ mixin(stringIdFunctions("DocumentId"));
 ///
 unittest {
     DocumentId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = DocumentId("abc");
     assert(id1.value == "abc");

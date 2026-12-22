@@ -16,7 +16,7 @@ mixin(stringIdFunctions("PageId"));
 ///
 unittest {
     PageId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = PageId("abc");
     assert(id1.value == "abc");

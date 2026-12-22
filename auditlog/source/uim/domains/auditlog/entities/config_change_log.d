@@ -22,7 +22,7 @@ struct ConfigChangeLog {
 
   Json toJson() const {
     return entityToJson()
-      .set("changedBy", changedBy.toString)
+      .set("changedBy", idToText(changedBy))
       .set("configType", configType)
       .set("configObjectId", configObjectId)
       .set("changes", changes.map!(c => c.toJson()).array.toJson)

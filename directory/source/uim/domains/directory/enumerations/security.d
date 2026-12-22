@@ -7,7 +7,7 @@
 module uim.domains.directory.enumerations.security;
 
 import uim.domains.directory;
-import uim.foundation.core.enumerations.conversion : enumText, parseEnum;
+import uim.foundation.core.enumerations.conversion : enumText, parseFoundationEnum = parseEnum;
 mixin(ShowModule!());
 
 @safe:
@@ -79,7 +79,7 @@ enum AuditEventType : string {
 ///
 unittest {
   assert(enumText(AuditEventType.loginFailure) == "LOGIN_FAILURE");
-  assert(parseEnum!AuditEventType("LOGIN_FAILURE", AuditEventType.custom) == AuditEventType.loginFailure);
-  assert(parseEnum!AuditEventType("loginFailure", AuditEventType.custom) == AuditEventType.loginFailure);
-  assert(parseEnum!AuditEventType("unknown", AuditEventType.custom) == AuditEventType.custom);
+  assert(parseFoundationEnum!AuditEventType("LOGIN_FAILURE", AuditEventType.custom) == AuditEventType.loginFailure);
+  assert(parseFoundationEnum!AuditEventType("loginFailure", AuditEventType.custom) == AuditEventType.loginFailure);
+  assert(parseFoundationEnum!AuditEventType("unknown", AuditEventType.custom) == AuditEventType.custom);
 }

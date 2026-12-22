@@ -17,7 +17,7 @@ mixin(stringIdFunctions("ConfigChangeLogId"));
 ///
 unittest {
     ConfigChangeLogId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = ConfigChangeLogId("abc");
     assert(id1.value == "abc");
