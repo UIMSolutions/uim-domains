@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.domains.portal.types.types;
+module uim.domains.portal.types.ids.provider;
 
 import uim.domains.portal;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
@@ -11,47 +11,27 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 mixin(ShowModule!());
 
 @safe:
-/// Unique identifier type aliases for type safety.
-struct SiteId {
-  mixin(IdTemplate);
-}
+alias ProviderId  = StringId!"Provider";
+mixin(stringIdFunctions("ProviderId"));
+///
+unittest {
+    ProviderId id0;
+    assert(!id0.idAssigned);
 
-struct PageId {
-  mixin(IdTemplate);
-}
+    auto id1 = ProviderId("abc");
+    assert(id1.value == "abc");
+    assert(id1.isAssigned);
 
-struct SectionId {
-  mixin(IdTemplate);
-}
+    auto id2 = ProviderId("abc");
+    assert(id2.value == "abc");
+    assert(id2.isAssigned);
 
-struct TileId {
-  mixin(IdTemplate);
-}
+    id2.value("xyz");
+    assert(id2.value == "xyz");
 
-struct CatalogId {
-  mixin(IdTemplate);
-}
+    assert(toProviderId(["abc"])[0] == id1);
+    assert(toString([id1])[0] == "abc");
 
-struct GroupId {
-  mixin(IdTemplate);
-}
-
-struct RoleId {
-  mixin(IdTemplate);
-}
-
-struct ProviderId {
-  mixin(IdTemplate);
-}
-
-struct ThemeId {
-  mixin(IdTemplate);
-}
-
-struct MenuItemId {
-  mixin(IdTemplate);
-}
-
-struct TranslationId {
-  mixin(IdTemplate);
+    assert(hasId([id1], id1));
+    assert(hasId(["abc"], id1));
 }

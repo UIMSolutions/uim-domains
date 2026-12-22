@@ -7,7 +7,7 @@ license "Apache-2.0"
 
 // Target
 targetType "library"
-targetName "uim-domains-database"
+targetName "uim-domain-database"
 targetPath "build"
 
 // Dependencies

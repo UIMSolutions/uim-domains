@@ -20,6 +20,9 @@ unittest {
     auto id = ApplicationApiId("abc");
     assert(id.value == "abc");
 
+    auto id2 = ApplicationApiId.fromValue("abc");
+    assert(id2.value == "abc");
+
     assert(toApplicationApiId(["abc"])[0] == id);
     assert(toString([id])[0] == "abc");
 

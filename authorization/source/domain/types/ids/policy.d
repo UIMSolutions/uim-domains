@@ -20,6 +20,9 @@ unittest {
     auto id = PolicyId("abc");
     assert(id.value == "abc");
 
+    auto id2 = PolicyId.fromValue("abc");
+    assert(id2.value == "abc");
+
     assert(toPolicyId(["abc"])[0] == id);
     assert(toString([id])[0] == "abc");
 

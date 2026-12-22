@@ -20,6 +20,9 @@ unittest {
     auto id = ManagedApplicationId("abc");
     assert(id.value == "abc");
 
+    auto id2 = ManagedApplicationId.fromValue("abc");
+    assert(id2.value == "abc");
+
     assert(toManagedApplicationId(["abc"])[0] == id);
     assert(toString([id])[0] == "abc");
 

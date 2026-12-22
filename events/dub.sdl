@@ -7,7 +7,7 @@ license "Apache-2.0"
 
 // Target
 targetType "library"
-targetName "uim-domains-events"
+targetName "uim-domain-events"
 targetPath "build"
 
 // Dependencies
