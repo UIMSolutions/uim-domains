@@ -16,7 +16,7 @@
 		"stdx-allocator": "2.77.5",
 		"taggedalgebraic": "1.0.1",
 		"tinyendian": "0.2.0",
-		"uim-foundation": {"version":"072969419b6edacc57c752501434fcdb73d2e5e3","repository":"git+https://github.com/UIMSolutions/uim-foundation.git"},
+		"uim-foundation": {"version":"~main","repository":"git+https://github.com/UIMSolutions/uim-foundation.git"},
 		"uim-framework": {"version":"~main","repository":"git+https://github.com/UIMSolutions/uim-framework.git"},
 		"unit-threaded": "2.2.6",
 		"vibe-container": "1.7.2",

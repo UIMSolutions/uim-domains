@@ -16,6 +16,7 @@ alias TranslationId  = StringId!"Translation";
 mixin(stringIdFunctions("TranslationId"));
 ///
 unittest {
+    TranslationId id0;
     assert(!id0.isAssigned);
 
     auto id1 = TranslationId("abc");
