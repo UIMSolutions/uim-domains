@@ -61,7 +61,10 @@ struct AuditConfig {
   }
 
   static AuditConfig createDefault(TenantId tenantId) {
-    auto cfg = AuditConfig(tenantId);
+    if (!tenantId.isAssigned) throw new Exception("Assigned tenant required");
+    AuditConfig cfg;
+    cfg.tenantId = tenantId;
+    cfg.initEntity();
     cfg.name = "Default";
     cfg.status = ConfigStatus.enabled;
     cfg.logDataAccess = true;
@@ -118,4 +121,10 @@ unittest {
   assert(json["excludedServices"] == ["AuthService"].toJson);
   assert(json["minimumSeverity"] == "warning");
   assert(json["rateLimitPerSecond"] == 5);
+}
+
+unittest {
+  auto cfg = AuditConfig.createDefault(TenantId.fromValue("t1"));
+  assert(cfg.id.isAssigned && cfg.tenantId == TenantId.fromValue("t1"));
+  assert(!cfg.isNull);
 }

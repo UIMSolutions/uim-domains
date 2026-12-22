@@ -9,7 +9,7 @@
 /// make them serialize as plain JSON strings.
 module uim.domains.documents.types.ids.refreshtoken;
 
-import uim.domains.documents;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());

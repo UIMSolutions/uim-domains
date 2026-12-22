@@ -6,7 +6,7 @@
 /// Werte der Überwachung: Traces von Anweisungen, Messpunkte, Empfehlungen und Zusammenfassungen von Problemen.
 module uim.domains.database.types.monitoring.issuesummary;
 
-import uim.domains.database.enumerations.cloud;
+import uim.domains.database.types.monitoring.issuegroup : IssueGroup;
 
 @safe:
 
