@@ -1,4 +1,4 @@
-![Pipeline Status](https://gitlab.example.com/<namespace>/<project>/-/badges/release.svg])
+![Pipeline Status](https://gitlab.example.com/UIMSolutions/uim-domains/-/badges/release.svg])
 # UIM Domains
 
 Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
