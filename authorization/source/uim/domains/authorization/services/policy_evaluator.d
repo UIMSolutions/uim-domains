@@ -22,6 +22,8 @@ struct AccessRequest {
   string action;
   string[string] attributes;
   long at; /// evaluation time (std time); 0 = now
+  /// Trusted tenant context from the caller; an unassigned tenant denies access.
+  TenantId tenantId;
 }
 
 /// The answer.
@@ -94,20 +96,34 @@ class PolicyEvaluator {
   }
 
   /// Decide a request against the policies of its application and the
-  /// assignments of the tenant. Access is granted if at least one active,
-  /// effectively assigned policy matches resource, action and all conditions.
+  /// assignments of the explicitly requested tenant. Access is granted if at
+  /// least one active, effectively assigned policy in that tenant matches.
+  /// The caller must supply an authenticated tenant and principal context;
+  /// this evaluator is not an authentication or persistence boundary.
   AccessDecision decide(const AccessRequest request, const AuthorizationPolicy[] policies,
     const PolicyAssignment[] assignments) const {
     AccessDecision d;
+    if (!request.tenantId.isAssigned || !request.applicationId.isAssigned ||
+        request.principalId.strip.length == 0 || request.resource.strip.length == 0 ||
+        request.action.strip.length == 0) {
+      d.reason = "Tenant, application, principal, resource and action are required";
+      return d;
+    }
     auto at = request.at != 0 ? request.at : nowStdTime();
 
     bool[string] assigned;
-    foreach (a; assignments)
+    foreach (a; assignments) {
+      if (!a.tenantId.isAssigned || a.tenantId != request.tenantId ||
+          !a.policyId.isAssigned || a.principalId.strip.length == 0)
+        continue;
       if (a.appliesTo(request.principalId, request.groups) && a.isEffective(at))
         assigned[a.policyId.value] = true;
+    }
 
     foreach (p; policies) {
-      if (p.applicationId != request.applicationId || (p.id.value in assigned) is null)
+      if (!p.tenantId.isAssigned || p.tenantId != request.tenantId ||
+          !p.id.isAssigned || !p.applicationId.isAssigned ||
+          p.applicationId != request.applicationId || (p.id.value in assigned) is null)
         continue;
       d.candidatePolicies++;
       if (!p.isActive)
@@ -160,8 +176,11 @@ unittest {
   assert(e.conditionMatches(PolicyCondition("dept", ConditionOperator.exists, ""), attrs));
 
   auto app = ManagedApplicationId("app");
+  auto tenant = TenantId.fromValue("tenant-a");
+  auto otherTenant = TenantId.fromValue("tenant-b");
   AuthorizationPolicy reader;
   reader.id = PolicyId("p1");
+  reader.tenantId = tenant;
   reader.applicationId = app;
   reader.name = "reader-us";
   reader.resource = "*";
@@ -170,11 +189,14 @@ unittest {
 
   PolicyAssignment viaGroup;
   viaGroup.policyId = reader.id;
+  viaGroup.tenantId = tenant;
   viaGroup.principalType = PrincipalType.group;
   viaGroup.principalId = "Support";
 
   AccessRequest r;
   r.principalId = "alice";
+  r.tenantId = tenant;
+  r.at = 150;
   r.groups = ["Support"];
   r.applicationId = app;
   r.resource = "Incident";
@@ -182,6 +204,50 @@ unittest {
   r.attributes = attrs;
   auto granted = e.decide(r, [reader], [viaGroup]);
   assert(granted.allowed && granted.matchedPolicyNames == ["reader-us"], granted.reason);
+
+  // Tenant isolation must hold even when policy IDs, applications and group
+  // names are identical in both tenants.
+  auto foreignPolicy = reader;
+  foreignPolicy.tenantId = otherTenant;
+  auto foreignAssignment = viaGroup;
+  foreignAssignment.tenantId = otherTenant;
+  assert(!e.decide(r, [foreignPolicy], [viaGroup]).allowed);
+  assert(!e.decide(r, [reader], [foreignAssignment]).allowed);
+  assert(!e.decide(r, [foreignPolicy], [foreignAssignment]).allowed);
+  auto mixed = e.decide(r, [foreignPolicy, reader], [foreignAssignment, viaGroup]);
+  assert(mixed.allowed && mixed.candidatePolicies == 1 && mixed.matchedPolicyIds == ["p1"]);
+
+  auto unscopedPolicy = reader;
+  unscopedPolicy.tenantId = TenantId.init;
+  auto unscopedAssignment = viaGroup;
+  unscopedAssignment.tenantId = TenantId.init;
+  assert(!e.decide(r, [unscopedPolicy], [viaGroup]).allowed);
+  assert(!e.decide(r, [reader], [unscopedAssignment]).allowed);
+  auto badRequest = r;
+  badRequest.tenantId = TenantId.init;
+  assert(!e.decide(badRequest, [reader], [viaGroup]).allowed);
+  badRequest = r;
+  badRequest.applicationId = ManagedApplicationId.init;
+  assert(!e.decide(badRequest, [reader], [viaGroup]).allowed);
+  badRequest = r;
+  badRequest.principalId = "";
+  assert(!e.decide(badRequest, [reader], [viaGroup]).allowed);
+  badRequest = r;
+  badRequest.resource = "";
+  assert(!e.decide(badRequest, [reader], [viaGroup]).allowed);
+  badRequest = r;
+  badRequest.action = "";
+  assert(!e.decide(badRequest, [reader], [viaGroup]).allowed);
+
+  auto missingPolicyId = reader;
+  missingPolicyId.id = PolicyId.init;
+  auto missingReference = viaGroup;
+  missingReference.policyId = PolicyId.init;
+  assert(!e.decide(r, [missingPolicyId], [viaGroup]).allowed);
+  assert(!e.decide(r, [reader], [missingReference]).allowed);
+  auto expired = viaGroup;
+  expired.validTo = 150;
+  assert(!e.decide(r, [reader], [expired]).allowed);
 
   r.attributes["country"] = "DE";
   auto denied = e.decide(r, [reader], [viaGroup]);
