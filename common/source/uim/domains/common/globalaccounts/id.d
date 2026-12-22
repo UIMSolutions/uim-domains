@@ -32,7 +32,8 @@ unittest {
     assert(toGlobalAccountId(["abc"])[0] == id1);
     assert(toString([id1])[0] == "abc");
 
-    assert(hasId([id], id1));
+    assert(hasId([id1], id1));
+    assert(!hasId([id2], id1));
     assert(hasId(["abc"], id1));
 
 }
