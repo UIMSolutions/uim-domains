@@ -12,23 +12,23 @@ mixin(ShowModule!());
 
 @safe:
 
-alias SubAccountId = StringId!"SubAccount"; 
-mixin(stringIdFunctions("SubAccountId"));
+alias SubaccountId = StringId!"Subaccount"; 
+mixin(stringIdFunctions("SubaccountId"));
 ///
 unittest {
-    SubAccountId id0;
+    SubaccountId id0;
     assert(!id0.isAssigned);
 
-    auto id1 = SubAccountId("abc");
+    auto id1 = SubaccountId("abc");
     assert(id1.value == "abc");
 
-    auto id2 = SubAccountId("abc");
+    auto id2 = SubaccountId("abc");
     assert(id2.value == "abc");
 
     id2.value("xyz");
     assert(id2.value == "xyz");
 
-    assert(toSubAccountId(["abc"])[0] == id1);
+    assert(toSubaccountId(["abc"])[0] == id1);
     assert(toString([id1])[0] == "abc");
 
     assert(hasId([id], id1));

@@ -88,7 +88,7 @@ ValidationResult validateAccountHierarchy(TenantId tenant, const ref GlobalAccou
             subaccount.globalAccountId.isAssigned && subaccount.globalAccountId == account.id;
         if (!inScope)
             result.addError("subaccount.scope", field, "Subaccount must belong to the requested tenant and global account");
-        // SubAccountId is currently a legacy string ID; use the existing adapter.
+        // SubaccountId is currently a legacy string ID; use the existing adapter.
         auto key = idToText(subaccount.id);
         if (key.length == 0)
             result.addError("subaccount.id", field ~ ".id", "Subaccount identifier is required");
@@ -107,7 +107,7 @@ ValidationResult validateAccountHierarchy(TenantId tenant, const ref GlobalAccou
 
 @safe unittest {
     import uim.domains.common.globalaccounts.id : GlobalAccountId;
-    import uim.domains.common.subaccounts.id : SubAccountId;
+    import uim.domains.common.subaccounts.id : SubaccountId;
     import uim.domains.management.types.ids.directory : DirectoryId;
 
     bool hasIssue(ValidationResult result, string code) {
@@ -133,10 +133,10 @@ ValidationResult validateAccountHierarchy(TenantId tenant, const ref GlobalAccou
     Subaccount sub;
     sub.tenantId = tenant;
     sub.globalAccountId = account.id;
-    sub.id = SubAccountId("000001");
+    sub.id = SubaccountId("000001");
     sub.parentDirectoryId = child.id;
     auto direct = sub;
-    direct.id = SubAccountId("000002");
+    direct.id = SubaccountId("000002");
     direct.parentDirectoryId = DirectoryId.init;
 
     assert(validateAccountHierarchy(tenant, account, [], []).isValid);

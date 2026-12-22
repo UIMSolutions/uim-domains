@@ -17,7 +17,7 @@ struct Environment {
   mixin EntityMixin!EnvironmentId;
 
   GlobalAccountId globalAccountId = GlobalAccountId.init;
-  SubAccountId subaccountId = SubAccountId.init;
+  SubaccountId subaccountId = SubaccountId.init;
   string name;
   string description;
   EnvironmentType environmentType = EnvironmentType.cloudFoundry;
