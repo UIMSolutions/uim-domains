@@ -12,7 +12,7 @@ mixin(ShowModule!());
 
 @safe:
 
-alias GroupId = StringId!"Group";
+alias GroupId = StringId!"uim.domains.directory.Group";
 mixin(stringIdFunctions("GroupId"));
 ///
 unittest {

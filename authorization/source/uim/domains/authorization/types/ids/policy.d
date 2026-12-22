@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 @safe:
 
-alias PolicyId = StringId!"Policy";
+alias PolicyId = StringId!"uim.domains.authorization.Policy";
 mixin(stringIdFunctions("PolicyId"));
 ///
 unittest {

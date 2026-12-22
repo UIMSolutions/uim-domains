@@ -11,7 +11,7 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 mixin(ShowModule!());
 
 @safe:
-alias RoleId  = StringId!"Role";
+alias RoleId  = StringId!"uim.domains.portal.Role";
 mixin(stringIdFunctions("RoleId"));
 ///
 unittest {
