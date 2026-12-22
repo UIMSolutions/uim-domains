@@ -7,6 +7,7 @@
 module uim.domains.connectivity.services.auth_flow;
 
 import uim.domains.connectivity;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -64,7 +65,7 @@ string[] authenticationErrors(const Destination d) {
   case AuthenticationType.oauth2ClientCredentials, AuthenticationType.oauth2UserTokenExchange,
       AuthenticationType.oauth2AuthorizationCode:
     need(d.clientId.length > 0, auth ~ " requires 'clientId'");
-    need(d.clientSecret.length > 0 || !d.certificateId.isEmpty, auth ~ " requires 'clientSecret' or a client certificate");
+    need(d.clientSecret.length > 0 || d.certificateId.isAssigned, auth ~ " requires 'clientSecret' or a client certificate");
     break;
   case AuthenticationType.oauth2SAMLBearerAssertion, AuthenticationType.oauth2JWTBearer:
     need(d.clientId.length > 0, auth ~ " requires 'clientId'");
@@ -75,7 +76,7 @@ string[] authenticationErrors(const Destination d) {
     need(d.password.length > 0, auth ~ " requires 'password'");
     break;
   case AuthenticationType.clientCertificateAuthentication:
-    need(!d.certificateId.isEmpty, auth ~ " requires 'certificateId'");
+    need(d.certificateId.isAssigned, auth ~ " requires 'certificateId'");
     break;
   case AuthenticationType.principalPropagation:
     need(d.proxyType == ProxyType.onPremise, "principalPropagation is only supported for onPremise destinations");

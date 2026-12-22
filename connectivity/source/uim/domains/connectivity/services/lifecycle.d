@@ -7,6 +7,7 @@
 module uim.domains.connectivity.services.lifecycle;
 
 import uim.domains.connectivity;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 

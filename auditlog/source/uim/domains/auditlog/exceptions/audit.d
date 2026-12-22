@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.exceptions.audit;
 
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

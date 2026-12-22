@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.audit_config;
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

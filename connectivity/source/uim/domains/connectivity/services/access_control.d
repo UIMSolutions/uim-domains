@@ -8,6 +8,7 @@
 module uim.domains.connectivity.services.access_control;
 
 import uim.domains.connectivity;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 

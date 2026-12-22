@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.enumerations.outcome;
 
-import uim.domains.auditlog;
+import uim.domain;
 
 mixin(ShowModule!());
 

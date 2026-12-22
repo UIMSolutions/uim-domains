@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.services.retention_enforcer;
 
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
