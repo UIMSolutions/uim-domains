@@ -20,7 +20,7 @@ mixin(ShowModule!());
 @safe:
 
 struct TenantEntry {
-  mixin TenantEntity!TenantEntryId;
+  mixin EntityMixin!TenantEntryId;
 
   string name;
   string description;

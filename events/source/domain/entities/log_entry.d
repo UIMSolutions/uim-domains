@@ -16,7 +16,7 @@ mixin(ShowModule!());
 @safe:
 
 struct LogEntry {
-  mixin TenantEntity!LogEntryId;
+  mixin EntityMixin!LogEntryId;
 
   LogCategory category = LogCategory.system;
   LogSeverity severity = LogSeverity.info;

@@ -15,7 +15,7 @@ import uim.domains.documents.types;
 struct Favorite {
   mixin TenantScoped!FavoriteId;
 
-  UserId userId;
+   UserId userId = UserId(NULLID);
   ResourceType resourceType;
   string resourceId;
 }

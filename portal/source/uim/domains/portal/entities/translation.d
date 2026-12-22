@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// Translation entry for portal content (i18n).
 struct Translation {
-  mixin TenantEntity!TranslationId;
+  mixin EntityMixin!TranslationId;
 
   string resourceType; // "site", "page", "tile", "section", "menuItem"
   string resourceId; // ID of the resource

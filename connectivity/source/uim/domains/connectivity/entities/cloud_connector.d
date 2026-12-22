@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A Cloud Connector registered for a subaccount — the on-premise end of the
 /// secure tunnel. Identified per subaccount by its location ID.
 struct CloudConnector {
-  mixin TenantEntity!ConnectorId;
+  mixin EntityMixin!ConnectorId;
 
   SubaccountId subaccountId;
   string name; /// display name, unique per tenant

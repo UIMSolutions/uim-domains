@@ -12,9 +12,9 @@ mixin(ShowModule!());
 @safe:
 /// A page within a site; contains sections.
 struct Page {
-  mixin TenantEntity!(PageId);
+  mixin EntityMixin!(PageId);
 
-  SiteId siteId;
+  SiteId siteId = SiteId(NULLID);
   string title;
   string description;
   string alias_; // URL-friendly path

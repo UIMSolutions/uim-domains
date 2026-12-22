@@ -10,7 +10,7 @@ mixin(ShowModule!());
 /// Tracks security-critical configuration changes.
 @safe:
 struct ConfigChangeLog {
-  mixin TenantEntity!(ConfigChangeLogId);
+  mixin EntityMixin!(ConfigChangeLogId);
 
   AuditLogId auditLogId; // link to parent audit log entry
   UserId changedBy;

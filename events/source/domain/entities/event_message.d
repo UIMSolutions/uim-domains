@@ -19,14 +19,14 @@ mixin(ShowModule!());
 enum long maxPayloadBytes = 30 * 1024 * 1024;
 
 struct EventMessage {
-  mixin TenantEntity!EventMessageId;
+  mixin EntityMixin!EventMessageId;
 
   string publicationId; /// common to all copies of one publication
-  BrokerServiceId brokerServiceId;
-  TopicId topicId;
-  EventQueueId queueId;
-  EventSubscriptionId subscriptionId;
-  EventApplicationId publisherId;
+  BrokerServiceId brokerServiceId = BrokerServiceId(NULLID);
+  TopicId topicId = TopicId(NULLID);
+  EventQueueId queueId = EventQueueId(NULLID);
+  EventSubscriptionId subscriptionId = EventSubscriptionId(NULLID);
+  EventApplicationId publisherId = EventApplicationId(NULLID);
   string correlationId;
   string contentType = "application/json";
   string payload;

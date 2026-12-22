@@ -17,7 +17,7 @@ mixin(ShowModule!());
 @safe:
 
 struct EventQueue {
-  mixin TenantEntity!EventQueueId;
+  mixin EntityMixin!EventQueueId;
 
   BrokerServiceId brokerServiceId;
   string name;

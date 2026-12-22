@@ -14,10 +14,10 @@ mixin(ShowModule!());
 /// An environment instance represents a provisioned runtime environment
 /// (Cloud Foundry org, Kyma cluster, ABAP system, etc.) within a subaccount.
 struct Environment {
-  mixin TenantEntity!EnvironmentId;
+  mixin EntityMixin!EnvironmentId;
 
-  GlobalAccountId globalAccountId;
-  SubaccountId subaccountId;
+  GlobalAccountId globalAccountId = LogStreamId(NULLID);
+  SubaccountId subaccountId = LogStreamId(NULLID);
   string name;
   string description;
   EnvironmentType environmentType = EnvironmentType.cloudFoundry;

@@ -10,10 +10,10 @@ mixin(ShowModule!());
 /// Enriched security event — login/logout, auth failures, privilege changes.
 @safe:
 struct SecurityEvent {
-  mixin TenantEntity!(SecurityEventId);
+  mixin EntityMixin!(SecurityEventId);
 
   AuditLogId auditLogId; // references the parent audit entry
-  UserId userId;
+   UserId userId = UserId(NULLID);
   string userName;
   string eventType; // e.g., "login", "loginFailed", "mfaChallenge"
   string ipAddress;

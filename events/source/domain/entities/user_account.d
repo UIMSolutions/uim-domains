@@ -19,7 +19,7 @@ mixin(ShowModule!());
 enum string[] supportedLanguages = ["en", "de"];
 
 struct UserAccount {
-  mixin TenantEntity!UserAccountId;
+  mixin EntityMixin!UserAccountId;
 
   string displayName;
   string email;

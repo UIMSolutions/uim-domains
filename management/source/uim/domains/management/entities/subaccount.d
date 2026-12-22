@@ -15,10 +15,10 @@ mixin(ShowModule!());
 /// and applications are deployed. It is always part of a global account
 /// and optionally part of a directory.
 struct Subaccount {
-  mixin TenantEntity!SubaccountId;
+  mixin EntityMixin!SubaccountId;
 
-  GlobalAccountId globalAccountId;
-  DirectoryId parentDirectoryId; // empty if directly under global account
+  GlobalAccountId globalAccountId = GlobalAccountId(NULLID);
+  DirectoryId parentDirectoryId = DirectoryId(NULLID);
   string displayName;
   string description;
   string subdomain; // unique subdomain slug (per tenant)

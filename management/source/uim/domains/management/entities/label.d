@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A label is a key-value tag attached to a BTP resource for
 /// organizing and categorizing global accounts, directories, subaccounts, etc.
 struct Label {
-  mixin TenantEntity!LabelId;
+  mixin EntityMixin!LabelId;
 
   LabeledResourceType resourceType;
   string resourceId; // ID of the labeled resource

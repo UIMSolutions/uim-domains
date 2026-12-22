@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// A tile / app launcher within a section.
 struct Tile {
-  mixin TenantEntity!(TileId);
+  mixin EntityMixin!(TileId);
 
   CatalogId catalogId;
   string title;

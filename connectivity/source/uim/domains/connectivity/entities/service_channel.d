@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A service channel: exposes an on-premise back end (backendHost:backendPort)
 /// under a virtual host and port on the cloud side of a Cloud Connector.
 struct ServiceChannel {
-  mixin TenantEntity!ChannelId;
+  mixin EntityMixin!ChannelId;
 
   ConnectorId connectorId;
   string connectorName;

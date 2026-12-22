@@ -17,7 +17,7 @@ mixin(ShowModule!());
 enum long maxSchemaBytes = 512 * 1024;
 
 struct EventSchema {
-  mixin TenantEntity!EventSchemaId;
+  mixin EntityMixin!EventSchemaId;
 
   string name;
   string description;

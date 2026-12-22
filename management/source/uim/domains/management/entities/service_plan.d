@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A service plan represents an available service offering in the
 /// BTP service marketplace with its pricing and capabilities.
 struct ServicePlan {
-  mixin TenantEntity!ServicePlanId;
+  mixin EntityMixin!ServicePlanId;
 
   string serviceName; // e.g. "xsuaa", "hana-cloud", "connectivity"
   string serviceDisplayName;

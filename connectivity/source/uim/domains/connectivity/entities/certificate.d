@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// An entry of the tenant's certificate store (client certificates for mTLS,
 /// SAML signing keys, trusted server certificates).
 struct Certificate {
-  mixin TenantEntity!CertificateId;
+  mixin EntityMixin!CertificateId;
 
   string name; /// unique per tenant
   string description;

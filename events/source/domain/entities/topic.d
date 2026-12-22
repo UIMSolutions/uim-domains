@@ -14,7 +14,7 @@ mixin(ShowModule!());
 @safe:
 
 struct Topic {
-  mixin TenantEntity!TopicId;
+  mixin EntityMixin!TopicId;
 
   BrokerServiceId brokerServiceId;
   EventSchemaId schemaId; /// payloads are checked against it ("" = any payload)

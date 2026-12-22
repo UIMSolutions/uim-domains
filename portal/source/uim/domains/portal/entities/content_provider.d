@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// Content provider — source of apps and content.
 struct ContentProvider {
-  mixin TenantEntity!(ProviderId);
+  mixin EntityMixin!(ProviderId);
 
   string name;
   string description;

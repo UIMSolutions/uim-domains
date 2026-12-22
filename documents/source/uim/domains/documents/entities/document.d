@@ -15,9 +15,9 @@ import uim.domains.documents.types;
 struct Document {
   mixin TenantScoped!DocumentId;
 
-  RepositoryId repositoryId;
+  RepositoryId repositoryId = RepositoryId(NULLID);
   /// empty = repository root
-  FolderId folderId;
+  FolderId folderId = FolderId(NULLID);
   string name;
   string description;
   ContentCategory contentCategory = ContentCategory.file;
