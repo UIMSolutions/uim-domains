@@ -4,12 +4,13 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.security_event;
-import uim.domain;
 import uim.domains.auditlog;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
 
 mixin(ShowModule!());
-/// Enriched security event — login/logout, auth failures, privilege changes.
+
 @safe:
+/// Enriched security event — login/logout, auth failures, privilege changes.
 struct SecurityEvent {
   mixin EntityMixin!(SecurityEventId);
 

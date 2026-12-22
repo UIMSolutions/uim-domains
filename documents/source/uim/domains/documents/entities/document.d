@@ -8,6 +8,9 @@ module uim.domains.documents.entities.document;
 import uim.domains.documents.entities.base;
 import uim.domains.documents.enumerations;
 import uim.domains.documents.types;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
+
+mixin(ShowModule!());
 
 @safe:
 
