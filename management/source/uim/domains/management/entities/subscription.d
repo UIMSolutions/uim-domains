@@ -45,7 +45,7 @@ struct Subscription {
       throw new InvalidStateTransition("Subscription", enumName(status), "be unsubscribed");
     status = SubscriptionStatus.unsubscribed;
     isSubscriptionDone = false;
-    update(by);
+    updateEntity(by);
   }
 
   Json toJson() const {
@@ -79,5 +79,6 @@ unittest {
   assert(s.tenantId.value == "t1");
   s.status = SubscriptionStatus.subscribed;
   s.unsubscribe(UserId("u"));
+  assert(s.updatedBy == UserId("u"));
   assert(s.status == SubscriptionStatus.unsubscribed && !s.isLive);
 }

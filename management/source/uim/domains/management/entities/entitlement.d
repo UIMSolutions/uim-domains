@@ -49,7 +49,7 @@ struct Entitlement {
     quotaAssigned = quota;
     unlimited = isUnlimited;
     quotaRemaining = quotaAssigned - quotaUsed > 0 ? quotaAssigned - quotaUsed : 0;
-    update(by);
+    updateEntity(by);
   }
 
   /// active/pending → revoked
@@ -57,7 +57,7 @@ struct Entitlement {
     if (status == EntitlementStatus.revoked)
       throw new InvalidStateTransition("Entitlement", enumName(status), "be revoked");
     status = EntitlementStatus.revoked;
-    update(by);
+    updateEntity(by);
   }
 
   Json toJson() const {
@@ -88,6 +88,7 @@ unittest {
   auto e = Entitlement(TenantId("t1"));
   e.quotaUsed = 3;
   e.reassign(2, false, UserId("u"));
+  assert(e.updatedBy == UserId("u"));
   assert(e.isOverQuota && e.quotaRemaining == 0);
   e.revoke(UserId("u"));
   assert(!e.consumesQuota);

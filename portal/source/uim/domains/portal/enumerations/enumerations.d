@@ -6,6 +6,9 @@
 module uim.domains.portal.enumerations.enumerations;
 
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText, parseEnum;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -20,16 +23,16 @@ enum SiteStatus {
   archived,
 }
 SiteStatus toSiteStatus(string value) {
-  mixin(EnumSwitch("SiteStatus", "draft"));
+  return parseEnum(value, SiteStatus.draft);
 }
 SiteStatus[] toSiteStatuses(string[] values) {
-  return values.map!(v => toSiteStatus(v));
+  return values.map!(v => toSiteStatus(v)).array;
 }
 string toString(SiteStatus status) {
-  return status.to!string;
+  return enumText(status);
 }
 string[] toString(SiteStatus[] statuses) {
-  return statuses.map!(s => toString(s));
+  return statuses.map!(s => toString(s)).array;
 }
 ///
 unittest {
@@ -44,7 +47,7 @@ unittest {
   assert(toString(SiteStatus.unpublished) == "unpublished");
   assert(toString(SiteStatus.archived) == "archived");
 
-  assert(toSiteStatus(["draft", "published", "unpublished", "archived", "unknown"]) ==
+  assert(toSiteStatuses(["draft", "published", "unpublished", "archived", "unknown"]) ==
          [SiteStatus.draft, SiteStatus.published, SiteStatus.unpublished, SiteStatus.archived, SiteStatus.draft]);
   assert(toString([SiteStatus.draft, SiteStatus.published, SiteStatus.unpublished, SiteStatus.archived]) ==
          ["draft", "published", "unpublished", "archived"]);
@@ -59,16 +62,16 @@ enum PageLayout {
   dashboard,
 }
 PageLayout toPageLayout(string value) {
-  mixin(EnumSwitch("PageLayout", "freeform"));
+  return parseEnum(value, PageLayout.freeform);
 }
 PageLayout[] toPageLayout(string[] values) {
-  return values.map!(v => toPageLayout(v));
+  return values.map!(v => toPageLayout(v)).array;
 }
 string toString(PageLayout layout) {
-  return layout.to!string;
+  return enumText(layout);
 }
 string[] toString(PageLayout[] layouts) {
-  return layouts.map!(l => toString(l));
+  return layouts.map!(l => toString(l)).array;
 }
 ///
 unittest {
@@ -100,23 +103,16 @@ enum TileType : string {
   kpi = "kpi", // KPI indicator tile
 }
 TileType toTileType(string value) {
-  switch(value.toLower) {
-    case "static_": return TileType.static_;
-    case "dynamic": return TileType.dynamic;
-    case "custom": return TileType.custom;
-    case "news": return TileType.news;
-    case "kpi": return TileType.kpi;
-    default: return TileType.static_; // default to static_
-  }
+  return parseEnum(value, TileType.static_);
 }
 TileType[] toTileType(string[] values) {
-  return values.map!(v => toTileType(v));
+  return values.map!(v => toTileType(v)).array;
 }
 string toString(TileType type) {
-  return cast(string)type;
+  return enumText(type);
 }
 string[] toString(TileType[] types) {
-  return types.map!(t => toString(t));
+  return types.map!(t => toString(t)).array;
 }
 ///
 unittest {
@@ -127,7 +123,8 @@ unittest {
   assert(toTileType("kpi") == TileType.kpi);
   assert(toTileType("unknown") == TileType.static_); // default to static_
 
-  assert(toString(TileType.static_) == "static_");
+  assert(toTileType("static") == TileType.static_);
+  assert(toString(TileType.static_) == "static");
   assert(toString(TileType.dynamic) == "dynamic");
   assert(toString(TileType.custom) == "custom");
   assert(toString(TileType.news) == "news");
@@ -136,7 +133,7 @@ unittest {
   assert(toTileType(["static_", "dynamic", "custom", "news", "kpi", "unknown"]) ==
          [TileType.static_, TileType.dynamic, TileType.custom, TileType.news, TileType.kpi, TileType.static_]);
   assert(toString([TileType.static_, TileType.dynamic, TileType.custom, TileType.news, TileType.kpi]) ==
-         ["static_", "dynamic", "custom", "news", "kpi"]);
+         ["static", "dynamic", "custom", "news", "kpi"]);
 }
 
 /// App type for tiles.
@@ -149,16 +146,16 @@ enum AppType {
   native,
 }
 AppType toAppType(string value) {
-  mixin(EnumSwitch("AppType", "sapui5"));
+  return parseEnum(value, AppType.sapui5);
 }
 AppType[] toAppType(string[] values) {
-  return values.map!(v => toAppType(v));
+  return values.map!(v => toAppType(v)).array;
 }
 string toString(AppType type) {
-  return type.to!string;
+  return enumText(type);
 }
 string[] toString(AppType[] types) {
-  return types.map!(t => toString(t));
+  return types.map!(t => toString(t)).array;
 }
 ///
 unittest {  
@@ -190,16 +187,16 @@ enum ProviderType {
   federated,
 }
 ProviderType toProviderType(string value) {
-  mixin(EnumSwitch("ProviderType", "local"));
+  return parseEnum(value, ProviderType.local);
 }
 ProviderType[] toProviderType(string[] values) {
-  return values.map!(v => toProviderType(v));
+  return values.map!(v => toProviderType(v)).array;
 }
 string toString(ProviderType type) {
-  return type.to!string;
+  return enumText(type);
 }
 string[] toString(ProviderType[] types) {
-  return types.map!(t => toString(t));
+  return types.map!(t => toString(t)).array;
 }
 ///
 unittest {
@@ -226,16 +223,16 @@ enum ThemeMode {
   highContrastDark,
 }
 ThemeMode toThemeMode(string value) {
-  mixin(EnumSwitch("ThemeMode", "light"));
+  return parseEnum(value, ThemeMode.light);
 }
 ThemeMode[] toThemeMode(string[] values) {
-  return values.map!(v => toThemeMode(v));
+  return values.map!(v => toThemeMode(v)).array;
 }
 string toString(ThemeMode mode) {
-  return mode.to!string;
+  return enumText(mode);
 }
 string[] toString(ThemeMode[] modes) {
-  return modes.map!(m => toString(m));
+  return modes.map!(m => toString(m)).array;
 }
 ///
 unittest {
@@ -263,16 +260,16 @@ enum NavigationTarget {
   embedded,
 }
 NavigationTarget toNavigationTarget(string value) {
-  mixin(EnumSwitch("NavigationTarget", "inPlace"));
+  return parseEnum(value, NavigationTarget.inPlace);
 }
 NavigationTarget[] toNavigationTarget(string[] values) {
-  return values.map!(v => toNavigationTarget(v));
+  return values.map!(v => toNavigationTarget(v)).array;
 }
 string toString(NavigationTarget target) {
-  return target.to!string;
+  return enumText(target);
 }
 string[] toString(NavigationTarget[] targets) {
-  return targets.map!(t => toString(t));
+  return targets.map!(t => toString(t)).array;
 }
 ///
 unittest {
@@ -299,16 +296,16 @@ enum TransportStatus {
   failed,
 }
 TransportStatus toTransportStatus(string value) {
-  mixin(EnumSwitch("TransportStatus", "pending"));
+  return parseEnum(value, TransportStatus.pending);
 }
 TransportStatus[] toTransportStatuses(string[] values) {
-  return values.map!(v => toTransportStatus(v));
+  return values.map!(v => toTransportStatus(v)).array;
 }
 string toString(TransportStatus status) {
-  return status.to!string;
+  return enumText(status);
 }
 string[] toString(TransportStatus[] statuses) {
-  return statuses.map!(s => toString(s));
+  return statuses.map!(s => toString(s)).array;
 }
 ///
 unittest {
@@ -323,7 +320,7 @@ unittest {
   assert(toString(TransportStatus.completed) == "completed");
   assert(toString(TransportStatus.failed) == "failed");
 
-  assert(toTransportStatus(["pending", "inProgress", "completed", "failed", "unknown"]) ==
+  assert(toTransportStatuses(["pending", "inProgress", "completed", "failed", "unknown"]) ==
          [TransportStatus.pending, TransportStatus.inProgress, TransportStatus.completed, TransportStatus.failed, TransportStatus.pending]);
   assert(toString([TransportStatus.pending, TransportStatus.inProgress, TransportStatus.completed, TransportStatus.failed]) ==
          ["pending", "inProgress", "completed", "failed"]);
@@ -337,16 +334,16 @@ enum RoleScope {
   page,
 }
 RoleScope toRoleScope(string value) {
-  mixin(EnumSwitch("RoleScope", "site"));
+  return parseEnum(value, RoleScope.site);
 }
 RoleScope[] toRoleScope(string[] values) {
-  return values.map!(v => toRoleScope(v));
+  return values.map!(v => toRoleScope(v)).array;
 }
 string toString(RoleScope value) {
-  return value.to!string;
+  return enumText(value);
 }
 string[] toString(RoleScope[] values) {
-  return values.map!(v => toString(v));
+  return values.map!(v => toString(v)).array;
 }
 ///
 unittest {

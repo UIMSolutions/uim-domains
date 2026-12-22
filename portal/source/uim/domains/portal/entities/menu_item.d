@@ -6,6 +6,9 @@
 module uim.domains.portal.entities.menu_item;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -31,8 +34,8 @@ struct MenuItem {
       .set("icon", icon)
       .set("targetPageId", idToText(targetPageId))
       .set("targetUrl", targetUrl)
-      .set("navigationTarget", navigationTarget.toString())
-      .set("allowedRoleIds", allowedRoleIds.map!(r => r.value).array.toJson)
+      .set("navigationTarget", enumText(navigationTarget))
+      .set("allowedRoleIds", Json(allowedRoleIds.map!(r => Json(idToText(r))).array))
       .set("sortOrder", sortOrder)
       .set("visible", visible);
 

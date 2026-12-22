@@ -6,6 +6,9 @@
 module uim.domains.portal.entities.content_provider;
 // mport uim.domains.portal.types;
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -27,10 +30,10 @@ struct ContentProvider {
     auto j = entityToJson
       .set("name", name)
       .set("description", description)
-      .set("providerType", providerType.toString())
+      .set("providerType", enumText(providerType))
       .set("contentEndpointUrl", contentEndpointUrl)
       .set("active", active)
-      .set("catalogIds", catalogIds.map!(id => id.value).array.toJson)
+      .set("catalogIds", Json(catalogIds.map!(id => Json(idToText(id))).array))
       .set("lastSyncedAt", lastSyncedAt);
 
     return j;
