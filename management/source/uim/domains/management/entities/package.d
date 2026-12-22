@@ -16,3 +16,4 @@ public:
     import uim.domains.management.entities.subscription;
     import uim.domains.management.entities.subaccount;
     import uim.domains.management.entities.service_instance;
+    import uim.domains.management.entities.platform_service_binding;
