@@ -695,6 +695,8 @@ enum ServiceInstanceStatus {
   failed, // The service instance has encountered an error and is not operational.
   deleting, // The service instance is being deleted.
   updating, // The service instance is being updated.
+  deletionFailed, // Cleanup failed or its outcome is uncertain; retain reservation.
+  deleted, // Provider confirmed absence; terminal state.
 }
 
 ServiceInstanceStatus toServiceInstanceStatus(string value) {
@@ -721,6 +723,8 @@ unittest {
   assert("failed".toServiceInstanceStatus == ServiceInstanceStatus.failed);
   assert("deleting".toServiceInstanceStatus == ServiceInstanceStatus.deleting);
   assert("updating".toServiceInstanceStatus == ServiceInstanceStatus.updating);
+  assert("deletionFailed".toServiceInstanceStatus == ServiceInstanceStatus.deletionFailed);
+  assert("deleted".toServiceInstanceStatus == ServiceInstanceStatus.deleted);
   assert("unknown".toServiceInstanceStatus == ServiceInstanceStatus.creating); // default
 
   assert(ServiceInstanceStatus.creating.toString == "creating");
