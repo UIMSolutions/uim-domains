@@ -11,7 +11,7 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 mixin(ShowModule!());
 
 @safe:
-alias GroupId  = StringId!"Group";
+alias GroupId  = StringId!"uim.domains.portal.Group";
 mixin(stringIdFunctions("GroupId"));
 ///
 unittest {

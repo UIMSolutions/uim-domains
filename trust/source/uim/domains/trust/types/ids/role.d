@@ -12,7 +12,7 @@ mixin(ShowModule!());
 
 @safe:
 
-alias RoleId = StringId!"Role";
+alias RoleId = StringId!"uim.domains.trust.Role";
 mixin(stringIdFunctions("RoleId"));
 ///
 unittest {

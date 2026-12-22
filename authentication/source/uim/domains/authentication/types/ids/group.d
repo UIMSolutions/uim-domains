@@ -13,7 +13,7 @@ mixin(ShowModule!());
 @safe:
 
 /// Identifier of a user group.
-alias GroupId = StringId!"Group";
+alias GroupId = StringId!"uim.domains.authentication.Group";
 mixin(stringIdFunctions("GroupId"));
 ///
 unittest {

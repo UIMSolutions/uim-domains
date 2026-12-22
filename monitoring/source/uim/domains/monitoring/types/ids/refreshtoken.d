@@ -10,7 +10,7 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
 
-alias RefreshTokenId = StringId!"RefreshToken";
+alias RefreshTokenId = StringId!"uim.domains.monitoring.RefreshToken";
 mixin(stringIdFunctions("RefreshTokenId"));
 ///
 unittest {
