@@ -31,7 +31,7 @@ struct AccountDirectory {
   string[string] customProperties;
 
   bool isRoot() const {
-    return parentDirectoryId.isEmpty;
+    return !parentDirectoryId.isAssigned;
   }
 
   Json toJson() const {
@@ -40,8 +40,8 @@ struct AccountDirectory {
       jFeatures ~= Json(enumName(f));
 
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("parentDirectoryId", parentDirectoryId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("parentDirectoryId", idToText(parentDirectoryId))
       .set("displayName", displayName)
       .set("description", description)
       .set("status", enumName(status))

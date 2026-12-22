@@ -23,6 +23,6 @@ struct Folder {
   string path;
 
   bool isRoot() const pure nothrow @nogc {
-    return parentFolderId.isEmpty;
+    return !parentFolderId.isAssigned;
   }
 }

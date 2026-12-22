@@ -16,7 +16,7 @@ mixin(stringIdFunctions("ThemeId"));
 ///
 unittest {
     ThemeId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = ThemeId("abc");
     assert(id1.value == "abc");

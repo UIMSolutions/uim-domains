@@ -80,9 +80,9 @@ string[] validationErrors(const ref MetricDefinition d) {
 
 string[] validationErrors(const ref Metric m) {
   string[] errors;
-  if (m.tenantId.isEmpty)
+  if (!m.tenantId.isAssigned)
     errors ~= "tenantId is required";
-  if (m.resourceId.isEmpty)
+  if (!m.resourceId.isAssigned)
     errors ~= "resourceId is required";
   if (!isMetricName(m.name))
     errors ~= "name is required and may only contain letters, digits and . _ - :";
@@ -99,7 +99,7 @@ string[] validationErrors(const ref Metric m) {
 string[] validationErrors(const ref HealthCheck c) {
   string[] errors;
   requireName(errors, c.name);
-  if (c.resourceId.isEmpty)
+  if (!c.resourceId.isAssigned)
     errors ~= "resourceId is required";
   requireEnum(errors, c.checkType, "checkType");
   requireEnum(errors, c.thresholdOperator, "thresholdOperator");
@@ -129,7 +129,7 @@ string[] validationErrors(const ref HealthCheck c) {
 
 string[] validationErrors(const ref HealthCheckResult r) {
   string[] errors;
-  if (r.checkId.isEmpty)
+  if (!r.checkId.isAssigned)
     errors ~= "checkId is required";
   requireEnum(errors, r.status, "status");
   requireFinite(errors, r.value, "value");

@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.audit_log_entry;
 
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
@@ -13,9 +14,9 @@ mixin(ShowModule!());
 struct AuditLogEntry {
   mixin EntityMixin!(AuditLogId);
 
-  UserId userId = UserId(NULLID);
+  UserId userId = UserId.init;
   string userName;
-  ServiceId serviceId = ServiceId(NULLID);
+  ServiceId serviceId = ServiceId.init;
   string serviceName;
   AuditCategory category;
   AuditSeverity severity = AuditSeverity.info;
@@ -36,9 +37,9 @@ struct AuditLogEntry {
     auto attrs = attributes.map!(a => a.toJson()).array.toJson;
 
     return entityToJson
-      .set("userId", userId.value)
+      .set("userId", idToText(userId))
       .set("userName", userName)
-      .set("serviceId", serviceId.value)
+      .set("serviceId", idToText(serviceId))
       .set("serviceName", serviceName)
       .set("category", category.to!string)
       .set("severity", severity.to!string)
@@ -60,9 +61,9 @@ struct AuditLogEntry {
     AuditLogEntry entry;
     entry.id = AuditLogId(json.getString("id"));
     entry.tenantId = TenantId(json.getString("tenantId"));
-    entry.userId = UserId(json.getString("userId"));
+    entry.userId = idFromText!UserId(json.getString("userId"));
     entry.userName = json.getString("userName");
-    entry.serviceId = ServiceId(json.getString("serviceId"));
+    entry.serviceId = idFromText!ServiceId(json.getString("serviceId"));
     entry.serviceName = json.getString("serviceName");
     entry.category = json.getString("category").to!AuditCategory;
     entry.severity = json.getString("severity").to!AuditSeverity;

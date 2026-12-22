@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.ids.dataretentionlog;
 
-import uim.domains.auditlog;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -17,7 +17,7 @@ mixin(stringIdFunctions("DataRetentionLogId"));
 ///
 unittest {
     DataRetentionLogId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = DataRetentionLogId("abc");
     assert(id1.value == "abc");

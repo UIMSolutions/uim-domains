@@ -7,6 +7,8 @@ module uim.domains.portal.entities.section;
 // import uim.domains.portal.types;
 
 import uim.domains.portal;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -23,11 +25,10 @@ struct PortalSection {
   int columns = 4; // grid columns
   
   Json toJson() const {
-    return Json.enityToJson
-      .set("id", id.value)
-      .set("pageId", pageId.value)
+    return entityToJson()
+      .set("pageId", idToText(pageId))
       .set("title", title)
-      .set("tileIds", tileIds.map!(t => t.value).array.toJson)
+      .set("tileIds", Json(tileIds.map!(t => Json(idToText(t))).array))
       .set("sortOrder", sortOrder)
       .set("visible", visible)
       .set("columns", columns);

@@ -6,7 +6,7 @@
 
 module uim.domains.auditlog.types.ids.dataaccesslog;
 
-import uim.domains.auditlog;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -18,7 +18,7 @@ mixin(stringIdFunctions("DataAccessLogId"));
 ///
 unittest {
     DataAccessLogId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = DataAccessLogId("abc");
     assert(id1.value == "abc");

@@ -16,7 +16,7 @@ mixin(stringIdFunctions("EnvironmentId"));
 ///
 unittest {
     EnvironmentId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = EnvironmentId("abc");
     assert(id1.value == "abc");

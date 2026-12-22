@@ -16,7 +16,7 @@ struct SecurityEvent {
   mixin EntityMixin!(SecurityEventId);
 
   AuditLogId auditLogId; // references the parent audit entry
-   UserId userId = UserId(NULLID);
+   UserId userId = UserId.init;
   string userName;
   string eventType; // e.g., "login", "loginFailed", "mfaChallenge"
   string ipAddress;
@@ -31,8 +31,8 @@ struct SecurityEvent {
 
   Json toJson() const {
     return entityToJson()
-      .set("auditLogId", auditLogId)
-      .set("userId", userId)
+      .set("auditLogId", idToText(auditLogId))
+      .set("userId", idToText(userId))
       .set("userName", userName)
       .set("eventType", eventType)
       .set("ipAddress", ipAddress)

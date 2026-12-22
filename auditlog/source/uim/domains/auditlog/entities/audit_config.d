@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.audit_config;
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
@@ -40,7 +41,7 @@ struct AuditConfig {
     minimumSeverity = req.minimumSeverity;
     rateLimitPerSecond = req.rateLimitPerSecond > 0 ? req.rateLimitPerSecond
       : rateLimitPerSecond;
-    updatedAt = currentTimestamp();
+    updatedAt = currentTime();
 
   }
 
@@ -60,7 +61,10 @@ struct AuditConfig {
   }
 
   static AuditConfig createDefault(TenantId tenantId) {
-    auto cfg = AuditConfig(tenantId);
+    if (!tenantId.isAssigned) throw new Exception("Assigned tenant required");
+    AuditConfig cfg;
+    cfg.tenantId = tenantId;
+    cfg.initEntity();
     cfg.name = "Default";
     cfg.status = ConfigStatus.enabled;
     cfg.logDataAccess = true;
@@ -75,7 +79,7 @@ struct AuditConfig {
     return cfg;
   }
 
-  static createFromJson(Json json) {
+  static AuditConfig createFromJson(Json json) {
     AuditConfig cfg;
     cfg.id = AuditConfigId(json.getString("id"));
     cfg.tenantId = TenantId(json.getString("tenantId"));
@@ -117,4 +121,10 @@ unittest {
   assert(json["excludedServices"] == ["AuthService"].toJson);
   assert(json["minimumSeverity"] == "warning");
   assert(json["rateLimitPerSecond"] == 5);
+}
+
+unittest {
+  auto cfg = AuditConfig.createDefault(TenantId.fromValue("t1"));
+  assert(cfg.id.isAssigned && cfg.tenantId == TenantId.fromValue("t1"));
+  assert(!cfg.isNull);
 }

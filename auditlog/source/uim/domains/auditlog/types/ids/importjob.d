@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.ids.importjob;
 
-import uim.domains.auditlog;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -17,7 +17,7 @@ mixin(stringIdFunctions("ImportJobId"));
 ///
 unittest {
     ImportJobId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = ImportJobId("abc");
     assert(id1.value == "abc");

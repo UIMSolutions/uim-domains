@@ -7,12 +7,14 @@ module uim.domains.portal.ports.repositories.menu_items;
 // import uim.domains.portal.entities.menu_item;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — menu item persistence.
-interface IMenuItemRepository : ITenantRepository!(MenuItem, MenuItemId) {
+interface IMenuItemRepository : IAggregateRepository!(MenuItem, MenuItemId, TenantId) {
 
   bool existsById(TenantId tenantId, MenuItemId id);
   MenuItem findById(TenantId tenantId, MenuItemId id);

@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module domain.types.ids.label;
+module uim.domains.management.types.ids.label;
 
 import uim.domains.management;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
@@ -16,7 +16,7 @@ mixin(stringIdFunctions("LabelId"));
 ///
 unittest {
     LabelId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = LabelId("abc");
     assert(id1.value == "abc");

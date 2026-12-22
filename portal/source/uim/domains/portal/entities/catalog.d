@@ -6,6 +6,8 @@
 module uim.domains.portal.entities.catalog;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -25,9 +27,9 @@ struct Catalog {
     auto j = entityToJson
       .set("title", title)
       .set("description", description)
-      .set("providerId", providerId.value)
-      .set("tileIds", tileIds.map!(id => id.value).array.toJson)
-      .set("allowedRoleIds", allowedRoleIds.map!(id => id.value).array.toJson)
+      .set("providerId", idToText(providerId))
+      .set("tileIds", Json(tileIds.map!(id => Json(idToText(id))).array))
+      .set("allowedRoleIds", Json(allowedRoleIds.map!(id => Json(idToText(id))).array))
       .set("active", active);
 
     return j;

@@ -5,18 +5,18 @@
 *****************************************************************************************************************/
 module uim.domains.documents.types.ids.favorite;
 
-import uim.domain.documents;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-alias FavoriteId = StringId!"";
+alias FavoriteId = StringId!"documents.Favorite";
 mixin(stringIdFunctions("FavoriteId"));
 ///
 unittest {
     FavoriteId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = FavoriteId("abc");
     assert(id1.value == "abc");

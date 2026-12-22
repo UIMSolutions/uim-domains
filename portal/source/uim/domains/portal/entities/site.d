@@ -6,6 +6,9 @@
 module uim.domains.portal.entities.site;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -33,11 +36,11 @@ struct Site {
       .set("name", name)
       .set("description", description)
       .set("alias", alias_)
-      .set("status", status.toString())
-      .set("themeId", themeId.value)
-      .set("pageIds", pageIds)
-      .set("menuItemIds", menuItemIds.map!(id => id.value).array.toJson)
-      .set("allowedRoleIds", allowedRoleIds.map!(id => id.value).array.toJson)
+      .set("status", enumText(status))
+      .set("themeId", idToText(themeId))
+      .set("pageIds", Json(pageIds.map!(v => Json(v)).array))
+      .set("menuItemIds", Json(menuItemIds.map!(id => Json(idToText(id))).array))
+      .set("allowedRoleIds", Json(allowedRoleIds.map!(id => Json(idToText(id))).array))
       .set("settings", settings.toJson());
 
     return j;
@@ -55,4 +58,32 @@ struct SiteSettings {
   bool showNotifications;
   bool showSearch;
   bool showUserActions;
+
+  Json toJson() const {
+    return Json.emptyObject
+      .set("logoUrl", logoUrl)
+      .set("faviconUrl", faviconUrl)
+      .set("footerText", footerText)
+      .set("copyrightText", copyrightText)
+      .set("defaultLanguage", defaultLanguage)
+      .set("supportedLanguages", Json(supportedLanguages.map!(v => Json(v)).array))
+      .set("showPersonalization", showPersonalization)
+      .set("showNotifications", showNotifications)
+      .set("showSearch", showSearch)
+      .set("showUserActions", showUserActions);
+  }
 }
+
+unittest {
+  Site site;
+  site.initEntity();
+  site.pageIds = ["000123"];
+  site.menuItemIds = [MenuItemId("navigation")];
+  site.settings.supportedLanguages = ["de", "en"];
+  auto json = site.toJson();
+  assert(json["pageIds"][0] == Json("000123"));
+  assert(json["menuItemIds"][0] == Json("navigation"));
+  assert(json["settings"]["supportedLanguages"][1] == Json("en"));
+  assert(json["themeId"] == Json(""));
+}
+

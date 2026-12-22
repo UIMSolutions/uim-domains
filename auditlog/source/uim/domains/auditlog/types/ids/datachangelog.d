@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.ids.datachangelog;
 
-import uim.domains.auditlog;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -17,7 +17,7 @@ mixin(stringIdFunctions("DataChangeLogId"));
 ///
 unittest {
     DataChangeLogId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = DataChangeLogId("abc");
     assert(id1.value == "abc");

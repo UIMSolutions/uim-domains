@@ -6,6 +6,7 @@
 module uim.domains.portal.entities.theme;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 
@@ -27,7 +28,7 @@ struct Theme {
     return entityToJson
       .set("name", name)
       .set("description", description)
-      .set("mode", mode.toString)
+      .set("mode", enumText(mode))
       .set("baseTheme", baseTheme)
       .set("colors", colors.toJson())
       .set("fonts", fonts.toJson())

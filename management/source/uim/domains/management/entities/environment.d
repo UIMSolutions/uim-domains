@@ -16,8 +16,8 @@ mixin(ShowModule!());
 struct Environment {
   mixin EntityMixin!EnvironmentId;
 
-  GlobalAccountId globalAccountId = LogStreamId(NULLID);
-  SubaccountId subaccountId = LogStreamId(NULLID);
+  GlobalAccountId globalAccountId = GlobalAccountId.init;
+  SubaccountId subaccountId = SubaccountId.init;
   string name;
   string description;
   EnvironmentType environmentType = EnvironmentType.cloudFoundry;
@@ -41,8 +41,8 @@ struct Environment {
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("subaccountId", subaccountId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("subaccountId", idToText(subaccountId))
       .set("name", name)
       .set("description", description)
       .set("environmentType", enumName(environmentType))
@@ -67,6 +67,7 @@ unittest {
 
   // The id must come from the TenantEntity mixin (no shadowing field).
   auto e = Environment(TenantId("t1"));
+  e.initEntity();
   assert(e.id.value.length > 0);
   assert(e.toJson()["id"].get!string == e.id.value);
   e.status = EnvironmentStatus.error;

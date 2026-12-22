@@ -15,31 +15,32 @@ mixin(ShowModule!());
 @safe:
 
 /// A destination (named endpoint of a remote service).
-struct DestinationId {
-  mixin(IdTemplate);
-}
+alias DestinationId = StringId!"connectivity.Destination";
+mixin(stringIdFunctions("DestinationId"));
 
 /// A registered Cloud Connector (on-premise agent).
-struct ConnectorId {
-  mixin(IdTemplate);
-}
+alias ConnectorId = StringId!"connectivity.Connector";
+mixin(stringIdFunctions("ConnectorId"));
 
 /// A service channel (tunnel) of a Cloud Connector.
-struct ChannelId {
-  mixin(IdTemplate);
-}
+alias ChannelId = StringId!"connectivity.Channel";
+mixin(stringIdFunctions("ChannelId"));
 
 /// An access control rule of a Cloud Connector.
-struct AccessRuleId {
-  mixin(IdTemplate);
-}
+alias AccessRuleId = StringId!"connectivity.AccessRule";
+mixin(stringIdFunctions("AccessRuleId"));
 
 /// A certificate of the tenant's certificate store.
-struct CertificateId {
-  mixin(IdTemplate);
-}
+alias CertificateId = StringId!"connectivity.Certificate";
+mixin(stringIdFunctions("CertificateId"));
 
 /// An entry of the connectivity event log.
-struct LogEntryId {
-  mixin(IdTemplate);
+alias LogEntryId = StringId!"connectivity.LogEntry";
+mixin(stringIdFunctions("LogEntryId"));
+
+unittest {
+  auto id = DestinationId.fromValue("000123");
+  assert(idToText(id) == "000123");
+  assert(!DestinationId.init.isAssigned);
+  static assert(!is(DestinationId == ConnectorId));
 }

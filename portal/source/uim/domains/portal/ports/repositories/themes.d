@@ -7,12 +7,14 @@ module uim.domains.portal.ports.repositories.themes;
 // import uim.domains.portal.entities.theme;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — theme persistence.
-interface IThemeRepository : ITenantRepository!(Theme, ThemeId) {
+interface IThemeRepository : IAggregateRepository!(Theme, ThemeId, TenantId) {
 
   bool existsDefault(TenantId tenantId);
   Theme findDefault(TenantId tenantId);

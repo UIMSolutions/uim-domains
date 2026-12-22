@@ -16,7 +16,7 @@ mixin(stringIdFunctions("CatalogId"));
 ///
 unittest {
     CatalogId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = CatalogId("abc");
     assert(id1.value == "abc");

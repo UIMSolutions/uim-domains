@@ -6,6 +6,7 @@
 module uim.domains.logging;
 
 public:
+  import uim.domain;
   import uim.domains.common;
 
   import uim.domains.logging.types;

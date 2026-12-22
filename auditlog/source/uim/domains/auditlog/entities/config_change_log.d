@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.config_change_log;
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
@@ -22,7 +23,7 @@ struct ConfigChangeLog {
 
   Json toJson() const {
     return entityToJson()
-      .set("changedBy", changedBy.toString)
+      .set("changedBy", idToText(changedBy))
       .set("configType", configType)
       .set("configObjectId", configObjectId)
       .set("changes", changes.map!(c => c.toJson()).array.toJson)

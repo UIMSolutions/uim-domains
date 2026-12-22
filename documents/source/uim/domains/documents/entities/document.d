@@ -18,9 +18,9 @@ mixin(ShowModule!());
 struct Document {
   mixin TenantScoped!DocumentId;
 
-  RepositoryId repositoryId = RepositoryId(NULLID);
+  RepositoryId repositoryId = RepositoryId.init;
   /// empty = repository root
-  FolderId folderId = FolderId(NULLID);
+  FolderId folderId = FolderId.init;
   string name;
   string description;
   ContentCategory contentCategory = ContentCategory.file;
@@ -48,7 +48,7 @@ struct Document {
   UserId updatedBy;
 
   bool isCheckedOut() const pure nothrow @nogc {
-    return !checkedOutBy.isEmpty;
+    return checkedOutBy.isAssigned;
   }
 
   bool isLockedFor(UserId user) const pure nothrow @nogc {
@@ -56,7 +56,7 @@ struct Document {
   }
 
   bool hasContent() const pure nothrow @nogc {
-    return !currentVersionId.isEmpty;
+    return currentVersionId.isAssigned;
   }
 
   VersionNumber versionNumber() const pure nothrow @nogc {

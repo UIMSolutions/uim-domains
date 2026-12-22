@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.enumerations.export_status;
 
-import uim.domains.auditlog;
+import uim.domain;
 
 mixin(ShowModule!());
 

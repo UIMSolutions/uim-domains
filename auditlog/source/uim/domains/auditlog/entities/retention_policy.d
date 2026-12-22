@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.retention_policy;
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
@@ -41,8 +42,8 @@ struct RetentionPolicy {
     // p.categories = data.getArray("categories").map!(c => toAuditCategory(c.getString)).array.toJson;
     p.status = data.getString("status").to!RetentionStatus;
     p.isDefault = data.getBoolean("isDefault");
-    p.createdAt = data.getLong("createdAt");
-    p.updatedAt = data.getLong("updatedAt");
+    p.createdAt = SysTime.fromISOExtString(data.getString("createdAt"));
+    p.updatedAt = SysTime.fromISOExtString(data.getString("updatedAt"));
     return p;
   }
 }

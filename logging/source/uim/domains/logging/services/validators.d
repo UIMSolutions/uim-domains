@@ -47,7 +47,7 @@ private bool isHttpUrl(string url) pure {
 
 string[] validationErrors(const ref LogEntry e) {
   string[] errors;
-  if (e.tenantId.isEmpty)
+  if (!e.tenantId.isAssigned)
     errors ~= "tenantId is required";
   if (e.message.strip.length == 0)
     errors ~= "message is required";
@@ -63,7 +63,7 @@ string[] validationErrors(const ref LogEntry e) {
 
 string[] validationErrors(const ref Span s) {
   string[] errors;
-  if (s.traceId.isEmpty)
+  if (!s.traceId.isAssigned)
     errors ~= "traceId is required";
   if (s.operationName.strip.length == 0)
     errors ~= "operationName is required";

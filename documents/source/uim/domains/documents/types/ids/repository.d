@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.types.ids.repository;
 
-import uim.domain.documents;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -16,7 +16,7 @@ mixin(stringIdFunctions("RepositoryId"));
 ///
 unittest {
     RepositoryId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = RepositoryId("abc");
     assert(id1.value == "abc");

@@ -17,8 +17,8 @@ mixin(ShowModule!());
 struct Subaccount {
   mixin EntityMixin!SubaccountId;
 
-  GlobalAccountId globalAccountId = GlobalAccountId(NULLID);
-  DirectoryId parentDirectoryId = DirectoryId(NULLID);
+  GlobalAccountId globalAccountId = GlobalAccountId.init;
+  DirectoryId parentDirectoryId = DirectoryId.init;
   string displayName;
   string description;
   string subdomain; // unique subdomain slug (per tenant)
@@ -40,7 +40,7 @@ struct Subaccount {
     if (status != SubaccountStatus.active)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be suspended");
     status = SubaccountStatus.suspended;
-    update(by);
+    updateEntity(by);
   }
 
   /// suspended → active
@@ -48,7 +48,7 @@ struct Subaccount {
     if (status != SubaccountStatus.suspended)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be reactivated");
     status = SubaccountStatus.active;
-    update(by);
+    updateEntity(by);
   }
 
   /// Move below another directory (empty = global account root). Only active subaccounts move.
@@ -56,13 +56,13 @@ struct Subaccount {
     if (status != SubaccountStatus.active)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be moved");
     parentDirectoryId = target;
-    update(by);
+    updateEntity(by);
   }
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("parentDirectoryId", parentDirectoryId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("parentDirectoryId", idToText(parentDirectoryId))
       .set("displayName", displayName)
       .set("description", description)
       .set("subdomain", subdomain)
@@ -94,6 +94,7 @@ unittest {
 
   auto s = Subaccount(TenantId("t1"));
   s.moveTo(DirectoryId("d1"), UserId("u"));
+  assert(s.updatedBy == UserId("u"));
   assert(s.parentDirectoryId.value == "d1");
   s.suspend(UserId("u"));
 

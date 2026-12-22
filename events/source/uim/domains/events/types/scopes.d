@@ -26,7 +26,7 @@ enum string publishScope = "Publish";
 enum string manageScope = "Manage";
 enum string adminScope = "Admin";
 
-enum string[] knownScopes = [readScope, publishScope, manageScope, adminScope];
+immutable string[] knownScopes = [readScope, publishScope, manageScope, adminScope];
 
 /// The canonical name of a scope ("" if unknown; case insensitive).
 string canonicalScope(string name) {

@@ -6,6 +6,9 @@
 module uim.domains.portal.entities.tile;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.foundation.core.enumerations.conversion : enumText;
+import std.algorithm : map;
+import std.array : array;
 
 mixin(ShowModule!());
 
@@ -33,19 +36,19 @@ struct Tile {
   
   Json toJson() const {
     auto j = entityToJson
-      .set("catalogId", catalogId.value)
+      .set("catalogId", idToText(catalogId))
       .set("title", title)
       .set("subtitle", subtitle)
       .set("description", description)
       .set("icon", icon)
       .set("info", info)
-      .set("tileType", tileType.toString())
-      .set("appType", appType.toString())
+      .set("tileType", enumText(tileType))
+      .set("appType", enumText(appType))
       .set("url", url)
       .set("appId", appId)
-      .set("navigationTarget", navigationTarget.toString())
-      .set("keywords", keywords)
-      .set("allowedRoleIds", allowedRoleIds.map!(r => r.value))
+      .set("navigationTarget", enumText(navigationTarget))
+      .set("keywords", Json(keywords.map!(v => Json(v)).array))
+      .set("allowedRoleIds", Json(allowedRoleIds.map!(r => Json(idToText(r))).array))
       .set("config", config.toJson())
       .set("sortOrder", sortOrder)
       .set("visible", visible);
@@ -61,4 +64,28 @@ struct TileConfiguration {
   string targetNumber; // KPI target
   string indicatorColor; // "Positive", "Critical", "Negative", "Neutral"
   string sizeBehavior; // "Responsive", "Small"
+
+  Json toJson() const {
+    return Json.emptyObject
+      .set("serviceUrl", serviceUrl)
+      .set("serviceRefreshInterval", serviceRefreshInterval)
+      .set("numberUnit", numberUnit)
+      .set("targetNumber", targetNumber)
+      .set("indicatorColor", indicatorColor)
+      .set("sizeBehavior", sizeBehavior);
+  }
 }
+
+unittest {
+  Tile tile;
+  tile.initEntity();
+  tile.keywords = ["erp"];
+  tile.allowedRoleIds = [RoleId("0007")];
+  tile.config.serviceUrl = "/odata";
+  auto json = tile.toJson();
+  assert(json["tileType"] == Json("static"));
+  assert(json["allowedRoleIds"][0] == Json("0007"));
+  assert(json["keywords"][0] == Json("erp"));
+  assert(json["config"]["serviceUrl"] == Json("/odata"));
+}
+

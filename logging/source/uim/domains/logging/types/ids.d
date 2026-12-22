@@ -5,27 +5,28 @@
 *****************************************************************************************************************/
 /// Typed identifiers (value objects).
 ///
-/// Every id is a thin wrapper around a string. `toString` / `fromString`
-/// make them serialize as plain JSON strings.
+/// Reuse shared tenant/user identities and Foundation nominal string IDs.
+/// Domain-specific tags preserve type separation.
 module uim.domains.logging.types.ids;
+
+public import uim.domain : TenantId, UserId;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
 
 
 
-struct TenantId { mixin StringId; }
-struct UserId { mixin StringId; }
-struct LogEntryId { mixin StringId; }
-struct LogStreamId { mixin StringId; }
-struct TraceId { mixin StringId; }
-struct SpanId { mixin StringId; }
-struct DashboardId { mixin StringId; }
-struct RetentionPolicyId { mixin StringId; }
-struct AlertRuleId { mixin StringId; }
-struct AlertId { mixin StringId; }
-struct NotificationChannelId { mixin StringId; }
-struct PipelineId { mixin StringId; }
-struct RefreshTokenId { mixin StringId; }
+alias LogEntryId = StringId!"logging.LogEntry";
+alias LogStreamId = StringId!"logging.LogStream";
+alias TraceId = StringId!"logging.Trace";
+alias SpanId = StringId!"logging.Span";
+alias DashboardId = StringId!"logging.Dashboard";
+alias RetentionPolicyId = StringId!"logging.RetentionPolicy";
+alias AlertRuleId = StringId!"logging.AlertRule";
+alias AlertId = StringId!"logging.Alert";
+alias NotificationChannelId = StringId!"logging.NotificationChannel";
+alias PipelineId = StringId!"logging.Pipeline";
+alias RefreshTokenId = StringId!"logging.RefreshToken";
 
 /// Generate a new random identifier (UUID v4).
 string newId() @trusted {
@@ -37,8 +38,10 @@ string newId() @trusted {
 ///
 unittest {
   auto id = LogEntryId("abc");
-  assert(!id.isEmpty && id.toString == "abc");
-  assert(LogEntryId.fromString("x") == LogEntryId("x"));
-  assert(TenantId.init.isEmpty);
+  assert(id.isAssigned && id.toString == "abc");
+  assert(LogEntryId.parse("x") == LogEntryId("x"));
+  assert(!TenantId.init.isAssigned);
+  static assert(!is(LogEntryId == TraceId));
+  assert(LogEntryId.fromValue("000123").value == "000123");
   assert(newId().length == 36 && newId() != newId());
 }

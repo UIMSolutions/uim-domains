@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.ids.auditconfig;
 
-import uim.domains.auditlog;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
@@ -17,7 +17,7 @@ mixin(stringIdFunctions("AuditConfigId"));
 ///
 unittest {
     AuditConfigId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = AuditConfigId("abc");
     assert(id1.value == "abc");

@@ -42,7 +42,7 @@ struct GlobalAccount {
     if (status != GlobalAccountStatus.active)
       throw new InvalidStateTransition("Global account", enumName(status), "be suspended");
     status = GlobalAccountStatus.suspended;
-    update(by);
+    updateEntity(by);
   }
 
   /// suspended → active
@@ -50,7 +50,7 @@ struct GlobalAccount {
     if (status != GlobalAccountStatus.suspended)
       throw new InvalidStateTransition("Global account", enumName(status), "be reactivated");
     status = GlobalAccountStatus.active;
-    update(by);
+    updateEntity(by);
   }
 
   /// Throws LimitExceeded if no further subaccount may be created.
@@ -95,6 +95,7 @@ unittest {
   auto ga = GlobalAccount(TenantId("t1"));
   ga.displayName = "ACME";
   ga.suspend(UserId("admin"));
+  assert(ga.updatedBy == UserId("admin"));
   assert(ga.status == GlobalAccountStatus.suspended);
 
   bool failed;

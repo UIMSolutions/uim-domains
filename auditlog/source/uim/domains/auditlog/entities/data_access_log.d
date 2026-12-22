@@ -4,6 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.data_access_log;
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
@@ -24,7 +25,7 @@ struct DataAccessLog {
 
   Json toJson() const {
     return entityToJson()
-      .set("accessedBy", accessedBy)
+      .set("accessedBy", idToText(accessedBy))
       .set("dataSubject", dataSubject)
       .set("dataObjectType", dataObjectType)
       .set("dataObjectId", dataObjectId)

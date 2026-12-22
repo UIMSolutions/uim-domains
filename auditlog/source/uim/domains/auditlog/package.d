@@ -6,11 +6,13 @@
 module uim.domains.auditlog;
 
 public:
+  import uim.domain;
   import uim.domains.common;
   
   import uim.domains.auditlog.entities;
   import uim.domains.auditlog.enumerations;
   import uim.domains.auditlog.exceptions;
+  import uim.domains.auditlog.ports;
   import uim.domains.auditlog.services;
   import uim.domains.auditlog.types;
 
