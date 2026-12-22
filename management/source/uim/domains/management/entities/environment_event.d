@@ -17,7 +17,7 @@ struct EnvironmentEvent {
   mixin EntityMixin!EnvironmentEventId;
 
   GlobalAccountId globalAccountId;
-  SubaccountId subaccountId; // optional — if subaccount-scoped
+  SubAccountId subaccountId; // optional — if subaccount-scoped
   DirectoryId directoryId; // optional — if directory-scoped
   EnvironmentEventCategory category;
   EnvironmentEventSeverity severity = EnvironmentEventSeverity.info;

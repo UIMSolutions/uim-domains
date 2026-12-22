@@ -6,31 +6,31 @@
 module uim.domains.common.subaccounts.id;
 
 import uim.domain;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct SubaccountId {
-    mixin IdMixin!SubaccountId;
-}
-
-SubaccountId[] toSubaccountId(string[] ids)
-    => ids.map!SubaccountId.array;
-
-string[] toString(SubaccountId[] ids)
-    => ids.map!"a.value".array;
-
+alias SubAccountId = StringId!"SubAccount"; 
+mixin(stringIdFunctions("SubAccountId"));
 ///
 unittest {
-    SubaccountId[] appIds = toSubaccountId(["1", "2", "3"]);
-    assert(hasId(appIds, SubaccountId("1")));
-    assert(!hasId(appIds, SubaccountId("4")));
-    assert(appIds.hasId(SubaccountId("1")));
-    assert(!appIds.hasId(SubaccountId("4")));
+    SubAccountId id0;
+    assert(!id0.isAssigned);
 
-    assert(hasId(["1", "2", "3"], SubaccountId("1")));
-    assert(!hasId(["1", "2", "3"], SubaccountId("4")));
-    assert(["1", "2", "3"].hasId(SubaccountId("1")));
-    assert(!["1", "2", "3"].hasId(SubaccountId("4")));
+    auto id1 = SubAccountId("abc");
+    assert(id1.value == "abc");
+
+    auto id2 = SubAccountId("abc");
+    assert(id2.value == "abc");
+
+    id2.value("xyz");
+    assert(id2.value == "xyz");
+
+    assert(toSubAccountId(["abc"])[0] == id1);
+    assert(toString([id1])[0] == "abc");
+
+    assert(hasId([id], id1));
+    assert(hasId(["abc"], id1));
 }

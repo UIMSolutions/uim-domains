@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Strongly typed identifiers of the connectivity aggregates.
-/// (TenantId, SubaccountId and UserId come from uim-framework.)
+/// (TenantId, SubAccountId and UserId come from uim-framework.)
 module uim.domains.connectivity.types.ids;
 
 import uim.domains.connectivity;

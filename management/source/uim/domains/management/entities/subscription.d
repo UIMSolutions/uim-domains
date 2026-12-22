@@ -17,13 +17,13 @@ struct Subscription {
   mixin EntityMixin!SubscriptionId;
 
   GlobalAccountId globalAccountId;
-  SubaccountId subaccountId;
+  SubAccountId subaccountId;
   string appName; // technical name of the SaaS app
   string appDisplayName;
   string appDescription;
   string planName;
   string commercialAppName;
-  string providerSubaccountId; // SaaS provider's subaccount
+  string providerSubAccountId; // SaaS provider's subaccount
   SubscriptionStatus status = SubscriptionStatus.subscribing;
   string appUrl; // URL to the subscribed application
   bool isSubscriptionDone = false;
@@ -57,7 +57,7 @@ struct Subscription {
       .set("appDescription", appDescription)
       .set("planName", planName)
       .set("commercialAppName", commercialAppName)
-      .set("providerSubaccountId", providerSubaccountId)
+      .set("providerSubAccountId", providerSubAccountId)
       .set("status", enumName(status))
       .set("appUrl", appUrl)
       .set("isSubscriptionDone", isSubscriptionDone)

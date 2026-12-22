@@ -18,7 +18,7 @@ struct Entitlement {
 
   GlobalAccountId globalAccountId;
   DirectoryId directoryId; // optional — directory-level entitlement
-  SubaccountId subaccountId; // optional — subaccount-level assignment
+  SubAccountId subaccountId; // optional — subaccount-level assignment
   ServicePlanId servicePlanId;
   string serviceName;
   string planName;

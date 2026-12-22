@@ -17,12 +17,22 @@ alias GlobalAccountId = StringId!"GlobalAccount";
 mixin(stringIdFunctions("GlobalAccountId"));
 ///
 unittest {
-    auto id = GlobalAccountId("abc");
-    assert(id.value == "abc");
+    GlobalAccountId id0;
+    assert(!id0.isAssigned);
 
-    assert(toGlobalAccountId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
+    auto id1 = GlobalAccountId("abc");
+    assert(id1.value == "abc");
 
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    auto id2 = GlobalAccountId("abc");
+    assert(id2.value == "abc");
+
+    id2.value("xyz");
+    assert(id2.value == "xyz");
+
+    assert(toGlobalAccountId(["abc"])[0] == id1);
+    assert(toString([id1])[0] == "abc");
+
+    assert(hasId([id], id1));
+    assert(hasId(["abc"], id1));
+
 }

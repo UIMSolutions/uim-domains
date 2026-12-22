@@ -16,12 +16,21 @@ alias ConnectionId = StringId!"Connection";
 mixin(stringIdFunctions("ConnectionId"));
 ///
 unittest {
-    auto id = ConnectionId("abc");
-    assert(id.value == "abc");
+    ConnectionId id0;
+    assert(!id0.isAssigned);
 
-    assert(toConnectionId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
+    auto id1 = ConnectionId("abc");
+    assert(id1.value == "abc");
 
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    auto id2 = ConnectionId("abc");
+    assert(id2.value == "abc");
+
+    id2.value("xyz");
+    assert(id2.value == "xyz");
+
+    assert(toConnectionId(["abc"])[0] == id1);
+    assert(toString([id1])[0] == "abc");
+
+    assert(hasId([id], id1));
+    assert(hasId(["abc"], id1));
 }

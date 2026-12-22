@@ -9,7 +9,7 @@ The existing management entities form the account hierarchy:
   global account or one directory.
 
 TenantId remains an independent isolation boundary, not an alias of
-GlobalAccountId or SubaccountId. For this first structural contract, all
+GlobalAccountId or SubAccountId. For this first structural contract, all
 records in one hierarchy snapshot must belong to one explicitly supplied
 tenant and one global account. Cross-tenant administration would need a
 separate, explicit access model and is not inferred from account membership.
@@ -19,7 +19,7 @@ ValidationResult with stable codes. It rejects missing IDs, duplicate IDs
 within each entity kind, foreign account/tenant records, dangling parents
 and directory cycles. It does not duplicate entities or identifier types,
 change wire formats, enforce quota/lifecycle conditions, authorize access or
-persist data. The legacy SubaccountId is intentionally preserved for this
+persist data. The legacy SubAccountId is intentionally preserved for this
 batch. Directory traversal is iterative, with indexed parent lookups.
 
 Before writing a move or creation, the application obtains an authorized

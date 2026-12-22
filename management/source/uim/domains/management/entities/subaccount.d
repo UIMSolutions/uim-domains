@@ -15,7 +15,7 @@ mixin(ShowModule!());
 /// and applications are deployed. It is always part of a global account
 /// and optionally part of a directory.
 struct Subaccount {
-  mixin EntityMixin!SubaccountId;
+  mixin EntityMixin!SubAccountId;
 
   GlobalAccountId globalAccountId = GlobalAccountId.init;
   DirectoryId parentDirectoryId = DirectoryId.init;

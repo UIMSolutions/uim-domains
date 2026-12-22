@@ -16,7 +16,7 @@ mixin(ShowModule!());
 struct CloudConnector {
   mixin EntityMixin!ConnectorId;
 
-  SubaccountId subaccountId;
+  SubAccountId subaccountId;
   string name; /// display name, unique per tenant
   string locationId; /// "" = default location; unique per subaccount
   string description;
