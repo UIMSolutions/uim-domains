@@ -7,6 +7,9 @@ module uim.domains.documents.entities.refresh_token;
 
 import uim.domains.documents.entities.base;
 import uim.domains.documents.types;
+import uim.foundation.core.datatypes.uuids.nulls : NULLID;
+
+mixin(ShowModule!());
 
 @safe:
 
