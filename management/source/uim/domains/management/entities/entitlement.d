@@ -46,9 +46,11 @@ struct Entitlement {
   void reassign(int quota, bool isUnlimited, UserId by) {
     if (status == EntitlementStatus.revoked)
       throw new InvalidStateTransition("Entitlement", enumName(status), "change its quota");
+    if (quota < 0 || quotaUsed < 0)
+      throw new ManagementException("Quota values must not be negative", ResultCode.invalid);
     quotaAssigned = quota;
     unlimited = isUnlimited;
-    quotaRemaining = quotaAssigned - quotaUsed > 0 ? quotaAssigned - quotaUsed : 0;
+    quotaRemaining = quotaAssigned > quotaUsed ? quotaAssigned - quotaUsed : 0;
     updateEntity(by);
   }
 
@@ -90,6 +92,9 @@ unittest {
   e.reassign(2, false, UserId("u"));
   assert(e.updatedBy == UserId("u"));
   assert(e.isOverQuota && e.quotaRemaining == 0);
+  import std.exception : assertThrown;
+  assertThrown!ManagementException(e.reassign(-1, false, UserId("u")));
+  assert(e.quotaAssigned == 2 && e.quotaRemaining == 0);
   e.revoke(UserId("u"));
   assert(!e.consumesQuota);
 }

@@ -37,7 +37,7 @@ struct ServicePlan {
   string[string] metadata;
 
   bool isUnlimited() const {
-    return maxQuota <= 0;
+    return maxQuota == 0;
   }
 
   /// True if the plan may be used in the region (empty list = everywhere).
