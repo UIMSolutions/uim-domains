@@ -10,7 +10,7 @@ dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-
 dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
 targetType "library"
 targetPath "build"
-targetName "uim-platform-domain"
+targetName "uim-domain-domain"
 configuration "default" {
 	targetType "library"
 }

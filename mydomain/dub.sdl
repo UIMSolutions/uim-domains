@@ -9,7 +9,7 @@ license "Apache-2.0"
 dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
 
 targetType "library"
-targetName "uim-platform-domain"
+targetName "uim-domain-mydomain"
 targetPath "build"
 
 configuration "default" {
