@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file. 
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.domains.management.types.ids;
+module domain.types.ids.label;
 
 import uim.domains.management;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
@@ -11,34 +11,27 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 mixin(ShowModule!());
 
 @safe:
-/// Unique identifier type aliases for type safety.
+alias LabelId = StringId!"Label";
+mixin(stringIdFunctions("LabelId"));
+///
+unittest {
+    LabelId id0;
+    assert(!id0.idAssigned);
 
-struct DirectoryId {
-  mixin(IdTemplate);
+    auto id1 = LabelId("abc");
+    assert(id1.value == "abc");
+    assert(id1.isAssigned);
+
+    auto id2 = LabelId("abc");
+    assert(id2.value == "abc");
+    assert(id2.isAssigned);
+
+    id2.value("xyz");
+    assert(id2.value == "xyz");
+
+    assert(toLabelId(["abc"])[0] == id1);
+    assert(toString([id1])[0] == "abc");
+
+    assert(hasId([id1], id1));
+    assert(hasId(["abc"], id1));
 }
-
-
-struct EntitlementId {
-  mixin(IdTemplate);
-}
-
-struct EnvironmentId {
-  mixin(IdTemplate);
-}
-
-struct SubscriptionId {
-  mixin(IdTemplate);
-}
-
-struct ServicePlanId {
-  mixin(IdTemplate);
-}
-
-struct EnvironmentEventId {
-  mixin(IdTemplate);
-}
-
-struct LabelId {
-  mixin(IdTemplate);
-}
-
