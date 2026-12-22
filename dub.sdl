@@ -13,8 +13,8 @@ dependency "colored" version="~>0.0.31"
 dependency "vibe-d" version="~>0.10.7"
 dependency "dyaml" version="~>0.10.0"
 
-dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
-dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
+dependency "uim-foundation" version="==0.2.0"
+dependency "uim-framework" version="==26.12.3"
 
 dependency ":domain" path="domain"
 dependency ":common" path="common"
