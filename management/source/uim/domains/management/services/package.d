@@ -11,3 +11,4 @@ public:
   import uim.domains.management.services.account_hierarchy;
   import uim.domains.management.services.hierarchical_quota;
   import uim.domains.management.services.service_instance_validation;
+  import uim.domains.management.services.service_binding_validation;
