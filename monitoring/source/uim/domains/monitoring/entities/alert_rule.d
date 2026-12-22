@@ -36,6 +36,6 @@ struct AlertRule {
   bool isEnabled = true;
 
   bool appliesTo(MonitoredResourceId resource) const pure nothrow @nogc {
-    return resourceId.isEmpty || resourceId == resource;
+    return !resourceId.isAssigned || resourceId == resource;
   }
 }

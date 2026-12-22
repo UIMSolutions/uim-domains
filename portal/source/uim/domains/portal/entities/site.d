@@ -34,7 +34,7 @@ struct Site {
       .set("description", description)
       .set("alias", alias_)
       .set("status", status.toString())
-      .set("themeId", themeId.value)
+      .set("themeId", idToText(themeId))
       .set("pageIds", pageIds)
       .set("menuItemIds", menuItemIds.map!(id => id.value).array.toJson)
       .set("allowedRoleIds", allowedRoleIds.map!(id => id.value).array.toJson)

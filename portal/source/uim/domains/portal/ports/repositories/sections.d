@@ -8,12 +8,14 @@ module uim.domains.portal.ports.repositories.sections;
 // import uim.domains.portal.entities.section;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — section persistence.
-interface ISectionRepository : ITenantRepository!(PortalSection, SectionId) {
+interface ISectionRepository : IAggregateRepository!(PortalSection, SectionId, TenantId) {
 
   size_t countByPage(TenantId tenantId, PageId pageId);
   PortalSection[] findByPage(TenantId tenantId, PageId pageId);

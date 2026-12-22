@@ -41,7 +41,7 @@ struct PipelineProcessorService {
         break;
       }
     }
-    if (!pipeline.targetStreamId.isEmpty)
+    if (pipeline.targetStreamId.isAssigned)
       entry.streamId = pipeline.targetStreamId;
     return true;
   }

@@ -7,12 +7,14 @@ module uim.domains.portal.ports.repositories.sites;
 // import uim.domains.portal.entities.site;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — site persistence.
-interface ISiteRepository : ITenantRepository!(Site, SiteId) {
+interface ISiteRepository : IAggregateRepository!(Site, SiteId, TenantId) {
 
   bool existsByAlias(TenantId tenantId, string alias_);
   Site findByAlias(TenantId tenantId, string alias_);

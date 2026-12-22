@@ -23,9 +23,8 @@ struct PortalSection {
   int columns = 4; // grid columns
   
   Json toJson() const {
-    return Json.enityToJson
-      .set("id", id.value)
-      .set("pageId", pageId.value)
+    return entityToJson()
+      .set("pageId", idToText(pageId))
       .set("title", title)
       .set("tileIds", tileIds.map!(t => t.value).array.toJson)
       .set("sortOrder", sortOrder)

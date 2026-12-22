@@ -14,7 +14,7 @@ mixin(ShowModule!());
 struct Page {
   mixin EntityMixin!(PageId);
 
-  SiteId siteId = SiteId(NULLID);
+  SiteId siteId = SiteId.init;
   string title;
   string description;
   string alias_; // URL-friendly path
@@ -26,7 +26,7 @@ struct Page {
 
   Json toJson() const {
       return entityToJson
-          .set("siteId", siteId.value)
+          .set("siteId", idToText(siteId))
           .set("title", title)
           .set("description", description)
           .set("alias", alias_)

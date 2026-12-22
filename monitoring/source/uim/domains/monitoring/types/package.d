@@ -6,6 +6,7 @@
 module uim.domains.monitoring.types;
 
 public:
+  import uim.domain : TenantId, UserId;
   import uim.domains.monitoring.types.ids;
   import uim.domains.monitoring.types.time;
   import uim.domains.monitoring.types.query;

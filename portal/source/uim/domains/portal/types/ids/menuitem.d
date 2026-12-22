@@ -11,7 +11,7 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 mixin(ShowModule!());
 
 @safe:
-alias MenuItemId = SMenuItemIdtringId!"MenuItem";
+alias MenuItemId = StringId!"MenuItem";
 mixin(stringIdFunctions("MenuItemId"));
 ///
 unittest {

@@ -7,12 +7,14 @@ module uim.domains.portal.ports.repositories.providers;
 // import uim.domains.portal.entities.content_provider;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — content provider persistence.
-interface IProviderRepository : ITenantRepository!(ContentProvider, ProviderId) {
+interface IProviderRepository : IAggregateRepository!(ContentProvider, ProviderId, TenantId) {
 
   bool existsByName(string name);
   ContentProvider findByName(string name);

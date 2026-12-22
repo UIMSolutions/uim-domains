@@ -15,8 +15,8 @@ import uim.domains.monitoring.types;
 struct HealthCheckResult {
   mixin TenantScoped!HealthCheckResultId;
 
-  HealthCheckId checkId = DirectoryId(NULLID);
-  MonitoredResourceId resourceId = DirectoryId(NULLID);
+  HealthCheckId checkId = HealthCheckId.init;
+  MonitoredResourceId resourceId = MonitoredResourceId.init;
   CheckStatus status = CheckStatus.unknown;
   double value = 0;
   string message;

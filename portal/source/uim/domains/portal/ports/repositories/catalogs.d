@@ -7,12 +7,14 @@ module uim.domains.portal.ports.repositories.catalogs;
 // import uim.domains.portal.entities.catalog;
 // import uim.domains.portal.types;
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — catalog persistence.
-interface ICatalogRepository : IRepository!(Catalog, CatalogId) {
+interface ICatalogRepository : IAggregateRepository!(Catalog, CatalogId, TenantId) {
 
   size_t countByProvider(ProviderId providerId);
   Catalog[] findByProvider(ProviderId providerId);
