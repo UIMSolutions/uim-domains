@@ -1,4 +1,4 @@
-module uim.domains.portal.application;
+module uim.domains.portal.ports.repositories;
 
 public:
     import uim.domains.portal.ports.repositories.catalogs;
