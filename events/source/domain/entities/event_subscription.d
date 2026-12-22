@@ -15,12 +15,12 @@ mixin(ShowModule!());
 @safe:
 
 struct EventSubscription {
-  mixin TenantEntity!EventSubscriptionId;
+  mixin EntityMixin!EventSubscriptionId;
 
-  BrokerServiceId brokerServiceId;
-  TopicId topicId;
-  EventQueueId queueId;
-  EventApplicationId applicationId;
+  BrokerServiceId brokerServiceId = BrokerServiceId(NULLID);
+  TopicId topicId = TopicId(NULLID);
+  EventQueueId queueId = EventQueueId(NULLID);
+  EventApplicationId applicationId = EventApplicationId(NULLID);
   string name;
   string description;
   SubscriptionStatus status = SubscriptionStatus.active;

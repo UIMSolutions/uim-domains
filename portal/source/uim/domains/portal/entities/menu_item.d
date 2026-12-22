@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// Navigation menu item within a site.
 struct MenuItem {
-  mixin TenantEntity!(MenuItemId);
+  mixin EntityMixin!(MenuItemId);
 
   MenuItemId parentId; // empty = top-level
   string title;

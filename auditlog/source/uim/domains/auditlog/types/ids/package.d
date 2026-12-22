@@ -17,4 +17,6 @@ public:
   import uim.domains.auditlog.types.ids.exportjob;
   import uim.domains.auditlog.types.ids.importjob;
   import uim.domains.auditlog.types.ids.retentionpolicy;
+  import uim.domains.auditlog.types.ids.securityevent;
+  import uim.domains.auditlog.types.ids.service;
 

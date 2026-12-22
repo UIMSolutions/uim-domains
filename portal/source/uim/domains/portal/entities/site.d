@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// Portal site — the top-level container for pages, navigation, and content.
 struct Site {
-  mixin TenantEntity!(SiteId);
+  mixin EntityMixin!(SiteId);
 
   string name;
   string description;

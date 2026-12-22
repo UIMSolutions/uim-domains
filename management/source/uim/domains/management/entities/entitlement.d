@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// An entitlement represents the assignment of a service plan's quota
 /// to a global account, directory, or subaccount.
 struct Entitlement {
-  mixin TenantEntity!EntitlementId;
+  mixin EntityMixin!EntitlementId;
 
   GlobalAccountId globalAccountId;
   DirectoryId directoryId; // optional — directory-level entitlement

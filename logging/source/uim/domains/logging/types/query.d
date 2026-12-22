@@ -19,8 +19,8 @@ struct LogQuery {
   LogLevel minLevel = LogLevel.trace;
   /// Only this exact level (overrides minLevel when set).
   string exactLevel;
-  LogStreamId streamId;
-  TraceId traceId;
+  LogStreamId streamId = LogStreamId(NULLID);
+  TraceId traceId = LogStreamId(NULLID);
   string correlationId;
   string source;
   string componentName;

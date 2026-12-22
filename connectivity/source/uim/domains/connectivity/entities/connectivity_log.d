@@ -13,7 +13,7 @@ mixin(ShowModule!());
 
 /// An immutable entry of the connectivity event log (audit / monitoring).
 struct ConnectivityLogEntry {
-  mixin TenantEntity!LogEntryId;
+  mixin EntityMixin!LogEntryId;
 
   string name; /// short title, e.g. "channelOpened · ERP_HTTP"
   ConnectivityEventType eventType;

@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A named endpoint of a remote service (SAP BTP Destination service).
 /// Secrets are stored here; driving adapters mask them on output.
 struct Destination {
-  mixin TenantEntity!DestinationId;
+  mixin EntityMixin!DestinationId;
 
   string name; /// unique per tenant, e.g. "S4_ONPREM_ODATA"
   string description;

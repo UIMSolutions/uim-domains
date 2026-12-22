@@ -10,7 +10,7 @@ mixin(ShowModule!());
 /// An audit log export job.
 @safe:
 struct ExportJob {
-  mixin TenantEntity!(ExportJobId);
+  mixin EntityMixin!(ExportJobId);
 
   UserId requestedBy;
   ExportFormat format_ = ExportFormat.json;

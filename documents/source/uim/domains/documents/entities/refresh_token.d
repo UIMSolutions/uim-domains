@@ -16,7 +16,7 @@ import uim.domains.documents.types;
 struct RefreshToken {
   mixin TenantScoped!RefreshTokenId;
 
-  UserId userId;
+   UserId userId = UserId(NULLID);
   string tokenHash;
   long expiresAt;
   bool revoked;

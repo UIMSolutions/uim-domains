@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A platform event represents an auditable action or state change
 /// on a BTP resource (subaccount created, entitlement changed, etc.).
 struct EnvironmentEvent {
-  mixin TenantEntity!EnvironmentEventId;
+  mixin EntityMixin!EnvironmentEventId;
 
   GlobalAccountId globalAccountId;
   SubaccountId subaccountId; // optional — if subaccount-scoped

@@ -15,7 +15,7 @@ mixin(ShowModule!());
 @safe:
 
 struct MeshBridge {
-  mixin TenantEntity!MeshBridgeId;
+  mixin EntityMixin!MeshBridgeId;
 
   BrokerServiceId sourceServiceId;
   BrokerServiceId targetServiceId;

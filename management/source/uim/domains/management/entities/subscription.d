@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// A subscription represents a SaaS application that a subaccount
 /// has subscribed to (multitenant application consumption).
 struct Subscription {
-  mixin TenantEntity!SubscriptionId;
+  mixin EntityMixin!SubscriptionId;
 
   GlobalAccountId globalAccountId;
   SubaccountId subaccountId;

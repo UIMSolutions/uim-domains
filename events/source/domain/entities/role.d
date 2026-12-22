@@ -17,7 +17,7 @@ mixin(ShowModule!());
 @safe:
 
 struct Role {
-  mixin TenantEntity!RoleId;
+  mixin EntityMixin!RoleId;
 
   string name;
   string description;

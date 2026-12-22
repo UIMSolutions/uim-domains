@@ -11,7 +11,7 @@ mixin(ShowModule!());
 @safe:
 /// Tenant-level audit logging configuration.
 struct AuditConfig {
-  mixin TenantEntity!(AuditConfigId); // adds id, tenantId, createdAt, updatedAt
+  mixin EntityMixin!(AuditConfigId); // adds id, tenantId, createdAt, updatedAt
 
   string name;
   ConfigStatus status = ConfigStatus.enabled;

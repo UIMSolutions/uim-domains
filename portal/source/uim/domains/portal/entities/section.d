@@ -13,7 +13,7 @@ mixin(ShowModule!());
 @safe:
 /// A section within a page — groups tiles together.
 struct PortalSection {
-  mixin TenantEntity!(SectionId);
+  mixin EntityMixin!(SectionId);
 
   PageId pageId;
   string title;

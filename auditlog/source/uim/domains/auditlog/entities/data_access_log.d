@@ -10,7 +10,7 @@ mixin(ShowModule!());
 /// Tracks read-access to sensitive / personal data.
 @safe:
 struct DataAccessLog {
-  mixin TenantEntity!(DataAccessLogId);
+  mixin EntityMixin!(DataAccessLogId);
 
   AuditLogId auditLogId; // link to parent audit log entry
   UserId accessedBy;

@@ -17,7 +17,7 @@ mixin(ShowModule!());
 /// Children (subdirectories, subaccounts) reference their parent; the
 /// hierarchy is always derived from the repositories, never stored twice.
 struct AccountDirectory {
-  mixin TenantEntity!DirectoryId;
+  mixin EntityMixin!DirectoryId;
 
   GlobalAccountId globalAccountId;
   DirectoryId parentDirectoryId; // empty if root-level

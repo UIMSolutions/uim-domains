@@ -12,7 +12,7 @@ mixin(ShowModule!());
 @safe:
 /// Content catalog — groups tiles for content administration.
 struct Catalog {
-  mixin TenantEntity!(CatalogId);
+  mixin EntityMixin!(CatalogId);
 
   string title;
   string description;

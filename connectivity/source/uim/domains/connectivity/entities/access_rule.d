@@ -14,7 +14,7 @@ mixin(ShowModule!());
 /// An access control rule of a Cloud Connector: which virtual host / port /
 /// URL path may be called and where it is mapped to on premise.
 struct AccessRule {
-  mixin TenantEntity!AccessRuleId;
+  mixin EntityMixin!AccessRuleId;
 
   ConnectorId connectorId;
   string connectorName;

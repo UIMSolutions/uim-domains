@@ -10,7 +10,7 @@ mixin(ShowModule!());
 /// Retention policy — how long audit data is kept.
 @safe:
 struct RetentionPolicy {
-  mixin TenantEntity!(RetentionPolicyId);
+  mixin EntityMixin!(RetentionPolicyId);
   string name;
   string description;
   int retentionDays = 90; // SAP default is 90 days

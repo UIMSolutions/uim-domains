@@ -4,17 +4,18 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.audit_log_entry;
+
 import uim.domains.auditlog;
 
 mixin(ShowModule!());
 /// Core audit log record — an immutable chronological entry.
 @safe:
 struct AuditLogEntry {
-  mixin TenantEntity!(AuditLogId);
+  mixin EntityMixin!(AuditLogId);
 
-  UserId userId;
+  UserId userId = UserId(NULLID);
   string userName;
-  ServiceId serviceId; // app_or_service_id
+  ServiceId serviceId = ServiceId(NULLID);
   string serviceName;
   AuditCategory category;
   AuditSeverity severity = AuditSeverity.info;
