@@ -9,3 +9,4 @@ public:
   import uim.domains.management.services.entitlement_evaluator;
   import uim.domains.management.services.environment_provisioner;
   import uim.domains.management.services.account_hierarchy;
+  import uim.domains.management.services.hierarchical_quota;
