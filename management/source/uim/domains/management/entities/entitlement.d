@@ -62,10 +62,10 @@ struct Entitlement {
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("directoryId", directoryId.value)
-      .set("subaccountId", subaccountId.value)
-      .set("servicePlanId", servicePlanId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("directoryId", idToText(directoryId))
+      .set("subaccountId", idToText(subaccountId))
+      .set("servicePlanId", idToText(servicePlanId))
       .set("serviceName", serviceName)
       .set("planName", planName)
       .set("planDisplayName", planDisplayName)
@@ -77,7 +77,7 @@ struct Entitlement {
       .set("unlimited", unlimited)
       .set("autoAssign", autoAssign)
       .set("assignedAt", assignedAt)
-      .set("assignedBy", assignedBy.value);
+      .set("assignedBy", idToText(assignedBy));
   }
 }
 

@@ -8,12 +8,14 @@ module uim.domains.portal.ports.repositories.roles;
 // import uim.domains.portal.types;
 
 import uim.domains.portal;
+import uim.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domain : TenantId;
 
 mixin(ShowModule!());
 
 @safe:
 /// Port: outgoing — role persistence.
-interface IRoleRepository : ITeanantRepository!(Role, RoleId) {
+interface IRoleRepository : IAggregateRepository!(Role, RoleId, TenantId) {
 
   bool existsByName(TenantId tenantId, string name);
   Role findByName(TenantId tenantId, string name);

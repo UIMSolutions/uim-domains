@@ -33,7 +33,7 @@ struct Tile {
   
   Json toJson() const {
     auto j = entityToJson
-      .set("catalogId", catalogId.value)
+      .set("catalogId", idToText(catalogId))
       .set("title", title)
       .set("subtitle", subtitle)
       .set("description", description)

@@ -26,10 +26,10 @@ struct MenuItem {
   
   Json toJson() const {
     auto j = entityToJson
-      .set("parentId", parentId.value)
+      .set("parentId", idToText(parentId))
       .set("title", title)
       .set("icon", icon)
-      .set("targetPageId", targetPageId.value)
+      .set("targetPageId", idToText(targetPageId))
       .set("targetUrl", targetUrl)
       .set("navigationTarget", navigationTarget.toString())
       .set("allowedRoleIds", allowedRoleIds.map!(r => r.value).array.toJson)

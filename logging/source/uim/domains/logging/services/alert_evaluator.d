@@ -25,7 +25,7 @@ class AlertEvaluator {
       return false;
     if (rank(entry.level) < rank(rule.minLevel))
       return false;
-    if (!rule.streamId.isEmpty && rule.streamId != entry.streamId)
+    if (rule.streamId.isAssigned && rule.streamId != entry.streamId)
       return false;
 
     final switch (rule.condition) {

@@ -17,8 +17,8 @@ mixin(ShowModule!());
 struct Subaccount {
   mixin EntityMixin!SubaccountId;
 
-  GlobalAccountId globalAccountId = GlobalAccountId(NULLID);
-  DirectoryId parentDirectoryId = DirectoryId(NULLID);
+  GlobalAccountId globalAccountId = GlobalAccountId.init;
+  DirectoryId parentDirectoryId = DirectoryId.init;
   string displayName;
   string description;
   string subdomain; // unique subdomain slug (per tenant)
@@ -61,8 +61,8 @@ struct Subaccount {
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("parentDirectoryId", parentDirectoryId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("parentDirectoryId", idToText(parentDirectoryId))
       .set("displayName", displayName)
       .set("description", description)
       .set("subdomain", subdomain)

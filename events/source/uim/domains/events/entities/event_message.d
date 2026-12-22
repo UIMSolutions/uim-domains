@@ -22,11 +22,11 @@ struct EventMessage {
   mixin EntityMixin!EventMessageId;
 
   string publicationId; /// common to all copies of one publication
-  BrokerServiceId brokerServiceId = BrokerServiceId(NULLID);
-  TopicId topicId = TopicId(NULLID);
-  EventQueueId queueId = EventQueueId(NULLID);
-  EventSubscriptionId subscriptionId = EventSubscriptionId(NULLID);
-  EventApplicationId publisherId = EventApplicationId(NULLID);
+  BrokerServiceId brokerServiceId = BrokerServiceId.init;
+  TopicId topicId = TopicId.init;
+  EventQueueId queueId = EventQueueId.init;
+  EventSubscriptionId subscriptionId = EventSubscriptionId.init;
+  EventApplicationId publisherId = EventApplicationId.init;
   string correlationId;
   string contentType = "application/json";
   string payload;

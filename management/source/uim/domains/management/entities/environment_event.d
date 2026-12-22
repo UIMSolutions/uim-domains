@@ -32,9 +32,9 @@ struct EnvironmentEvent {
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("subaccountId", subaccountId.value)
-      .set("directoryId", directoryId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("subaccountId", idToText(subaccountId))
+      .set("directoryId", idToText(directoryId))
       .set("category", enumName(category))
       .set("severity", enumName(severity))
       .set("eventType", eventType)

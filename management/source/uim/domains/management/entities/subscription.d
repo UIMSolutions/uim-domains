@@ -50,8 +50,8 @@ struct Subscription {
 
   Json toJson() const {
     return entityToJson()
-      .set("globalAccountId", globalAccountId.value)
-      .set("subaccountId", subaccountId.value)
+      .set("globalAccountId", idToText(globalAccountId))
+      .set("subaccountId", idToText(subaccountId))
       .set("appName", appName)
       .set("appDisplayName", appDisplayName)
       .set("appDescription", appDescription)
@@ -64,7 +64,7 @@ struct Subscription {
       .set("errorDescription", errorDescription)
       .set("dependentServices", listToJson(dependentServices))
       .set("subscribedAt", subscribedAt)
-      .set("subscribedBy", subscribedBy.value)
+      .set("subscribedBy", idToText(subscribedBy))
       .set("parameters", propertiesToJson(parameters))
       .set("labels", propertiesToJson(labels));
   }
