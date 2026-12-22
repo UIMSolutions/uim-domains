@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.services.audit_policy;
 
+import uim.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

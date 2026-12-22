@@ -8,6 +8,7 @@ module uim.domains.connectivity.services.endpoints;
 
 import std.ascii : isDigit;
 import uim.domains.connectivity;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 

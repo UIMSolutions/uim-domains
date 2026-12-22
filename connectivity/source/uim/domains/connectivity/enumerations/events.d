@@ -6,6 +6,7 @@
 module uim.domains.connectivity.enumerations.events;
 
 import uim.domains.connectivity;
+import uim.foundation.core.enumerations.conversion : enumText;
 
 mixin(ShowModule!());
 

@@ -2,8 +2,9 @@
 module uim.domains.auditlog.ports.repositories;
 
 import uim.domain : TenantId;
-import uim.domains.auditlog.entities : AuditLogEntry, RetentionPolicy;
-import uim.domains.auditlog.enumerations : AuditCategory;
+import uim.domains.auditlog.entities.audit_log_entry : AuditLogEntry;
+import uim.domains.auditlog.entities.retention_policy : RetentionPolicy;
+import uim.domains.auditlog.enumerations.category : AuditCategory;
 
 /// Implementations must scope all operations to the supplied assigned tenant.
 interface ITimedAuditRepository {
