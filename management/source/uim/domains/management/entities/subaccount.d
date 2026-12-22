@@ -40,7 +40,7 @@ struct Subaccount {
     if (status != SubaccountStatus.active)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be suspended");
     status = SubaccountStatus.suspended;
-    update(by);
+    updateEntity(by);
   }
 
   /// suspended → active
@@ -48,7 +48,7 @@ struct Subaccount {
     if (status != SubaccountStatus.suspended)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be reactivated");
     status = SubaccountStatus.active;
-    update(by);
+    updateEntity(by);
   }
 
   /// Move below another directory (empty = global account root). Only active subaccounts move.
@@ -56,7 +56,7 @@ struct Subaccount {
     if (status != SubaccountStatus.active)
       throw new InvalidStateTransition("Subaccount", enumName(status), "be moved");
     parentDirectoryId = target;
-    update(by);
+    updateEntity(by);
   }
 
   Json toJson() const {
@@ -94,6 +94,7 @@ unittest {
 
   auto s = Subaccount(TenantId("t1"));
   s.moveTo(DirectoryId("d1"), UserId("u"));
+  assert(s.updatedBy == UserId("u"));
   assert(s.parentDirectoryId.value == "d1");
   s.suspend(UserId("u"));
 
