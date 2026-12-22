@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.entities.favorite;
 
-import uim.domains.documents.entities.base;
+import uim.domains.documents;
 import uim.domains.documents.enumerations;
 import uim.domains.documents.types;
 import uim.foundation.core.datatypes.uuids.nulls : NULLID;
