@@ -19,3 +19,5 @@ public:
     import uim.domains.database.types.typespec;
     import uim.domains.database.types.userinfo;
     import uim.domains.database.types.monitoring;
+
+public import uim.domains.database.types.value;

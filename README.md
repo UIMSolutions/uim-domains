@@ -4,29 +4,49 @@ Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
 
 ## Packages
 
-| DUB package | Module | Responsibility |
-| --- | --- | --- |
-| `uim-domains:domain` | `uim.domain` | Existing entity and domain infrastructure |
-| `uim-domains:common` | `uim.domains.common` | Shared application, account, tenant and user models |
-| `uim-domains:identities` | `uim.domains` | Authentication, authorization, directory and trust models |
+| DUB package | Module |
+| --- | --- |
+| `uim-domains:auditlog` | `uim.domains.auditlog` |
+| `uim-domains:authentication` | `uim.domains.authentication` |
+| `uim-domains:authorization` | `uim.domains.authorization` |
+| `uim-domains:common` | `uim.domains.common` |
+| `uim-domains:connectivity` | `uim.domains.connectivity` |
+| `uim-domains:database` | `uim.domains.database` |
+| `uim-domains:directory` | `uim.domains.directory` |
+| `uim-domains:documents` | `uim.domains.documents` |
+| `uim-domains:domain` | `uim.domain` |
+| `uim-domains:events` | `uim.domains.events` |
+| `uim-domains:logging` | `uim.domains.logging` |
+| `uim-domains:management` | `uim.domains.management` |
+| `uim-domains:monitoring` | `uim.domains.monitoring` |
+| `uim-domains:portal` | `uim.domains.portal` |
+| `uim-domains:trust` | `uim.domains.trust` |
 
-The root package aggregates these dependencies. `backlog/` and `mydomain/` are not registered root subpackages and are not supported public APIs.
+The root package is a façade over the registered subpackages. Direct imports remain supported. Qualified aliases avoid collisions between names in distinct bounded contexts:
+
+```d
+import uim.domains : authenticationDomain, authorizationDomain;
+alias AuthPolicyId = authenticationDomain.PolicyId;
+alias AccessPolicyId = authorizationDomain.PolicyId;
+```
+
+The domain infrastructure uses the alias `domainBase`; other aliases follow the pattern `<subpackage>Domain`. Backlog and mydomain are not registered root subpackages. Identity domain models are not production authentication or authorization implementations.
 
 ## Build and test
 
-Install DUB and a D compiler (LDC or DMD). From the repository root:
+Install DUB and LDC or DMD. From the repository root:
 
 ```sh
-dub build
-dub test
-for package in domain common identities; do
-  dub build --root="$package"
-  dub test --root="$package"
+dub build --compiler=ldc2
+dub test --compiler=ldc2
+for package in auditlog authentication authorization common connectivity database directory documents domain events logging management monitoring portal trust; do
+  dub build --root="$package" --compiler=ldc2
+  dub test --root="$package" --compiler=ldc2
 done
 ```
 
-The existing manifests depend on UIM Framework 26.12.1 and the root selects vibe.d 0.10.7-compatible releases. These are legacy dependencies, not a claim that the current Foundation integration is complete. CI must validate the baseline before release.
+The root manifest currently uses the Foundation and Framework main branches and vibe.d 0.10.7-compatible releases. A successful root build does not replace individual subpackage tests. CI must validate the baseline before release.
 
 ## Architecture direction
 
-See [modernization plan](docs/modernization.md). Existing module names and public APIs remain unchanged during baseline recovery.
+See [modernization plan](docs/modernization.md).
