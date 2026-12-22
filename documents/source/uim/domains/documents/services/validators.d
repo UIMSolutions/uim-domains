@@ -60,7 +60,7 @@ string[] validationErrors(const ref Repository r) {
 string[] validationErrors(const ref Folder f) {
   string[] errors = nameProblems(f.name);
   requireDescription(errors, f.description);
-  if (f.repositoryId.isEmpty)
+  if (!f.repositoryId.isAssigned)
     errors ~= "repositoryId is required";
   return errors;
 }
@@ -68,7 +68,7 @@ string[] validationErrors(const ref Folder f) {
 string[] validationErrors(const ref Document d) {
   string[] errors = nameProblems(d.name);
   requireDescription(errors, d.description);
-  if (d.repositoryId.isEmpty)
+  if (!d.repositoryId.isAssigned)
     errors ~= "repositoryId is required";
   requireEnum(errors, d.contentCategory, "contentCategory");
   requireEnum(errors, d.status, "status");
@@ -93,7 +93,7 @@ string[] validationErrors(const ref Document d) {
 
 string[] validationErrors(const ref Share s) {
   string[] errors;
-  if (s.documentId.isEmpty)
+  if (!s.documentId.isAssigned)
     errors ~= "documentId is required";
   requireEnum(errors, s.shareType, "shareType");
   requireEnum(errors, s.permissionLevel, "permissionLevel");

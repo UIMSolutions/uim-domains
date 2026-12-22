@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.types.ids.repository;
 
-import uim.domains.documents;
+import uim.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
