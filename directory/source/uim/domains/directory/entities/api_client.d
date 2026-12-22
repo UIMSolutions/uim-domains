@@ -7,7 +7,6 @@ module uim.domains.directory.entities.api_client;
 
 import uim.domain;
 import uim.domains.directory;
-import std.internal.entropy;
 import std.datetime;
 
 mixin(ShowModule!());
