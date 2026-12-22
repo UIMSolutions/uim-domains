@@ -1,4 +1,4 @@
-![Release](https://gitlab.example.com/UIMSolutions/uim-domains/-/badges/release.svg)
+![Release](https://gitlab.com/UIMSolutions/uim-domains/-/badges/release.svg)
 # UIM Domains
 
 Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
