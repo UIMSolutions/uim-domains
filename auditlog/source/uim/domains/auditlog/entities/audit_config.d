@@ -40,7 +40,7 @@ struct AuditConfig {
     minimumSeverity = req.minimumSeverity;
     rateLimitPerSecond = req.rateLimitPerSecond > 0 ? req.rateLimitPerSecond
       : rateLimitPerSecond;
-    updatedAt = currentTimestamp();
+    updatedAt = currentTime();
 
   }
 
@@ -75,7 +75,7 @@ struct AuditConfig {
     return cfg;
   }
 
-  static createFromJson(Json json) {
+  static AuditConfig createFromJson(Json json) {
     AuditConfig cfg;
     cfg.id = AuditConfigId(json.getString("id"));
     cfg.tenantId = TenantId(json.getString("tenantId"));

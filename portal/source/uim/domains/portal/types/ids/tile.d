@@ -16,7 +16,7 @@ mixin(stringIdFunctions("TileId"));
 ///
 unittest {
     TileId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = TileId("abc");
     assert(id1.value == "abc");

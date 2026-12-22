@@ -16,7 +16,7 @@ mixin(stringIdFunctions("RoleId"));
 ///
 unittest {
     RoleId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = RoleId("abc");
     assert(id1.value == "abc");

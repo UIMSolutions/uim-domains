@@ -17,7 +17,7 @@ mixin(stringIdFunctions("ExportJobId"));
 ///
 unittest {
     ExportJobId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = ExportJobId("abc");
     assert(id1.value == "abc");

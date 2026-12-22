@@ -17,7 +17,7 @@ mixin(stringIdFunctions("RetentionPolicyId"));
 ///
 unittest {
     RetentionPolicyId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = RetentionPolicyId("abc");
     assert(id1.value == "abc");

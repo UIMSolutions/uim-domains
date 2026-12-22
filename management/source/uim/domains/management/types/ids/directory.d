@@ -16,7 +16,7 @@ mixin(stringIdFunctions("DirectoryId"));
 ///
 unittest {
     DirectoryId id0;
-    assert(!id0.idAssigned);
+    assert(!id0.isAssigned);
 
     auto id1 = DirectoryId("abc");
     assert(id1.value == "abc");
