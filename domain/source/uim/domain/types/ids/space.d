@@ -15,12 +15,5 @@ alias SpaceId = StringId!"Space";
 mixin(stringIdFunctions("SpaceId"));
 ///
 unittest {
-    auto id = toSpaceId("abc");
-    assert(id.value == "abc");
-
-    assert(toSpaceId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("SpaceId"));
 }

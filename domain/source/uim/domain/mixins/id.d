@@ -83,3 +83,26 @@ string stringIdFunctions(string name) {
     name, name, name, name, name, name, name, name, name, name);
 }
 
+string testStringId(string name) {
+    return format(`
+    %s id0;
+    assert(!id0.isAssigned, "Error: New %s must not be aasigned");
+
+    auto id1 = %s("abc");
+    assert(id1.value == "abc", "Error: %s id1 should have 'abc'");
+    assert(id1.isAssigned, "Error: %s id1 must be aasigned");
+
+    auto id2 = %s("abc");
+    assert(id2.value == "abc", "Error: %s id2 should have 'abc'");
+    assert(id2.isAssigned, "Error: %s id2 must be aasigned");
+
+    id2.value("xyz");
+    assert(id2.value == "xyz", "Error: %s id2 should have 'xyz'");
+
+    assert(to%s(["abc"])[0] == id1, "Error: %s id1 not equal");
+    assert(toString([id1])[0] == "abc", "Error: %s id1 not coverted to 'abc'");
+
+    assert(hasId([id1], id1), "Error: %s id1 not exists");
+    assert(hasId(["abc"], id1), "Error: %s 'abc'' not exists");
+    `, name, name, name, name, name, name, name, name, name, name, name, name, name, name);
+}
