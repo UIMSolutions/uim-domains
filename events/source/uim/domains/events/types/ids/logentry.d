@@ -14,18 +14,7 @@ mixin(ShowModule!());
 
 alias LogEntryId = StringId!"LogEntry";
 mixin(stringIdFunctions("LogEntryId"));
-///
 unittest {
-    auto id = LogEntryId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = LogEntryId("abc");
-    assert(id2.value == "abc");
-
-    assert(toLogEntryId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("ServiceInstanceId"));
 }
 

@@ -14,14 +14,6 @@ mixin(ShowModule!());
 
 alias ServiceInstanceId = StringId!"ServiceInstance";
 mixin(stringIdFunctions("ServiceInstanceId"));
-///
 unittest {
-    auto id = toServiceInstanceId("abc");
-    assert(id.value == "abc");
-
-    assert(toServiceInstanceId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("ServiceInstanceId"));
 }

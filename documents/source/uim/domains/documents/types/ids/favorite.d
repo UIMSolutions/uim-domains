@@ -13,25 +13,6 @@ mixin(ShowModule!());
 @safe:
 alias FavoriteId = StringId!"documents.Favorite";
 mixin(stringIdFunctions("FavoriteId"));
-///
 unittest {
-    FavoriteId id0;
-    assert(!id0.isAssigned);
-
-    auto id1 = FavoriteId("abc");
-    assert(id1.value == "abc");
-    assert(id1.isAssigned);
-
-    auto id2 = FavoriteId("abc");
-    assert(id2.value == "abc");
-    assert(id2.isAssigned);
-
-    id2.value("xyz");
-    assert(id2.value == "xyz");
-
-    assert(toFavoriteId(["abc"])[0] == id1);
-    assert(toString([id1])[0] == "abc");
-
-    assert(hasId([id1], id1));
-    assert(hasId(["abc"], id1));
+    mixin(testStringId("FavoriteId"));
 }

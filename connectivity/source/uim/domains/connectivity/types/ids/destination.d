@@ -17,7 +17,6 @@ mixin(ShowModule!());
 /// A destination (named endpoint of a remote service).
 alias DestinationId = StringId!"Destination";
 mixin(stringIdFunctions("DestinationId"));
-///
 unittest {
     mixin(testStringId("DestinationId"));
 }

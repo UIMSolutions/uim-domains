@@ -14,18 +14,7 @@ mixin(ShowModule!());
 
 alias TopicId = StringId!"Topic";
 mixin(stringIdFunctions("TopicId"));
-///
 unittest {
-    auto id = TopicId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = TopicId("abc");
-    assert(id2.value == "abc");
-
-    assert(toTopicId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("TopicId"));
 }
 

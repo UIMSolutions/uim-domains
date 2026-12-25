@@ -14,17 +14,7 @@ mixin(ShowModule!());
 
 alias EventSubscriptionId = StringId!"EventSubscription";
 mixin(stringIdFunctions("EventSubscriptionId"));
-///
 unittest {
-    auto id = EventSubscriptionId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = EventSubscriptionId("abc");
-    assert(id2.value == "abc");
-
-    assert(toEventSubscriptionId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("EventSubscriptionId"));
 }
+

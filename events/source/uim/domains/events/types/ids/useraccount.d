@@ -14,19 +14,9 @@ mixin(ShowModule!());
 
 alias UserAccountId = StringId!"UserAccount";
 mixin(stringIdFunctions("UserAccountId"));
-///
 unittest {
-    auto id = UserAccountId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = UserAccountId("abc");
-    assert(id2.value == "abc");
-
-    assert(toUserAccountId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("UserAccountId"));
 }
+
 
 

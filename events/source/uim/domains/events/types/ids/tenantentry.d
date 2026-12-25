@@ -14,19 +14,9 @@ mixin(ShowModule!());
 
 alias TenantEntryId = StringId!"TenantEntry";
 mixin(stringIdFunctions("TenantEntryId"));
-///
 unittest {
-    auto id = TenantEntryId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = TenantEntryId("abc");
-    assert(id2.value == "abc");
-
-    assert(toTenantEntryId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("TenantEntryId"));
 }
+
 
 

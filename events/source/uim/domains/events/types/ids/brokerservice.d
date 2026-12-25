@@ -14,17 +14,6 @@ mixin(ShowModule!());
 
 alias BrokerServiceId = StringId!"BrokerService";
 mixin(stringIdFunctions("BrokerServiceId"));
-///
 unittest {
-    auto id = BrokerServiceId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = BrokerServiceId("abc");
-    assert(id2.value == "abc");
-
-    assert(toBrokerServiceId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("BrokerServiceId"));
 }

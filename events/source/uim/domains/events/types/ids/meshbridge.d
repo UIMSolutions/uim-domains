@@ -14,18 +14,7 @@ mixin(ShowModule!());
 
 alias MeshBridgeId = StringId!"MeshBridge";
 mixin(stringIdFunctions("MeshBridgeId"));
-///
 unittest {
-    auto id = MeshBridgeId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = MeshBridgeId("abc");
-    assert(id2.value == "abc");
-
-    assert(toMeshBridgeId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("MeshBridgeId"));
 }
 
