@@ -32,8 +32,8 @@ dependency ":portal" path="portal"
 dependency ":trust" path="trust"
 
 sourceFiles "./source/uim/domains/*"
-buildRequirements "allowWarnings" "silenceDeprecations"
-buildOptions "debugInfo" "ignoreDeprecations"
+buildRequirements "allowWarnings"
+buildOptions "debugInfo"
 
 subPackage "domain"
 subPackage "common"
