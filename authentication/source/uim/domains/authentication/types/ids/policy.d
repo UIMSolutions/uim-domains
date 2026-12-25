@@ -19,12 +19,5 @@ alias PolicyId = StringId!"uim.domains.authentication.Policy";
 mixin(stringIdFunctions("PolicyId"));
 ///
 unittest {
-    auto id = PolicyId("abc");
-    assert(id.value == "abc");
-
-    assert(toPolicyId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("PolicyId"));
 }

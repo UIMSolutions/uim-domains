@@ -15,18 +15,7 @@ mixin(ShowModule!());
 /// Identifier of an authorization policy.
 alias DecisionRecordId = StringId!"DecisionRecord";
 mixin(stringIdFunctions("DecisionRecordId"));
-
 ///
 unittest {
-    auto id = DecisionRecordId("abc");
-    assert(id.value == "abc");
-
-    auto id2 = DecisionRecordId.fromValue("abc");
-    assert(id2.value == "abc");
-
-    assert(toDecisionRecordId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("DecisionRecordId"));
 }

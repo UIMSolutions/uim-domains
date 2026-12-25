@@ -19,12 +19,5 @@ alias TokenId = StringId!"Token";
 mixin(stringIdFunctions("TokenId"));
 ///
 unittest {
-    auto id = TokenId("abc");
-    assert(id.value == "abc");
-
-    assert(toTokenId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("TokenId"));
 }

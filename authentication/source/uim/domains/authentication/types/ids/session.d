@@ -18,12 +18,5 @@ alias SessionId = StringId!"Session";
 mixin(stringIdFunctions("SessionId"));
 ///
 unittest {
-    auto id = SessionId("abc");
-    assert(id.value == "abc");
-
-    assert(toSessionId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("SessionId"));
 }

@@ -46,9 +46,7 @@ mixin template IdMixin(TId) {
 unittest {
     mixin(ShowTest!"Testing IdDefinition mixin...");
     // // writeln("IdDefinition for 'Test':");
-    struct TestId {
-        mixin IdMixin!TestId;
-    }
+    alias TestId = StringId!"Test";
 
     // auto id = TestId("test-id");
     // assert(id.toString() == "test-id");

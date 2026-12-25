@@ -17,15 +17,7 @@ mixin(ShowModule!());
 /// Identifier of a corporate / external identity provider configuration.
 alias IdpConfigId = StringId!"IdpConfig";
 mixin(stringIdFunctions("IdpConfigId"));
-
 ///
 unittest {
-    auto id = IdpConfigId("abc");
-    assert(id.value == "abc");
-
-    assert(toIdpConfigId(["abc"])[0] == id);
-    assert(toString([id])[0] == "abc");
-
-    assert(hasId([id], id));
-    assert(hasId(["abc"], id));
+    mixin(testStringId("IdpConfigId"));
 }
