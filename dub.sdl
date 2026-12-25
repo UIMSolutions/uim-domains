@@ -10,7 +10,6 @@ targetName "uim-domains"
 
 
 
-dependency "vibe-d" version="~>0.10.7"
 
 dependency "uim-foundation" version="==0.2.0"
 dependency "uim-framework:oop" version="==26.12.3"
