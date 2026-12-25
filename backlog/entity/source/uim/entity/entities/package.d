@@ -1,3 +1,3 @@
-module uim.domain.entities;
+module uim.domains.domain.entities;
 
 public:

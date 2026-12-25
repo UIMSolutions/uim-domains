@@ -4,8 +4,8 @@ module uim.domains.management.services.account_hierarchy;
 import uim.domains.management.entities.global_account : GlobalAccount;
 import uim.domains.management.entities.directory : AccountDirectory;
 import uim.domains.management.entities.subaccount : Subaccount;
-import uim.domain.types.ids.tenant : TenantId;
-import uim.domain.types.ids.helper : idToText;
+import uim.domains.domain.types.ids.tenant : TenantId;
+import uim.domains.domain.types.ids.helper : idToText;
 import uim.foundation.core.validation : ValidationResult;
 import std.conv : to;
 

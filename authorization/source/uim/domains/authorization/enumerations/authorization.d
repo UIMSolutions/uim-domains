@@ -8,7 +8,7 @@ module uim.domains.authorization.enumerations.authorization;
 
 import uim.domains.authorization;
 import uim.foundation.core.enumerations.conversion : enumText;
-import uim.domain.helpers.enumeration : domainEnumTexts = enumTexts;
+import uim.domains.domain.helpers.enumeration : domainEnumTexts = enumTexts;
 
 mixin(ShowModule!());
 

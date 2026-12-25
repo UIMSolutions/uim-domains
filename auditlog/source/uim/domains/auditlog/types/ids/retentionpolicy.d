@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.ids.retentionpolicy;
 
-import uim.domain;
+import uim.domains.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());

@@ -1,6 +1,6 @@
-module uim.domain.entities.entity;
+module uim.domains.domain.entities.entity;
 
-import uim.domain;
+import uim.domains.domain;
 
 @safe:
 class Entity : IEntity {}

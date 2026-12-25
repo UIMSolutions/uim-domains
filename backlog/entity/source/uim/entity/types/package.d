@@ -1,3 +1,3 @@
-module uim.domain.types;
+module uim.domains.domain.types;
 
 public:

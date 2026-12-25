@@ -1,8 +1,8 @@
-module uim.domain;
+module uim.domains.domain;
 
 public:
-import uim.domain.annotations;
-import uim.domain.entities;
-import uim.domain.mixins;
-import uim.domain.types;
-import uim.domain.types;
+import uim.domains.domain.annotations;
+import uim.domains.domain.entities;
+import uim.domains.domain.mixins;
+import uim.domains.domain.types;
+import uim.domains.domain.types;

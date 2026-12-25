@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.types.ids.share_;
 
-import uim.domain;
+import uim.domains.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());

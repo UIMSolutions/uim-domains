@@ -1,6 +1,6 @@
-module uim.domain.mixins.entity;
+module uim.domains.domain.mixins.entity;
 
-import uim.domain;
+import uim.domains.domain;
 
 mixin template EntityData()
 {

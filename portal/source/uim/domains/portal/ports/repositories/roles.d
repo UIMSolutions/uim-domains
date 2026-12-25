@@ -8,8 +8,8 @@ module uim.domains.portal.ports.repositories.roles;
 // import uim.domains.portal.types;
 
 import uim.domains.portal;
-import uim.domain.entities.aggregate_repository : IAggregateRepository;
-import uim.domain : TenantId;
+import uim.domains.domain.entities.aggregate_repository : IAggregateRepository;
+import uim.domains.domain : TenantId;
 
 mixin(ShowModule!());
 

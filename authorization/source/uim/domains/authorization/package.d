@@ -8,7 +8,7 @@
 module uim.domains.authorization;
 
 public:
-  import uim.domain;
+  import uim.domains.domain;
   
   import uim.domains.authorization.types;
   import uim.domains.authorization.enumerations;

@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.enumerations.severity;
 
-import uim.domain;
+import uim.domains.domain;
 
 mixin(ShowModule!());
 

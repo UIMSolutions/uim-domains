@@ -1,4 +1,4 @@
-module uim.domain.annotations.entity;
+module uim.domains.domain.annotations.entity;
 
 struct EntityKey {}
 struct Length { size_t value; }

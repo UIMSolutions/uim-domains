@@ -1,4 +1,4 @@
-module uim.domain.mixins
+module uim.domains.domain.mixins
 
 public:
-import uim.domain.mixins.entity;
+import uim.domains.domain.mixins.entity;

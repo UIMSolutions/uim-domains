@@ -12,7 +12,7 @@
 module uim.domains.events;
 
 public:
-  import uim.domain;
+  import uim.domains.domain;
   import uim.domains.common;
 
   import uim.domains.events.exceptions;

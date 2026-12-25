@@ -1,4 +1,4 @@
-module uim.domain.templates;
+module uim.domains.domain.templates;
 
 public:
-import uim.domain.templates.anotation;
+import uim.domains.domain.templates.anotation;

@@ -7,7 +7,7 @@
 /// domain-specific names (e.g. PolicyId, GroupId and RoleId).
 module uim.domains;
 
-public import domainBase = uim.domain;
+public import domainBase = uim.domains.domain;
 public import auditlogDomain = uim.domains.auditlog;
 public import authenticationDomain = uim.domains.authentication;
 public import authorizationDomain = uim.domains.authorization;

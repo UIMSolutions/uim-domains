@@ -6,7 +6,7 @@
 module uim.domains.documents;
 
 public:
-  import uim.domain;
+  import uim.domains.domain;
   import uim.domains.common;
 
   import uim.domains.documents.types;

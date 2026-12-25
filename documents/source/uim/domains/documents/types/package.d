@@ -6,7 +6,7 @@
 module uim.domains.documents.types;
 
 public:
-  import uim.domain : TenantId, UserId;
+  import uim.domains.domain : TenantId, UserId;
   import uim.domains.documents.types.ids;
   import uim.domains.documents.types.time;
   import uim.domains.documents.types.query;

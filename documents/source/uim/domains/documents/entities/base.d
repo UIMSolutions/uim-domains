@@ -5,6 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.documents.entities.base;
 
+import uim.domains;
 import uim.domains.documents.types;
 
 @safe:

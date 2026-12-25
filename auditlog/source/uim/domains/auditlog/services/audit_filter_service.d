@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 module uim.domains.auditlog.services.audit_filter_service;
-import uim.domain;
+import uim.domains.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

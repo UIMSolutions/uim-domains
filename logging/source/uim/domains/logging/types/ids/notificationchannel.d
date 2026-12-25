@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.logging.types.ids.notificationchannel;
 
-public import uim.domain : TenantId, UserId;
+import uim.domains.domain;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:

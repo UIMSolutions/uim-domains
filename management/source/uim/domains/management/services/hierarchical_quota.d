@@ -8,8 +8,8 @@ import uim.domains.management.entities.entitlement : Entitlement;
 import uim.domains.management.entities.service_plan : ServicePlan;
 import uim.domains.management.enumerations.statuses : EntitlementStatus;
 import uim.domains.management.services.account_hierarchy : validateAccountHierarchy;
-import uim.domain.types.ids.tenant : TenantId;
-import uim.domain.types.ids.helper : idToText;
+import uim.domains.domain.types.ids.tenant : TenantId;
+import uim.domains.domain.types.ids.helper : idToText;
 import uim.foundation.core.validation : ValidationResult;
 import std.conv : to;
 

@@ -7,7 +7,7 @@
 module uim.domains.directory;
 
 public:
-  import uim.domain;
+  import uim.domains.domain;
 
   import uim.domains.directory.entities;
   import uim.domains.directory.enumerations;

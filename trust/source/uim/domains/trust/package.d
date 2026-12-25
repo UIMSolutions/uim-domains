@@ -6,7 +6,7 @@
 module uim.domains.trust;
 
 public:
-  import uim.domain;
+  import uim.domains.domain;
 
   import uim.domains.trust.enumerations;
   import uim.domains.trust.types;

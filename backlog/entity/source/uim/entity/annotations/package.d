@@ -1,4 +1,4 @@
-module uim.domain.annotations;
+module uim.domains.domain.annotations;
 
 public:
-import uim.domain.annotations.entity;
+import uim.domains.domain.annotations.entity;

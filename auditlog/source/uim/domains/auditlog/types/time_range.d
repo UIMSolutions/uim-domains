@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.types.time_range;
 
-import uim.domain;
+import uim.domains.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

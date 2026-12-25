@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 module uim.domains.auditlog.types.requests;
 
-import uim.domain : TenantId;
+import uim.domains.domain : TenantId;
 import uim.domains.auditlog.types.ids.auditconfig : AuditConfigId;
 import uim.domains.auditlog.enumerations.config_status : ConfigStatus;
 import uim.domains.auditlog.enumerations.severity : AuditSeverity;

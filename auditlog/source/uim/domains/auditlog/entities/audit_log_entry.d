@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.auditlog.entities.audit_log_entry;
 
-import uim.domain;
+import uim.domains.domain;
 import uim.domains.auditlog;
 
 mixin(ShowModule!());

@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.domains.directory.entities.api_client;
 
-import uim.domain;
+import uim.domains.domain;
 import uim.domains.directory;
 import std.datetime;
 
