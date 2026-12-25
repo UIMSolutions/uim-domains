@@ -1,6 +1,6 @@
 name "domain"
 description "domain (Entity Management Framework) is a D programming language library for managing entities and their relationships in a structured and efficient manner. It provides tools for defining, storing, and manipulating entities, making it easier to build applications that require complex data models."
-homepage "https://www.....de/uim/domain"
+homepage "https://github.com/UIMSolutions/uim-domains"
 authors "Ozan Nurettin Süel"
 copyright "Copyright © 2018 - 2026, ONS"
 license "Apache-2.0"
