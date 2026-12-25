@@ -6,4 +6,3 @@ public:
     import uim.domains.connectivity.types.ids.channel;
     import uim.domains.connectivity.types.ids.connector;
     import uim.domains.connectivity.types.ids.destination;
-    import uim.domains.connectivity.types.ids.logentry;

@@ -7,7 +7,6 @@ public:
     import uim.domains.events.types.ids.eventqueue;
     import uim.domains.events.types.ids.eventschema;
     import uim.domains.events.types.ids.eventsubscription;
-    import uim.domains.events.types.ids.logentry;
     import uim.domains.events.types.ids.meshbridge;
     import uim.domains.events.types.ids.role;
     import uim.domains.events.types.ids.storedfile;

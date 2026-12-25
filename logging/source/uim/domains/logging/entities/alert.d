@@ -12,6 +12,7 @@ import uim.domains.logging.types;
 import uim.domains.domain.types.ids;
 import uim.domains.domain.types.ids.tenant;
 import uim.domains.domain.types.ids.user;
+import uim.domains.common.logentries.id;
 
 @safe:
 

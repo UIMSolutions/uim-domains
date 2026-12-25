@@ -8,7 +8,9 @@ module uim.domains.logging.entities.log_entry;
 import uim.domains.logging.entities.base;
 import uim.domains.logging.enumerations;
 import uim.domains.logging.types;
-import uim.domains.logging.types.ids.logentry;
+import uim.domains.common.logentries.id;
+import uim.domains.domain.types.ids.user;
+import uim.domains.domain.types.ids.tenant;
 
 @safe:
 
