@@ -75,7 +75,7 @@ size_t roundMemory(double gb) {
     auto r = steps * memoryStepGb;
     return r > maxMemoryGb ? maxMemoryGb : r;
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

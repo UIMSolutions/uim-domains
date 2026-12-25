@@ -53,7 +53,7 @@ struct DateRange {
         return !initialized || (start_ == other.start_ && end_ == other.end_);
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
     auto first = Date(2028, 2, 28);

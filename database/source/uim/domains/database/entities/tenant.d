@@ -45,7 +45,7 @@ string loginTenant(string tenant) {
     auto normalized = tenant.strip.toLower;
     return normalized.length ? normalized : defaultTenant;
 }
-
+///
 unittest {
     import std.array : replicate;
     import std.exception : assertThrown;

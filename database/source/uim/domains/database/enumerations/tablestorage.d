@@ -50,7 +50,7 @@ TableStorage parseStorage(string name) {
         throw new Exception("Unbekannter Speicher: " ~ name ~ " (MEMORY, FILE, JSON, BINARY oder BSON)");
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

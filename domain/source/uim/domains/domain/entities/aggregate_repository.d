@@ -18,7 +18,7 @@ interface IAggregateRepository(TEntity, TId, TTenantId) {
     Outcome!bool save(TTenantId tenant, TEntity entity);
     Outcome!bool remove(TTenantId tenant, TId id);
 }
-
+///
 unittest {
     import uim.foundation.core.identifiers : Id;
     import uim.foundation.core.errors : ErrorCode, ErrorInfo, ErrorCategory;

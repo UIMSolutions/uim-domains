@@ -546,7 +546,7 @@ Value valueFromInput(ColumnType type, string input) {
         return Value(normalizeGuid(input));
     }
 }
-
+///
 unittest {
     foreach (d; [1.23456789012, 0.1, 1234567.891, 1e20, 2.0, -0.000123456789])
         assert(exactText(d).to!double == d);
@@ -563,7 +563,7 @@ unittest {
     foreach (bad; ["nan", "NaN", "inf", "-inf", "infinity", "1e999"])
         assertThrown(parseLiteral(ColumnType.decimal, bad));
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 
@@ -597,7 +597,7 @@ unittest {
 
     assert(isTextual(ColumnType.text) && !isTextual(ColumnType.integer) && !isTextual(ColumnType.decimal));
 }
-
+///
 unittest {
     import std.algorithm : sort;
     import std.array : array;
@@ -697,7 +697,7 @@ unittest {
     foreach (type; [ColumnType.date, ColumnType.dateTime, ColumnType.time, ColumnType.guid, ColumnType.duration])
         assertThrown(parseLiteral(type, "unquoted"));
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

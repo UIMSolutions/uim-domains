@@ -44,7 +44,7 @@ struct Money(uint Scale = 6) if (Scale <= 18) {
         return amount_.toString() ~ " " ~ currency_.toString();
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
     import uim.foundation.types.numeric.decimal : DecimalException;

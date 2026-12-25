@@ -185,7 +185,7 @@ private string lastWord(string s) {
     auto words = s.strip.split;
     return words.length > 1 ? words[$ - 1] : "";
 }
-
+///
 unittest {
     auto r = parseMessage("create a backup labeled nightly; merge delta then show expensive statements");
     assert(r.length == 3);

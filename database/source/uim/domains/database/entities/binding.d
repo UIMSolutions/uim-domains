@@ -77,7 +77,7 @@ BindingCredentials credentialsFor(string baseUrl, string tenant, string user, st
     c.drivers = ["REST/JSON (any language)", "OData v4", "Unix socket (hdb-cli)", "D (uim.domains.database.embedded)"];
     return c;
 }
-
+///
 unittest {
     auto c = credentialsFor("http://db.local:8080", "acme", "app_shop", "secret");
     assert(c.host == "db.local" && c.port == 8080 && c.odataUrl == "http://db.local:8080/odata/v4");

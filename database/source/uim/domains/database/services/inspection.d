@@ -94,7 +94,7 @@ string normalizeStatement(string s) {
     }
     return r;
 }
-
+///
 unittest {
     auto s = inspect("SELECT o.id, c.name FROM orders o JOIN customers c ON o.c = c.id WHERE o.status = 'x;y' AND c.region IN ('a') ORDER BY 1");
     assert(s.verb == "SELECT" && s.reads && !s.writes);

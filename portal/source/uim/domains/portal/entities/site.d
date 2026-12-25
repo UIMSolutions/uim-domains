@@ -70,7 +70,7 @@ struct SiteSettings {
       .set("showUserActions", showUserActions);
   }
 }
-
+///
 unittest {
   Site site;
   site.initEntity();

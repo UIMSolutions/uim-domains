@@ -216,7 +216,7 @@ string validRoleName(string name) {
         "Role names use 1 to 64 letters, digits, '_', '-' or '.'");
     return normalized;
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

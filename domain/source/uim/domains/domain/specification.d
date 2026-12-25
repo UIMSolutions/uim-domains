@@ -20,7 +20,7 @@ void checkSpecification(T)(T candidate, Specification!T specification,
     if (!specification.isSatisfiedBy(candidate))
         result.add(issue);
 }
-
+///
 unittest {
     import std.exception : assertThrown;
     import uim.domains.domain.validation : validatedDomainValue;

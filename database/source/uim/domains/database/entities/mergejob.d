@@ -77,7 +77,7 @@ final class MergeJob {
         done = true;
     }
 }
-
+///
 unittest {
     auto c = new Column;
     foreach (s; ["b", "a", "b", "c"])
@@ -91,7 +91,7 @@ unittest {
     assert(c.mainDistinct == 3 && c.length == 5 && c.get(4) == Value("a"));
     assert(c.scan((Value v) => v == Value("b")) == [cast(size_t)0, 2]);
 }
-
+///
 unittest {
     // Merge in drei Phasen: das eingefrorene Delta wird gemergt, später Eingefügtes bleibt im Delta
     auto c = new Column;

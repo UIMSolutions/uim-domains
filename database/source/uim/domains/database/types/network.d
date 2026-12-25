@@ -210,7 +210,7 @@ private size_t lastIndexOfChar(string s, char c) {
             return i;
     return size_t.max;
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

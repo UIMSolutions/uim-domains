@@ -43,7 +43,7 @@ ServerMode parseServerMode(string text) {
         assert(0);
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

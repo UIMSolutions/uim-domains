@@ -205,7 +205,7 @@ private void validCondition(string s) {
     enforce(!s.canFind(';') && !s.canFind("--") && !s.canFind("/*"), "Conditions must not contain ';' or comments");
     enforce(s.length <= 2048, "Condition too long");
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

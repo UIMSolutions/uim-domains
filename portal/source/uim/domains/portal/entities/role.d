@@ -29,7 +29,7 @@ struct Role {
       .set("groupIds", Json(groupIds.map!(v => Json(v)).array));
   }
 }
-
+///
 unittest {
   Role role;
   role.initEntity();

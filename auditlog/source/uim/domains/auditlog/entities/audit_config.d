@@ -119,7 +119,7 @@ unittest {
   assert(json["minimumSeverity"] == "warning");
   assert(json["rateLimitPerSecond"] == 5);
 }
-
+///
 unittest {
   auto cfg = AuditConfig.createDefault(TenantId.fromValue("t1"));
   assert(cfg.id.isAssigned && cfg.tenantId == TenantId.fromValue("t1"));

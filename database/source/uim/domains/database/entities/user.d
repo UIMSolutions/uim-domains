@@ -126,7 +126,7 @@ bool isReadOnlyStatement(string statement) {
     auto words = statement.strip.chomp(";").strip.split();
     return words.length == 0 || words[0].toUpper == "SELECT" || words[0].toUpper == "SHOW";
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

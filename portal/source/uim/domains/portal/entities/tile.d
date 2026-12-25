@@ -72,7 +72,7 @@ struct TileConfiguration {
       .set("sizeBehavior", sizeBehavior);
   }
 }
-
+///
 unittest {
   Tile tile;
   tile.initEntity();

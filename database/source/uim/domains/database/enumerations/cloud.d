@@ -84,7 +84,7 @@ E parseEnum(E)(string name) if (is(E == enum)) {
             return m;
     throw new Exception("Unknown " ~ E.stringof ~ ": " ~ name);
 }
-
+///
 unittest {
     assert(parseEnum!PerformanceClass("high-memory") == PerformanceClass.highMemory);
     assert(parseEnum!Aggregation("COUNT_DISTINCT") == Aggregation.countDistinct);

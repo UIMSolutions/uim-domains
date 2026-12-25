@@ -174,7 +174,7 @@ struct LogPolicy {
         }
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

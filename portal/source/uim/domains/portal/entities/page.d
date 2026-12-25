@@ -37,7 +37,7 @@ struct Page {
           .set("visible", visible);
   }
 }
-
+///
 unittest {
   Page page;
   page.initEntity();

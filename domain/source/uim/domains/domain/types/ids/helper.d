@@ -65,7 +65,7 @@ if (isStringIdentifier!T) {
         id = text;
     return id;
 }
-
+///
 unittest {
     assert(idToText(TenantId.init) == "");
     assert(idToText(toTenantId("t1")) == "t1");
@@ -74,7 +74,7 @@ unittest {
     assert(idFromText!TenantId("") == TenantId.init);
     assert(idFromText!TenantId("t1") == toTenantId("t1"));
 }
-
+///
 unittest {
     auto tenant = toTenantId("legacy-tenant");
     auto user = toUserId("legacy-tenant");

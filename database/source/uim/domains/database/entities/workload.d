@@ -79,7 +79,7 @@ ptrdiff_t resolveWorkload(const WorkloadClass[] classes, const WorkloadMapping[]
     }
     return best;
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

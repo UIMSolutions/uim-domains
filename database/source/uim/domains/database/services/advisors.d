@@ -296,7 +296,7 @@ string humanBytes(ulong b) {
         return format("%.1f KiB", cast(double) b / (1UL << 10));
     return b.to!string ~ " B";
 }
-
+///
 unittest {
     import uim.domains.database.enumerations.tablestorage : TableStorage;
 

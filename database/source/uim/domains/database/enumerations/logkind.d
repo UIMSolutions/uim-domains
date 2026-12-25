@@ -77,7 +77,7 @@ LogSeverity parseSeverity(string name) {
         throw new Exception("Unknown severity: " ~ name ~ " (expected debug, info, warning or error)");
     }
 }
-
+///
 unittest {
     import std.exception : assertThrown;
     import std.traits : EnumMembers;

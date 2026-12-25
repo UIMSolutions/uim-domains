@@ -73,7 +73,7 @@ struct PackedVector {
         return cast(uint)(x & ((1UL << bits) - 1));
     }
 }
-
+///
 unittest {
     uint[] codes;
     foreach (i; 0 .. 200)

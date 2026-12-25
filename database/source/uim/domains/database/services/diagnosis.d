@@ -146,7 +146,7 @@ private string render(ref const IssueSummary s) {
     }
     return lines.join("\n");
 }
-
+///
 unittest {
     TraceEntry e(string time, string user, string error, string kind = "error") {
         TraceEntry t;

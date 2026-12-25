@@ -222,7 +222,7 @@ private ptrdiff_t indexOfWhite(string s) {
             return i;
     return -1;
 }
-
+///
 unittest {
     import std.exception : assertThrown;
 

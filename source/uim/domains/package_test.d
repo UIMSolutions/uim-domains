@@ -8,7 +8,7 @@ unittest {
     static assert(is(directoryDomain.DirectoryUserId));
     static assert(is(trustDomain.IdentityProviderId));
 }
-
+///
 unittest {
     import uim.domains : authenticationDomain, authorizationDomain, directoryDomain,
         documentsDomain, monitoringDomain, eventsDomain, portalDomain, trustDomain,
