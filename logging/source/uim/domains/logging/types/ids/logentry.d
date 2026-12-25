@@ -10,7 +10,7 @@ import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
 
-alias LogEntryIdLogEntryId = StringId!"LogEntry";
+alias LogEntryId = StringId!"LogEntry";
 mixin(stringIdFunctions("LogEntryId"));
 unittest {
     mixin(testStringId("LogEntryId"));

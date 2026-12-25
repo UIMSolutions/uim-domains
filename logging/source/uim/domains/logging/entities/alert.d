@@ -9,6 +9,9 @@ import uim.domains.logging.entities.base;
 import uim.domains.logging.enumerations;
 import uim.domains.logging.exceptions;
 import uim.domains.logging.types;
+import uim.domains.domain.types.ids;
+import uim.domains.domain.types.ids.tenant;
+import uim.domains.domain.types.ids.user;
 
 @safe:
 

@@ -7,6 +7,8 @@ module uim.domains.logging.entities.refresh_token;
 
 import uim.domains.logging.entities.base;
 import uim.domains.logging.types;
+import uim.domains.domain.types.ids.tenant;
+import uim.domains.domain.types.ids.user;
 
 @safe:
 

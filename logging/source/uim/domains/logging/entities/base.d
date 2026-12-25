@@ -6,6 +6,9 @@
 module uim.domains.logging.entities.base;
 
 import uim.domains.logging.types;
+import uim.domains.domain.types.ids;
+import uim.domains.domain.types.ids.user;
+import uim.domains.domain.types.ids.tenant;
 
 @safe:
 
