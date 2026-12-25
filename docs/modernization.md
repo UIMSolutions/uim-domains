@@ -11,7 +11,7 @@ Status: proposed target architecture; not a completed migration.
 
 ## Ordered migration
 
-1. Restore CI for the actual default branch (`master`); support `main` for a later coordinated rename. Establish root and subpackage build/test results.
+1. Maintain CI on the default branch (`main`). Establish root and all registered subpackage build/test results.
 2. Inventory imports and public APIs; map overlap with Foundation and Framework before moving types. Keep compatibility adapters for published module names.
 3. Audit tracked binaries (including OpenSSL 1.1 DLLs and test executables) and references before removing them; use maintained runtime dependencies instead. Never execute tracked legacy binaries in CI.
 4. Split pure domain semantics from technical adapters. Introduce strongly typed identifiers, value objects and explicit aggregate invariants with regression tests; prefer composition and value semantics where appropriate.
@@ -19,8 +19,8 @@ Status: proposed target architecture; not a completed migration.
 
 ## Acceptance criteria
 
-- Root and all three supported subpackages build and run tests on Linux with LDC; retain existing checks and add compiler coverage where useful.
+- Root and all 15 registered subpackages build and run tests on Linux with LDC; retain existing checks and add compiler coverage where useful.
 - Negative tests cover invalid states and identity/tenant boundaries; no authentication or authorization security claims without dedicated review.
 - No duplicated Foundation primitives or cyclic package dependencies.
 - No breaking public API change without documented migration and versioning.
-- No merge until CI outcomes are inspected. A default branch rename requires repository settings and downstream reference review.
+- No merge until CI outcomes are inspected.

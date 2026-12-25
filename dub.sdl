@@ -1,5 +1,5 @@
 name "uim-domains"
-description "An domain-driven framework for D programming language. It provides a set of tools and libraries to build applications based on the principles of Domain-Driven Design (DDD)."
+description "A domain-driven framework for D programming language. It provides a set of tools and libraries to build applications based on the principles of Domain-Driven Design (DDD)."
 homepage "https://www.sueel.de/uim/framework"
 authors "Ozan Nurettin Süel" "UI Manufaktur"
 copyright "Copyright © 2018-2026, Ozan Nurettin Süel"

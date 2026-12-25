@@ -1,4 +1,3 @@
-![Release](https://gitlab.com/UIMSolutions/uim-domains/-/badges/release.svg)
 # UIM Domains
 
 Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
@@ -15,7 +14,7 @@ Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
 | `uim-domains:database` | `uim.domains.database` |
 | `uim-domains:directory` | `uim.domains.directory` |
 | `uim-domains:documents` | `uim.domains.documents` |
-| `uim-domains:domain` | `uim.domain` |
+| `uim-domains:domain` | `uim.domains.domain` |
 | `uim-domains:events` | `uim.domains.events` |
 | `uim-domains:logging` | `uim.domains.logging` |
 | `uim-domains:management` | `uim.domains.management` |
@@ -46,7 +45,7 @@ for package in auditlog authentication authorization common connectivity databas
 done
 ```
 
-The root manifest currently uses the Foundation and Framework main branches and vibe.d 0.10.7-compatible releases. A successful root build does not replace individual subpackage tests. CI must validate the baseline before release.
+The root manifest pins UIM Foundation 0.2.0 and UIM Framework 26.12.3 and uses vibe.d 0.10.7-compatible releases. A successful root build does not replace individual subpackage tests. CI must validate the baseline before release.
 
 ## Architecture direction
 
