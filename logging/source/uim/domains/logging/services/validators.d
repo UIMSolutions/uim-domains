@@ -191,7 +191,7 @@ string regexProblem(string pattern) @trusted {
 unittest {
   LogEntry e;
   assert(validationErrors(e).length >= 3);
-  e.tenantId = TenantId("t");
+  e.tenantId = typeof(e.tenantId)("t");
   e.message = "hi";
   e.timestamp = 1;
   assert(validationErrors(e).length == 0);
