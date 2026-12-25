@@ -34,7 +34,6 @@ struct Role {
 }
 
 unittest {
-  mixin
   Role role;
   role.initEntity();
   role.scope_ = RoleScope.catalog;
