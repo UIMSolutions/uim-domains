@@ -6,7 +6,7 @@
 module uim.domains.models.model;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 class DOOPModel : DEntity {
   this() {

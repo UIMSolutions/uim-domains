@@ -1,6 +1,6 @@
 module uim.domains.models;
 
-import uim.domains;
+import uim.domains.domain;
 
 public import uim.domains.models.stores;
 public import uim.domains.models.tools;

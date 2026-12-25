@@ -5,5 +5,5 @@
 **********************************************************************************************************/
 module uim.domains.models.tools.versions;
 
-import uim.domains;
+import uim.domains.domain;
 

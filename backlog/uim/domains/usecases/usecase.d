@@ -6,7 +6,7 @@
 module uim.domains.usecases.usecase;
 
 // @safe:
-// import uim.domains;
+// import uim.domains.domain;
 // 
 // class DUsecase {
     // this() {}

@@ -1,6 +1,6 @@
 module uim.domains.interfaces.entities;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 interface IEntities {}

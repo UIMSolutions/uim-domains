@@ -5,7 +5,7 @@
 **********************************************************************************************************/
 module uim.domains.models.tools.attributes;
 
-import uim.domains;
+import uim.domains.domain;
 
 /* DAttribute attributeOf(DOOPModel myModel, UUID id) {
   if (myModel) {

@@ -5,7 +5,7 @@
 **********************************************************************************************************/
 module uim.domains.models.tools;
 
-import uim.domains;
+import uim.domains.domain;
 
 public import uim.domains.models.tools.attributes;
 public import uim.domains.models.tools.objclasses;

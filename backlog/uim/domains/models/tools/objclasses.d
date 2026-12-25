@@ -5,7 +5,7 @@
 **********************************************************************************************************/
 module uim.domains.models.tools.objclasses;
 
-import uim.domains;
+import uim.domains.domain;
 
 /* DOOPObjclass objclassOf(DOOPModel myModel, UUID id) {
   if (myModel) {

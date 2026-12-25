@@ -5,7 +5,7 @@
 **********************************************************************************************************/
 module uim.domains.models.stores.store;
 
-import uim.domains;
+import uim.domains.domain;
 
 /* @safe 
 class DOOPStore(T:DEntity) {

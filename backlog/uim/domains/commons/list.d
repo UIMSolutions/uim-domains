@@ -6,7 +6,7 @@
 module backlog.uim.domains.commons.list;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 class DList(T) {
   this() {}

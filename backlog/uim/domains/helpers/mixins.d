@@ -1,4 +1,4 @@
 module uim.domains.helpers.mixins;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;

@@ -6,7 +6,7 @@
 module uim.domains.models.stores.attributes;
 
 // @safe
-// import uim.domains;
+// import uim.domains.domain;
 // 
 // class DAttributes : DEntity {
 // }

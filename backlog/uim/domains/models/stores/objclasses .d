@@ -5,7 +5,7 @@
 **********************************************************************************************************/
 module uim.domains.models.stores.objclasses ;
 
-import uim.domains;
+import uim.domains.domain;
 
 /* @safe
 class DOOPStoreObjclasses : DOOPStore!DOOPObjclass {

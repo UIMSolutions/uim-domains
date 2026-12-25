@@ -1,7 +1,7 @@
 module backlog.uim.domains.attributesx.attribute;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 deprecated
 // class DXAttribute : IRegistrable {

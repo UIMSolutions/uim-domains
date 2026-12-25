@@ -1,7 +1,7 @@
 module uim.domains.tests;
 
 @safe:
-public import uim.domains;
+public import uim.domains.domain;
 
 void testEntityBooleanAttributes(DEntity entity, string[] attributeNames) {
   foreach(name; attributeNames) {

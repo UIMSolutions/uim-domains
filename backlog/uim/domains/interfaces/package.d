@@ -1,7 +1,7 @@
 module uim.domains.interfaces;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 public import uim.domains.interfaces.attribute;
 public import uim.domains.interfaces.entity;

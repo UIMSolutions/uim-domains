@@ -6,7 +6,7 @@
 module uim.domains.events.event;
 
 // @safe:
-// import uim.domains;
+// import uim.domains.domain;
 // 
 // interface IEvent {}
 // 

@@ -6,7 +6,7 @@
 module backlog.uim.domains.events.list;
 
 @safe:
-import uim.domains;
+import uim.domains.domain;
 
 class DEventList {
     this() {}

@@ -8,6 +8,8 @@ targetType "library"
 targetPath "build"
 targetName "uim-domains"
 
+
+
 dependency "dlib" version="~>1.4.1"
 dependency "colored" version="~>0.0.31"
 dependency "vibe-d" version="~>0.10.7"

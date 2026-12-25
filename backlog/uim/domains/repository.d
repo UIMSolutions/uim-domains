@@ -6,7 +6,7 @@
 module uim.domains.repository;
 
 /* @safe: 
-import uim.domains;
+import uim.domains.domain;
 
 class DOOPRepository {
   this() {}
