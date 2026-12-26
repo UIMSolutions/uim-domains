@@ -7,6 +7,7 @@ Domain-driven design libraries for D and the UIM ecosystem (Apache-2.0).
 | DUB package | Module |
 | --- | --- |
 | `uim-domains:auditlog` | `uim.domains.auditlog` |
+| `uim-domains:bim` | `uim.domains.bim` |
 | `uim-domains:authentication` | `uim.domains.authentication` |
 | `uim-domains:authorization` | `uim.domains.authorization` |
 | `uim-domains:common` | `uim.domains.common` |
@@ -39,7 +40,7 @@ Install DUB and LDC or DMD. From the repository root:
 ```sh
 dub build --compiler=ldc2
 dub test --compiler=ldc2
-for package in auditlog authentication authorization common connectivity database directory documents domain events logging management monitoring portal trust; do
+for package in auditlog authentication authorization bim common connectivity database directory documents domain events logging management monitoring portal trust; do
   dub build --root="$package" --compiler=ldc2
   dub test --root="$package" --compiler=ldc2
 done

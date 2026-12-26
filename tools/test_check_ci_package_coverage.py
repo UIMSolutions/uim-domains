@@ -12,12 +12,12 @@ class CoverageTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.workflows = self.root / ".github" / "workflows"
         self.workflows.mkdir(parents=True)
-        self.packages = ["common", "domain", "auth", "ops", "data", "platform"]
+        self.packages = ["common", "domain", "bim", "auth", "ops", "data", "platform"]
         self.write_manifest()
         for name in self.packages:
             (self.root / name).mkdir()
             (self.root / name / "dub.sdl").touch()
-        for name in ("common", "domain"):
+        for name in ("common", "domain", "bim"):
             self.write(name, f"working-directory: {name}\n")
         for flow, packages in (("identities", "auth"), ("operations", "ops"),
                                ("data", "data"), ("platform", "platform")):
@@ -35,7 +35,12 @@ class CoverageTests(unittest.TestCase):
         self.write(flow, f"package: [{packages}]\n" "working-directory: ${{ matrix.package }}\n")
 
     def test_exact_coverage(self):
-        self.assertEqual(check(self.root), ([], 6))
+        self.assertEqual(check(self.root), ([], 7))
+
+    def test_missing_bim_build(self):
+        self.write("bim", "working-directory: bim\n", "dub test\n")
+        issues, _ = check(self.root)
+        self.assertIn("bim: missing dub build command", issues)
 
     def test_missing_and_duplicate(self):
         self.matrix("data", "ops")

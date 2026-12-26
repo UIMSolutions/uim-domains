@@ -19,7 +19,7 @@ Status: proposed target architecture; not a completed migration.
 
 ## Acceptance criteria
 
-- Root and all 15 registered subpackages build and run tests on Linux with LDC; retain existing checks and add compiler coverage where useful.
+- Root and all registered subpackages build and run tests on Linux with LDC; retain existing checks and add compiler coverage where useful.
 - Negative tests cover invalid states and identity/tenant boundaries; no authentication or authorization security claims without dedicated review.
 - No duplicated Foundation primitives or cyclic package dependencies.
 - No breaking public API change without documented migration and versioning.
