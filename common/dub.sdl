@@ -36,5 +36,5 @@ configuration "verbose" {
 	versions "show_module" "show_test" "show_init" "show_function"
 }
 
-buildRequirements "allowWarnings" "silenceDeprecations"
-buildOptions "ignoreDeprecations" "debugInfo"
+buildRequirements "allowWarnings"
+buildOptions "debugInfo"
