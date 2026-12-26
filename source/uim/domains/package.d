@@ -9,6 +9,7 @@ module uim.domains;
 
 public import domainBase = uim.domains.domain;
 public import auditlogDomain = uim.domains.auditlog;
+public import bimDomain = uim.domains.bim;
 public import authenticationDomain = uim.domains.authentication;
 public import authorizationDomain = uim.domains.authorization;
 public import commonDomain = uim.domains.common;

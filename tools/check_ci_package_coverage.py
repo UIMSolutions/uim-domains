@@ -11,7 +11,7 @@ import re
 import sys
 
 MATRIX_WORKFLOWS = ("identities", "operations", "data", "platform")
-SINGLE_WORKFLOWS = ("common", "domain")
+SINGLE_WORKFLOWS = ("common", "domain", "bim")
 PACKAGE = r"[a-z][a-z0-9-]*"
 
 
