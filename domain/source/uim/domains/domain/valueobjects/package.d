@@ -10,3 +10,5 @@ public import uim.domains.domain.valueobjects.currency : CurrencyCode;
 public import uim.domains.domain.valueobjects.date_range : DateRange;
 
 public import uim.domains.domain.valueobjects.email : EmailAddress;
+
+public import uim.domains.domain.valueobjects.country : CountryCode;
