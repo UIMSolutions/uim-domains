@@ -86,5 +86,20 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(check(self.root), ([], 8))
 
 
+    def test_debug_info_build_option_rejected(self):
+        for relative_path, options in (
+            ("dub.sdl", 'buildOptions "debugInfo"'),
+            ("packages/common/dub.sdl", 'buildOptions "ignoreDeprecations" "debugInfo"'),
+        ):
+            with self.subTest(path=relative_path):
+                file = self.root / relative_path
+                original = file.read_text()
+                file.write_text(original + "\n" + options + "\n")
+                issues, _ = check(self.root)
+                self.assertIn(f"Use DUB build type instead of debugInfo: {relative_path}", issues)
+                file.write_text(original)
+        self.assertEqual(check(self.root), ([], 8))
+
+
 if __name__ == "__main__":
     unittest.main()

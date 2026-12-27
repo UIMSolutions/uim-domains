@@ -39,4 +39,4 @@ configuration "verbose" {
 }
 
 buildRequirements "allowWarnings" "silenceDeprecations"
-buildOptions "ignoreDeprecations" "debugInfo"
+buildOptions "ignoreDeprecations"

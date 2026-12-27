@@ -40,9 +40,14 @@ def check(root):
     # All local path dependencies on a subpackage must resolve to the base
     # package directory, not the subpackage's own manifest directory.
     for file in sorted(root.rglob("dub.sdl")):
+        content = file.read_text(encoding="utf-8")
+        # DUB controls debug information via the active build type.
+        for options in re.findall(r'^[ \t]*buildOptions[ \t]+([^\n]*)', content, re.M):
+            if '"debugInfo"' in options.split("//", 1)[0]:
+                errors.append(f"Use DUB build type instead of debugInfo: {file.relative_to(root)}")
         for name, path in re.findall(
             r'^\s*dependency\s+"((?:uim-domains)?:' + PACKAGE + r')"[^\n]*?\bpath="([^"]+)"',
-            file.read_text(encoding="utf-8"), re.M,
+            content, re.M,
         ):
             if (file.parent / path).resolve() != root.resolve():
                 errors.append(f"Unexpected package path: {name.lstrip(':')} -> {path} ({file.relative_to(root)})")
