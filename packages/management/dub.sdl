@@ -36,9 +36,4 @@ configuration "verbose" {
 	versions "show_module" "show_test" "show_init" "show_function"
 }
 
-<<<<<<< HEAD
-buildRequirements "allowWarnings" "silenceDeprecations"
-buildOptions "ignoreDeprecations"
-=======
 buildRequirements "allowWarnings"
->>>>>>> afabf8e (Refactor build requirements in dub.sdl files to remove unnecessary options)
