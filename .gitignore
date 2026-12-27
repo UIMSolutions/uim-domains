@@ -9,7 +9,7 @@ __dummy.html
 .vscode/launch.json
 dub.selections.json
 .yamlink/
-uim-domains-test-library
+uim-domain-test-library
 
 # DUB build outputs (root and subpackages)
 **/build/
