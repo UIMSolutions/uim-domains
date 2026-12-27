@@ -23,6 +23,16 @@ jobs:
       with:
         compiler: ldc-latest
 
+    - name: Reject unresolved merge markers in DUB manifests
+      shell: bash
+      run: |
+        status=0
+        git grep -nE '^(<<<<<<< |=======$|>>>>>>> )' -- 'dub.sdl' 'dub.json' '**/dub.sdl' '**/dub.json' || status=$?
+        if [ "$status" -ne 1 ]; then
+          echo "DUB manifest conflict markers found or manifest scan failed"
+          exit 1
+        fi
+
     - name: Verify DUB subpackage resolution
       shell: bash
       run: |
