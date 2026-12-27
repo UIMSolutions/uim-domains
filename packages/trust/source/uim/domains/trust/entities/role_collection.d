@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Ozan Nurettin Süel
+module uim.domains.trust.entities.role_collection;
+
+import uim.domains.trust;
+
+mixin(ShowModule!());
+
+@safe:
+/// A business-level grouping of roles, assigned as a whole to users.
+/// Mirrors the SAP BTP concept of Role Collections in XSUAA.
+struct RoleCollectionEntity {
+  mixin EntityMixin!RoleCollectionId;
+  string           name;            // unique name, e.g. "ApplicationAdmin"
+  string           description;
+  string[]         roleReferences;  // role IDs or names included in this collection
+  
+  Json toJson() const {
+    auto rrArr = Json.emptyArray;
+    foreach (r; roleReferences)
+      rrArr ~= Json(r);
+
+    return entityToJson
+      .set("id", id)
+      .set("name", name)
+      .set("description", description)
+      .set("roleReferences", rrArr);
+  }
+}
