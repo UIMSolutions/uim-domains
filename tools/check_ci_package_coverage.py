@@ -2,7 +2,7 @@
 """Check exact standalone DUB package coverage of the dedicated workflows.
 
 No YAML dependency is needed: the repository intentionally uses inline
-package matrices and fixed working directories. Unsupported forms fail
+package matrices and explicit root-relative DUB targets. Unsupported forms fail
 closed rather than silently accepting missing coverage.
 """
 from collections import Counter
@@ -10,17 +10,19 @@ from pathlib import Path
 import re
 import sys
 
-MATRIX_WORKFLOWS = ("identities", "operations", "data", "platform")
+MATRIX_WORKFLOWS = ("identities", "operations", "data", "platform", "business")
 SINGLE_WORKFLOWS = ("common", "domain", "bim")
 PACKAGE = r"[a-z][a-z0-9-]*"
+# Registered but intentionally not included in the aggregate library.
+OPTIONAL_ROOT_PACKAGES = {"assetmanagement", "inventory", "logistics", "measurement", "procurement", "sales"}
 
 
 def check(root):
     root = Path(root)
     manifest = (root / "dub.sdl").read_text(encoding="utf-8")
-    registered = re.findall(r'^\s*subPackage\s+"(' + PACKAGE + r')"\s*$', manifest, re.M)
+    registered = re.findall(r'^\s*subPackage\s+"packages/(' + PACKAGE + r')"\s*$', manifest, re.M)
     declared = re.findall(
-        r'^\s*dependency\s+":(' + PACKAGE + r')"\s+path="(' + PACKAGE + r')"\s*$',
+        r'^\s*dependency\s+":(' + PACKAGE + r')"\s+path="([^"]+)"\s*$',
         manifest, re.M,
     )
     errors = []
@@ -28,24 +30,27 @@ def check(root):
         errors.append("No registered DUB subpackages")
     if len(registered) != len(set(registered)):
         errors.append("Duplicate subPackage declarations")
-    if Counter(registered) != Counter(name for name, path in declared):
+    expected = Counter(name for name in registered if name not in OPTIONAL_ROOT_PACKAGES)
+    if expected != Counter(name for name, path in declared):
         errors.append("Root dependencies and registered subpackages differ")
-    for name, path in declared:
-        if name != path:
-            errors.append(f"Unexpected package path: {name} -> {path}")
     for name in registered:
-        if not (root / name / "dub.sdl").is_file():
+        if not (root / "packages" / name / "dub.sdl").is_file():
             errors.append(f"Missing package manifest: {name}/dub.sdl")
+
+    # All local path dependencies on a subpackage must resolve to the base
+    # package directory, not the subpackage's own manifest directory.
+    for file in sorted(root.rglob("dub.sdl")):
+        for name, path in re.findall(
+            r'^\s*dependency\s+"((?:uim-domains)?:' + PACKAGE + r')"[^\n]*?\bpath="([^"]+)"',
+            file.read_text(encoding="utf-8"), re.M,
+        ):
+            if (file.parent / path).resolve() != root.resolve():
+                errors.append(f"Unexpected package path: {name.lstrip(':')} -> {path} ({file.relative_to(root)})")
 
     scheduled = []
     workflow_dir = root / ".github" / "workflows"
     for name in (*MATRIX_WORKFLOWS, *SINGLE_WORKFLOWS):
         text = (workflow_dir / f"{name}.yml").read_text(encoding="utf-8")
-        # Require actual run commands (not commented-out examples). The
-        # individual workflows remain the owners of compiler/test execution.
-        for command in ("build", "test"):
-            if not re.search(r"^\s*dub\s+" + command + r"\b", text, re.M):
-                errors.append(f"{name}: missing dub {command} command")
         if name in MATRIX_WORKFLOWS:
             matches = re.findall(r"^\s*package:\s*\[([^\]\n]+)\]\s*$", text, re.M)
             if len(matches) != 1:
@@ -55,14 +60,16 @@ def check(root):
             if any(not re.fullmatch(PACKAGE, item) for item in packages):
                 errors.append(f"{name}: invalid package matrix")
                 continue
-            if not re.search(r"^\s*working-directory:\s*\$\{\{\s*matrix\.package\s*\}\}\s*$", text, re.M):
-                errors.append(f"{name}: matrix package must select the working directory")
-            scheduled.extend(packages)
+            target = r":\$\{\{\s*matrix\.package\s*\}\}"
         else:
-            if not (re.search(r"^\s*working-directory:\s*" + name + r"\s*$", text, re.M)
-                    or re.search(r"^\s*cd\s+\./" + name + r"/?\s*$", text, re.M)):
-                errors.append(f"{name}: unexpected working directory")
-            scheduled.append(name)
+            packages = [name]
+            target = ":" + name
+        for command in ("build", "test"):
+            if not re.search(r"^\s*dub\s+" + command + r"\s+" + target + r"(?:\s|$)", text, re.M):
+                errors.append(f"{name}: missing dub {command} command")
+        if re.search(r"^\s*(?:working-directory:|cd\s)", text, re.M):
+            errors.append(f"{name}: expected commands from base package directory")
+        scheduled.extend(packages)
 
     counts = Counter(scheduled)
     for name in sorted(set(registered) - set(scheduled)):

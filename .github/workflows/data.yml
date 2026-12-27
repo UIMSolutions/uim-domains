@@ -23,8 +23,7 @@ jobs:
         with:
           compiler: ldc-latest
       - name: Build & Test
-        working-directory: ${{ matrix.package }}
         run: |
           "$DC" --version
-          dub build --compiler="$DC"
-          dub test --compiler="$DC"
+          dub build :${{ matrix.package }} --compiler="$DC"
+          dub test :${{ matrix.package }} --compiler="$DC"
