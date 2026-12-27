@@ -18,5 +18,7 @@ jobs:
       - name: Build & Test
         run: |
           "$DC" --version
+          dub describe :bim --compiler="$DC" > "$RUNNER_TEMP/bim-graph.json"
+          python3 tools/check_release_graph.py bim "$RUNNER_TEMP/bim-graph.json"
           dub build :bim --compiler="$DC"
           dub test :bim --compiler="$DC"

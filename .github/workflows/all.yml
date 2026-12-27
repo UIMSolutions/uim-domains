@@ -43,6 +43,8 @@ jobs:
           exit 1
         }
         cat "$RUNNER_TEMP/dub-describe.stderr"
+        python3 tools/check_release_graph.py aggregate "$RUNNER_TEMP/dub-describe.json"
+        python3 -m unittest discover -s tools -p 'test_check_release_graph.py'
         if grep -Eq "must be referenced using the path to (its|it's) (base|parent) package" "$RUNNER_TEMP/dub-describe.stderr"; then
           echo "Invalid DUB subpackage path reference"
           exit 1
