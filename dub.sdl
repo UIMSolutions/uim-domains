@@ -34,7 +34,6 @@ dependency ":trust" path="."
 
 sourceFiles "./source/uim/domains/*"
 buildRequirements "allowWarnings"
-buildOptions "debugInfo"
 
 subPackage "packages/domain"
 subPackage "packages/common"

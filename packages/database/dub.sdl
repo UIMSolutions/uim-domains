@@ -37,4 +37,3 @@ configuration "verbose" {
 }
 
 buildRequirements "allowWarnings"
-buildOptions "debugInfo"
