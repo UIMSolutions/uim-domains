@@ -9,7 +9,7 @@ targetType "library"
 targetName "uim-domain-common"
 targetPath "build"
 
-dependency "uim-domains:domain" version="*"
+dependency "uim-domains:domain" path="../.."
 
 configuration "default" {
 	targetType "library"
