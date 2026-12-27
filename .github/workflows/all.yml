@@ -20,12 +20,29 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
+      with:
+        compiler: ldc-latest
+
+    - name: Verify DUB subpackage resolution
+      shell: bash
+      run: |
+        "$DC" --version
+        dub --version
+        dub describe --compiler="$DC" > "$RUNNER_TEMP/dub-describe.json" 2> "$RUNNER_TEMP/dub-describe.stderr" || {
+          cat "$RUNNER_TEMP/dub-describe.stderr"
+          exit 1
+        }
+        cat "$RUNNER_TEMP/dub-describe.stderr"
+        if grep -Eq "must be referenced using the path to (its|it's) (base|parent) package" "$RUNNER_TEMP/dub-describe.stderr"; then
+          echo "Invalid DUB subpackage path reference"
+          exit 1
+        fi
 
     - name: 'Build & Test'
       run: |
         # Build the project, with its main file included, without unittests
-        dub build --compiler=$DC
+        bash tools/check_dub_subpackage_warnings.sh dub build --compiler="$DC"
         # Build and run tests, as defined by `unittest` configuration
         # In this mode, `mainSourceFile` is excluded and `version (unittest)` are included
         # See https://dub.pm/package-format-json.html#configurations
-        dub test --compiler=$DC
+        bash tools/check_dub_subpackage_warnings.sh dub test --compiler="$DC"

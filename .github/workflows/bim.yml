@@ -16,8 +16,7 @@ jobs:
         with:
           compiler: ldc-latest
       - name: Build & Test
-        working-directory: bim
         run: |
           "$DC" --version
-          dub build --compiler="$DC"
-          dub test --compiler="$DC"
+          dub build :bim --compiler="$DC"
+          dub test :bim --compiler="$DC"
