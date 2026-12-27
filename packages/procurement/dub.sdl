@@ -9,9 +9,8 @@ targetType "library"
 targetPath "build"
 targetName "uim-domain-procurement"
 
-dependency "uim-domains:domain" path=".."
-dependency "uim-domains:common" path=".."
-
+dependency "uim-domains:domain" version="*"
+dependency "uim-domains:common" version="*"
 configuration "default" {
 	targetType "library"
 }
