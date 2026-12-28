@@ -3,6 +3,8 @@ module uim.domains.management.services.service_binding_validation;
 
 import uim.domains.management;
 import uim.foundation.core.validation : ValidationResult;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
 import std.conv : to;
 
 /// Application-resolved consumer identity, not a second application entity.
@@ -134,6 +136,28 @@ ValidationResult validateServiceInstanceDeletion(TenantId tenant, GlobalAccountI
   return result;
 }
 
+/// Return the candidate ID after checking the complete authorized snapshot.
+/// No provider operation, authorization decision or state change is performed.
+Outcome!ServiceBindingId validatedServiceBindingCreation(TenantId tenant, GlobalAccountId account,
+    SubaccountId target, const ServiceInstance instance, ServiceBindingId candidate,
+    const BindingConsumerScope[] consumers, const PlatformServiceBinding[] bindings,
+    ErrorContext context = ErrorContext.init) @safe {
+  auto validation = validateServiceBindingCreation(tenant, account, target, instance,
+      candidate, consumers, bindings);
+  return validatedDomainValue(candidate, validation, context);
+}
+
+/// Return the instance ID if the supplied snapshot permits beginning deletion.
+/// The caller remains responsible for authorization and atomic execution.
+Outcome!ServiceInstanceId validatedServiceInstanceDeletion(TenantId tenant, GlobalAccountId account,
+    SubaccountId target, const ServiceInstance instance, const BindingConsumerScope[] consumers,
+    const PlatformServiceBinding[] bindings, ErrorContext context = ErrorContext.init) @safe {
+  auto validation = validateServiceInstanceDeletion(tenant, account, target, instance,
+      consumers, bindings);
+  ServiceInstanceId id = instance.id;
+  return validatedDomainValue(id, validation, context);
+}
+
 @safe unittest {
   bool hasIssue(ValidationResult result, string code) {
     foreach (issue; result.issues)
@@ -160,7 +184,22 @@ ValidationResult validateServiceInstanceDeletion(TenantId tenant, GlobalAccountI
 
   assert(hasIssue(validateServiceBindingCreation(tenant, account, target, instance, binding.id, [consumer], [binding]),
       "binding.instance.notReady"));
+  import uim.foundation.core.errors : ErrorCategory;
+  auto rejected = validatedServiceBindingCreation(tenant, account, target, instance,
+      binding.id, [consumer], [], ErrorContext("bind", "bind-1"));
+  assert(rejected.isErr);
+  auto error = rejected.error();
+  assert(error.category == ErrorCategory.validation && error.context.correlationId == "bind-1");
+  assert(error.issues == validateServiceBindingCreation(tenant, account, target, instance,
+      binding.id, [consumer], []).issues);
+  assert(error.issues.length >= 2);
+
   instance.markReady("provider-instance", actor);
+  auto accepted = validatedServiceBindingCreation(tenant, account, target, instance,
+      binding.id, [consumer], [binding]);
+  assert(accepted.isOk && accepted.value() == binding.id);
+  assert(validatedServiceBindingCreation(TenantId("other"), account, target, instance,
+      binding.id, [consumer], [binding]).isErr);
   assert(validateServiceBindingCreation(tenant, account, target, instance, binding.id, [consumer], [binding]).isValid);
   assert(hasIssue(validateServiceBindingCreation(tenant, account, target, instance, binding.id, [consumer], []),
       "binding.candidate.missing"));
@@ -201,11 +240,18 @@ ValidationResult validateServiceInstanceDeletion(TenantId tenant, GlobalAccountI
   instance.markReady("provider-instance", actor);
   binding.beginUnbinding(actor);
   binding.markUnbindFailed(actor);
+  auto blocked = validatedServiceInstanceDeletion(tenant, account, target, instance,
+      [consumer], [binding], ErrorContext("delete", "delete-1"));
+  assert(blocked.isErr && blocked.error().context.correlationId == "delete-1");
+  assert(blocked.error().issues == validateServiceInstanceDeletion(tenant, account,
+      target, instance, [consumer], [binding]).issues);
   assert(hasIssue(validateServiceInstanceDeletion(tenant, account, target, instance, [consumer], [binding]),
       "binding.delete.blocked"));
   binding.beginUnbinding(actor);
   binding.confirmUnbound(actor);
   assert(validateServiceInstanceDeletion(tenant, account, target, instance, [], [binding]).isValid);
+  auto eligible = validatedServiceInstanceDeletion(tenant, account, target, instance, [], [binding]);
+  assert(eligible.isOk && eligible.value() == instance.id);
   assert(validateServiceBindingCreation(tenant, account, target, instance, changed.id, [consumer], [binding, changed]).isValid);
   instance.beginDeletion(actor);
   assert(hasIssue(validateServiceBindingSnapshot(tenant, account, target, instance, [consumer], [changed]),
