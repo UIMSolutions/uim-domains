@@ -1,10 +1,33 @@
 """Verify resolved release versions and the technology-neutral BIM boundary."""
 import json
+import shlex
 import sys
 from pathlib import Path
 
 FOUNDATION = "0.3.0"
 FRAMEWORK = "26.12.4"
+
+
+def release_pins(manifest):
+    """Validate direct UIM release dependencies in line-oriented DUB SDL."""
+    releases = {"uim-foundation": FOUNDATION, "uim-framework": FRAMEWORK}
+    pins = {}
+    for number, line in enumerate(manifest.splitlines(), 1):
+        if line.split(maxsplit=1)[:1] != ["dependency"]:
+            continue
+        tokens = shlex.split(line)
+        if len(tokens) < 2:
+            raise ValueError(f"Missing dependency name on line {number}")
+        name = tokens[1]
+        version = releases.get(name.partition(":")[0])
+        if version is None:
+            continue
+        if name in pins:
+            raise ValueError(f"Duplicate {name} on line {number}")
+        if tokens[2:] != ["version=" + f"=={version}"]:
+            raise ValueError(f"Expected exact {name} {version} on line {number}")
+        pins[name] = version
+    return pins
 
 
 def check_graph(graph, mode):
