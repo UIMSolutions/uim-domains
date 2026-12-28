@@ -19,6 +19,10 @@ import uim.domains.documents.exceptions;
 import uim.domains.documents.services.naming;
 import uim.domains.documents.types;
 
+import uim.foundation.core.validation : ValidationResult;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
+
 @safe:
 
 enum size_t maxDescriptionLength = 2_000;
@@ -31,14 +35,33 @@ void ensureValid(T)(const auto ref T value) {
     throw new ValidationException(errors);
 }
 
-private void requireEnum(E)(ref string[] errors, E value, string field) {
-  if (!isMember!E(cast(string) value))
-    errors ~= field ~ " must be one of: " ~ memberValues!E.join(", ");
+/// Preserve the original diagnostics for validationErrors and ensureValid.
+private string[] messages(ValidationResult validation) {
+  string[] result;
+  foreach (issue; validation.issues)
+    result ~= issue.message;
+  return result;
 }
 
-private void requireDescription(ref string[] errors, string description) {
+/// Check a documents aggregate without throwing for business violations.
+Outcome!T validatedDocumentValue(T)(T value, ErrorContext context = ErrorContext.init) {
+  auto validation = validateDocumentValue(value);
+  return validatedDomainValue(value, validation, context);
+}
+
+private void requireEnum(E)(ref ValidationResult errors, E value, string field) {
+  if (!isMember!E(cast(string) value))
+    errors.addError("documents.enum.invalid", field, field ~ " must be one of: " ~ memberValues!E.join(", "));
+}
+
+private void requireName(ref ValidationResult errors, string name) {
+  foreach (problem; nameProblems(name))
+    errors.addError("documents.name.invalid", "name", problem);
+}
+
+private void requireDescription(ref ValidationResult errors, string description) {
   if (description.length > maxDescriptionLength)
-    errors ~= "description must not exceed 2000 characters";
+    errors.addError("documents.description.length", "description", "description must not exceed 2000 characters");
 }
 
 bool isHttpUrl(string url) pure {
@@ -46,95 +69,122 @@ bool isHttpUrl(string url) pure {
 }
 
 string[] validationErrors(const ref Repository r) {
-  string[] errors = nameProblems(r.name);
+  return messages(validateDocumentValue(r));
+}
+
+ValidationResult validateDocumentValue(const ref Repository r) {
+  ValidationResult errors;
+  requireName(errors, r.name);
   requireDescription(errors, r.description);
   requireEnum(errors, r.status, "status");
   if (r.maxFileSize < 0)
-    errors ~= "maxFileSize must not be negative";
+    errors.addError("documents.file_size.negative", "maxFileSize", "maxFileSize must not be negative");
   foreach (e; r.allowedFileTypes)
     if (e.length == 0 || e.length > 16 || !e.all!(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')))
-      errors ~= "allowedFileTypes must be lower case extensions without dot (e.g. pdf)";
+      errors.addError("documents.extension.invalid", "allowedFileTypes", "allowedFileTypes must be lower case extensions without dot (e.g. pdf)");
   return errors;
 }
 
 string[] validationErrors(const ref Folder f) {
-  string[] errors = nameProblems(f.name);
+  return messages(validateDocumentValue(f));
+}
+
+ValidationResult validateDocumentValue(const ref Folder f) {
+  ValidationResult errors;
+  requireName(errors, f.name);
   requireDescription(errors, f.description);
   if (!f.repositoryId.isAssigned)
-    errors ~= "repositoryId is required";
+    errors.addError("documents.repository.required", "repositoryId", "repositoryId is required");
   return errors;
 }
 
 string[] validationErrors(const ref Document d) {
-  string[] errors = nameProblems(d.name);
+  return messages(validateDocumentValue(d));
+}
+
+ValidationResult validateDocumentValue(const ref Document d) {
+  ValidationResult errors;
+  requireName(errors, d.name);
   requireDescription(errors, d.description);
   if (!d.repositoryId.isAssigned)
-    errors ~= "repositoryId is required";
+    errors.addError("documents.repository.required", "repositoryId", "repositoryId is required");
   requireEnum(errors, d.contentCategory, "contentCategory");
   requireEnum(errors, d.status, "status");
   if (d.contentCategory == ContentCategory.link && !isHttpUrl(d.linkUrl))
-    errors ~= "linkUrl must be an http(s) URL for link documents";
+    errors.addError("documents.link.invalid", "linkUrl", "linkUrl must be an http(s) URL for link documents");
   if (d.tags.length > maxTags)
-    errors ~= "at most 50 tags are allowed";
+    errors.addError("documents.tags.count", "tags", "at most 50 tags are allowed");
   foreach (t; d.tags)
     if (t.strip.length == 0 || t.length > 64) {
-      errors ~= "tags must have 1 to 64 characters";
+      errors.addError("documents.tags.length", "tags", "tags must have 1 to 64 characters");
       break;
     }
   if (d.properties.length > maxProperties)
-    errors ~= "at most 100 properties are allowed";
+    errors.addError("documents.properties.count", "properties", "at most 100 properties are allowed");
   foreach (k, v; d.properties)
     if (k.length == 0 || k.length > 64 || v.length > 1_000) {
-      errors ~= "property keys must have 1 to 64, values at most 1000 characters";
+      errors.addError("documents.properties.length", "properties", "property keys must have 1 to 64, values at most 1000 characters");
       break;
     }
   return errors;
 }
 
 string[] validationErrors(const ref Share s) {
-  string[] errors;
+  return messages(validateDocumentValue(s));
+}
+
+ValidationResult validateDocumentValue(const ref Share s) {
+  ValidationResult errors;
   if (!s.documentId.isAssigned)
-    errors ~= "documentId is required";
+    errors.addError("documents.document.required", "documentId", "documentId is required");
   requireEnum(errors, s.shareType, "shareType");
   requireEnum(errors, s.permissionLevel, "permissionLevel");
   if (s.shareType == ShareType.internal && s.sharedWith.strip.length == 0)
-    errors ~= "sharedWith (user name) is required for internal shares";
+    errors.addError("documents.recipient.required", "sharedWith", "sharedWith (user name) is required for internal shares");
   if (s.shareType == ShareType.external && !s.sharedWith.canFind('@'))
-    errors ~= "sharedWith must be an e-mail address for external shares";
+    errors.addError("documents.recipient.email", "sharedWith", "sharedWith must be an e-mail address for external shares");
   if (s.permissionLevel == PermissionLevel.none || s.permissionLevel == PermissionLevel.owner)
-    errors ~= "permissionLevel must be read, write or admin";
+    errors.addError("documents.permission.invalid", "permissionLevel", "permissionLevel must be read, write or admin");
   if (s.isLink && s.permissionLevel != PermissionLevel.read)
-    errors ~= "link shares (external, public) are read only";
+    errors.addError("documents.permission.read_only", "permissionLevel", "link shares (external, public) are read only");
   if (s.note.length > 500)
-    errors ~= "note must not exceed 500 characters";
+    errors.addError("documents.note.length", "note", "note must not exceed 500 characters");
   return errors;
 }
 
 string[] validationErrors(const ref Permission p) {
-  string[] errors;
+  return messages(validateDocumentValue(p));
+}
+
+ValidationResult validateDocumentValue(const ref Permission p) {
+  ValidationResult errors;
   requireEnum(errors, p.resourceType, "resourceType");
   requireEnum(errors, p.level, "level");
   if (p.resourceId.length == 0)
-    errors ~= "resourceId is required";
+    errors.addError("documents.resource.required", "resourceId", "resourceId is required");
   if (p.userName.strip.length == 0)
-    errors ~= "userName is required";
+    errors.addError("documents.username.required", "userName", "userName is required");
   if (p.level == PermissionLevel.none)
-    errors ~= "level must be read, write, admin or owner";
+    errors.addError("documents.permission.invalid", "level", "level must be read, write, admin or owner");
   return errors;
 }
 
 string[] validationErrors(const ref User u) {
-  string[] errors;
+  return messages(validateDocumentValue(u));
+}
+
+ValidationResult validateDocumentValue(const ref User u) {
+  ValidationResult errors;
   if (u.userName.strip.length == 0)
-    errors ~= "userName is required";
+    errors.addError("documents.username.required", "userName", "userName is required");
   else if (u.userName.length > 120)
-    errors ~= "userName must not exceed 120 characters";
+    errors.addError("documents.username.length", "userName", "userName must not exceed 120 characters");
   if (u.userName.length > 0 && !matchFirst(u.userName, ctRegex!(`^[A-Za-z0-9._@-]+$`)))
-    errors ~= "userName may only contain letters, digits and . _ @ -";
+    errors.addError("documents.username.format", "userName", "userName may only contain letters, digits and . _ @ -");
   if (u.email.length > 0 && !u.email.canFind('@'))
-    errors ~= "email is not valid";
+    errors.addError("documents.email.invalid", "email", "email is not valid");
   if (u.roles.length == 0)
-    errors ~= "at least one role is required";
+    errors.addError("documents.roles.required", "roles", "at least one role is required");
   foreach (r; u.roles)
     requireEnum(errors, r, "role");
   return errors;
@@ -169,4 +219,46 @@ unittest {
   bool thrown;
   try ensureValid(r.init); catch (ValidationException) thrown = true;
   assert(thrown);
+}
+
+@safe unittest {
+  import uim.foundation.core.errors : ErrorCategory;
+  Document doc;
+  doc.contentCategory = ContentCategory.link;
+  auto rejected = validatedDocumentValue(doc, ErrorContext("store", "doc-42"));
+  assert(rejected.isErr);
+  auto error = rejected.error();
+  assert(error.category == ErrorCategory.validation);
+  assert(error.context.correlationId == "doc-42");
+  auto issues = error.issues;
+  assert(issues == validateDocumentValue(doc).issues);
+  assert(issues.length == 3);
+  assert(issues[0].field == "name");
+  assert(issues[1].field == "repositoryId" && issues[1].code == "documents.repository.required");
+  assert(issues[2].field == "linkUrl" && issues[2].code == "documents.link.invalid");
+  string[] expected = ["name is required", "repositoryId is required",
+                       "linkUrl must be an http(s) URL for link documents"];
+  assert(validationErrors(doc) == expected);
+  try {
+    ensureValid(doc);
+    assert(false);
+  } catch (ValidationException e) {
+    assert(e.errors == expected && e.msg == expected.join("; "));
+  }
+  doc.name = "Contract";
+  doc.repositoryId = RepositoryId("0001");
+  doc.linkUrl = "https://example.org";
+  auto accepted = validatedDocumentValue(doc);
+  assert(accepted.isOk && accepted.value().repositoryId == doc.repositoryId);
+
+  import std.meta : AliasSeq;
+  static foreach (T; AliasSeq!(Repository, Folder, Share, Permission, User)) {
+    {
+      T item;
+      auto outcome = validatedDocumentValue(item);
+      assert(outcome.isErr);
+      assert(outcome.error().issues == validateDocumentValue(item).issues);
+      assert(messages(validateDocumentValue(item)) == validationErrors(item));
+    }
+  }
 }

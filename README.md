@@ -83,6 +83,24 @@ Use `validateEvent` from `uim.domains.domain.events` for a read-only
 `ValidationResult` without copying the event. Local creation through
 `createDomainEvent` still throws on invalid metadata.
 
+## Validation outcomes
+
+| Module | API | Success value |
+| --- | --- | --- |
+| `uim.domains.documents.services.validators` | `validatedDocumentValue` | Checked repository, folder, document, share, permission or user |
+| `uim.domains.management.services.service_binding_validation` | `validatedServiceBindingCreation` | Proposed binding ID |
+| Same management module | `validatedServiceInstanceDeletion` | Instance ID eligible for deletion |
+
+Pass an optional Foundation `ErrorContext` as the last argument. On failure,
+`outcome.error().issues` contains codes, fields and messages. For documents,
+`validateDocumentValue` returns the diagnostics alone. The existing
+`validationErrors` and `ensureValid` APIs retain their messages and order.
+Successful values are domain objects and can include private fields. Map them
+to explicit response types before serialization.
+
+Management checks require a complete, authorized snapshot. They do not execute
+operations or replace concurrency controls.
+
 ## Architecture direction
 
 See [modernization plan](docs/modernization.md).
