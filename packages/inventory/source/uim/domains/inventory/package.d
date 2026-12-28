@@ -11,6 +11,8 @@ import uim.domains.measurement : Amount, StockUnit, MeasuredQuantity;
 import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.domains.domain.validation : validatedDomainValue;
 
+public import uim.domains.inventory.ledger;
+
 @safe:
 
 struct StockKey {
@@ -86,7 +88,7 @@ unittest {
 
 enum StockAction { unset, receive, issue, reserve, release, issueReserved }
 
-/// Aggregate reservation totals. The application owns individual allocations.
+/// Aggregate reservation totals. Use InventoryLedger for order-specific allocations.
 struct MeasuredStock {
     enum snapshotType = "inventory.MeasuredStock.snapshot";
     TenantId tenantId;

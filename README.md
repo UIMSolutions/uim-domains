@@ -171,6 +171,39 @@ reduces both totals. These totals do not identify individual reservations.
 The application must verify allocation ownership, prevent repeated postings
 and persist the new balance and its snapshot event atomically.
 
+### Order reservations and material documents
+
+Use one `InventoryLedger` per trusted tenant, starting with empty stock.
+Post receipts before issuing or reserving goods. A reservation document ID
+identifies a full allocation against an order reference.
+
+```d
+alias Doc = MaterialDocumentId;
+auto ledger = new InventoryLedger(tenant);
+auto order = OrderReference("PO-0001");
+auto incoming = ledger.post(tenant, Doc("1"), Movement.receipt, stock.id, receipt);
+if (incoming.isOk) {
+    auto held = ledger.post(tenant, Doc("2"), Movement.reserve, stock.id,
+        receipt, StockBalanceId.init, order);
+    if (held.isOk) {
+        auto consumed = ledger.settle(tenant, Doc("3"), Doc("2"), order, Movement.consume);
+    }
+}
+```
+
+Use `Movement.release` to free the entire reservation instead. Transfers
+require distinct warehouses for the same product and unit. Both legs are
+checked before changing balances. A reversal uses a fresh ID and the original
+document ID, for example `ledger.reverse(tenant, Doc("4"), Doc("3"))`.
+It rechecks current balances and restores the reservation for a reversed
+consumption. Reverse a settlement before reversing its reservation.
+The journal retains the original plus a compensating document.
+
+The ledger is in memory and single-writer. The application must authorize
+the caller and order reference, ensure the correct product unit at first
+receipt, serialize operations and provide durable transactional storage.
+Duplicate IDs are rejected within the ledger lifetime.
+
 PurchaseOrder owns the tenant, supplier and text order number. Use
 `order.items = rows.idup;` for an immutable copy of an OrderItem array.
 Each item has a numeric line ID, product ID and measured quantity. Line IDs
