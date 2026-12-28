@@ -7,6 +7,10 @@ import uim.foundation.core.typedidentifier : TypedIdentifier;
 import uim.foundation.core.validation : ValidationResult;
 public import uim.domains.domain.snapshots : validateSnapshot, validatedSnapshot, createSnapshotEvent;
 
+import uim.domains.measurement : Amount, StockUnit, MeasuredQuantity;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
+
 @safe:
 
 struct StockKey {
@@ -17,6 +21,16 @@ struct StockKey {
 
 alias StockBalanceId = TypedIdentifier!("uim.domains.inventory.StockBalance", StockKey);
 
+private void validateStockKey(const ref StockBalanceId id, ref ValidationResult result) {
+    if (id.isAssigned) {
+        auto key = id.value;
+        if (key.warehouse.strip.length == 0)
+            result.addError("stock.warehouse.required", "id.warehouse", "Warehouse is required");
+        if (key.productNumber.strip.length == 0)
+            result.addError("stock.product.required", "id.productNumber", "Product number is required");
+    }
+}
+
 struct StockBalance {
     enum snapshotType = "inventory.StockBalance.snapshot";
     TenantId tenantId;
@@ -26,13 +40,7 @@ struct StockBalance {
 
     /// Additional field rules called by validateSnapshot after the tenant check.
     void validateFields(ref ValidationResult result) const {
-        if (id.isAssigned) {
-            auto key = id.value;
-            if (key.warehouse.strip.length == 0)
-                result.addError("stock.warehouse.required", "id.warehouse", "Warehouse is required");
-            if (key.productNumber.strip.length == 0)
-                result.addError("stock.product.required", "id.productNumber", "Product number is required");
-        }
+        validateStockKey(id, result);
         if (reserved > onHand)
             result.addError("stock.reserved.excess", "reserved", "Reservations exceed stock on hand");
     }
@@ -74,4 +82,96 @@ unittest {
     assert(generator.calls == 1 && event.payload.id == event.aggregateId);
     candidate.id = StockBalanceId.init;
     assert(validateSnapshot(tenant, candidate).issues[0].field == "id");
+}
+
+enum StockAction { unset, receive, issue, reserve, release, issueReserved }
+
+/// Aggregate reservation totals. The application owns individual allocations.
+struct MeasuredStock {
+    enum snapshotType = "inventory.MeasuredStock.snapshot";
+    TenantId tenantId;
+    StockBalanceId id;
+    StockUnit unit;
+    Amount onHand;
+    Amount reserved;
+
+    void validateFields(ref ValidationResult result) const {
+        validateStockKey(id, result);
+        MeasuredQuantity(unit, onHand).validate(result, "onHand", true);
+        MeasuredQuantity(unit, reserved).validate(result, "reserved", true);
+        if (reserved.raw > onHand.raw)
+            result.addError("stock.reserved.excess", "reserved", "Reservations exceed stock on hand");
+    }
+}
+
+/// Apply a single operation to a copy. No persistence or retries here.
+Outcome!MeasuredStock applyStockAction(TenantId tenant, MeasuredStock stock,
+    StockAction action, MeasuredQuantity quantity, ErrorContext context = ErrorContext.init) {
+    auto result = validateSnapshot(tenant, stock);
+    if (!result.isValid)
+        return validatedDomainValue(stock, result, context);
+    quantity.validate(result, "quantity");
+    if (quantity.unit != stock.unit)
+        result.addError("stock.unit.mismatch", "quantity", "Stock unit mismatch");
+    if (!result.isValid)
+        return validatedDomainValue(stock, result, context);
+
+    const delta = quantity.amount.raw;
+    const total = stock.onHand.raw;
+    const held = stock.reserved.raw;
+    switch (action) {
+        case StockAction.receive:
+            if (delta > long.max - total)
+                result.addError("stock.overflow", "quantity", "Stock amount exceeds capacity");
+            else
+                stock.onHand = Amount.fromRaw(total + delta);
+            break;
+        case StockAction.issue:
+        case StockAction.reserve:
+            if (delta > total - held)
+                result.addError("stock.unavailable", "quantity", "Insufficient available stock");
+            else if (action == StockAction.issue)
+                stock.onHand = Amount.fromRaw(total - delta);
+            else
+                stock.reserved = Amount.fromRaw(held + delta);
+            break;
+        case StockAction.release:
+        case StockAction.issueReserved:
+            if (delta > held)
+                result.addError("stock.not_reserved", "quantity", "Insufficient reserved stock");
+            else {
+                stock.reserved = Amount.fromRaw(held - delta);
+                if (action == StockAction.issueReserved)
+                    stock.onHand = Amount.fromRaw(total - delta);
+            }
+            break;
+        default:
+            result.addError("stock.action.invalid", "action", "Unknown stock action");
+    }
+    return validatedDomainValue(stock, result, context);
+}
+
+unittest {
+    auto t = TenantId("t");
+    auto stock = MeasuredStock(t, StockBalanceId(StockKey("01", "00042")), StockUnit.kilogram);
+    auto q = MeasuredQuantity(stock.unit, Amount.fromRaw(125_000));
+    auto received = applyStockAction(t, stock, StockAction.receive, q).value();
+    assert(stock.onHand.raw == 0 && received.onHand.raw == 125_000);
+    auto held = applyStockAction(t, received, StockAction.reserve, q).value();
+    assert(held.reserved.raw == 125_000);
+    assert(applyStockAction(t, held, StockAction.issue, q).isErr);
+    assert(applyStockAction(t, held, StockAction.reserve, q).isErr);
+    auto released = applyStockAction(t, held, StockAction.release, q).value();
+    assert(released.reserved.raw == 0 && released.onHand == received.onHand);
+    assert(applyStockAction(t, released, StockAction.release, q).isErr);
+    assert(applyStockAction(t, released, StockAction.issue, q).value().onHand.raw == 0);
+    auto issued = applyStockAction(t, held, StockAction.issueReserved, q).value();
+    assert(issued.onHand.raw == 0 && issued.reserved.raw == 0);
+    assert(applyStockAction(t, issued, StockAction.issueReserved, q).isErr);
+    assert(applyStockAction(TenantId("other"), stock, StockAction.receive, q).isErr);
+    assert(applyStockAction(t, stock, StockAction.unset, q).isErr);
+    stock.onHand = Amount.fromRaw(long.max);
+    assert(applyStockAction(t, stock, StockAction.receive, q).isErr);
+    q.unit = StockUnit.gram;
+    assert(applyStockAction(t, received, StockAction.issue, q).isErr);
 }
