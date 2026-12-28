@@ -101,6 +101,21 @@ to explicit response types before serialization.
 Management checks require a complete, authorized snapshot. They do not execute
 operations or replace concurrency controls.
 
+## Identity validation
+
+| Package | Structured diagnostics | Successful outcome |
+| --- | --- | --- |
+| Authentication | `IdentityValidator.userValidation` checks user name and email | `IdentityValidator.validatedUserName` returns the user name only |
+| Authentication | `IdentityValidator.passwordValidation` checks the existing password rules | Diagnostics only |
+| Authorization | `validationResult()` on applications, APIs, policies and assignments | `validatedManagedApplication`, `validatedApplicationApi`, `validatedAuthorizationPolicy`, `validatedPolicyAssignment` return checked candidates |
+| Directory | `displayNameValidation` checks the trimmed view | `validatedDisplayName` preserves the input string |
+
+These checks cover input structure. Continue to authenticate the caller,
+resolve the trusted tenant and evaluate access separately. The outcome helpers
+accept an optional final `ErrorContext`. Supply only non-sensitive metadata.
+Keep the legacy text and exception APIs internal because their messages can
+include submitted values. Use the structured issues for field-level feedback.
+
 ## Architecture direction
 
 See [modernization plan](docs/modernization.md).

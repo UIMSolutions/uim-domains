@@ -10,6 +10,10 @@ import std.ascii : isAlpha, isAlphaNum, isDigit;
 import std.uni : icmp;
 import uim.domains.directory;
 
+import uim.foundation.core.validation : ValidationResult;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
+
 mixin(ShowModule!());
 
 @safe:
@@ -21,10 +25,34 @@ bool sameName(string a, string b) {
 
 /// A display name: 1..max characters, no control characters.
 void validateDisplayName(string label, string value, size_t max = 120) {
+  auto result = checkDisplayName(label, value, max);
+  if (!result.isValid)
+    throw new DirectoryValidationException(result.issues[0].message);
+}
+
+private ValidationResult checkDisplayName(string label, string value, size_t max) {
+  ValidationResult result;
   auto v = value.strip;
-  validate(v.length > 0, label ~ " is required");
-  validate(v.length <= max, label ~ " must not exceed " ~ max.to!string ~ " characters");
-  validate(!v.any!(c => c < 0x20), label ~ " must not contain control characters");
+  if (!v.length)
+    result.addError("directory.display_name.required", "displayName", label ~ " is required");
+  if (v.length > max)
+    result.addError("directory.display_name.length", "displayName",
+        label ~ " must not exceed " ~ max.to!string ~ " characters");
+  if (v.any!(c => c < 0x20))
+    result.addError("directory.display_name.control", "displayName",
+        label ~ " must not contain control characters");
+  return result;
+}
+
+ValidationResult displayNameValidation(string value, size_t max = 120) {
+  return checkDisplayName("Display name", value, max);
+}
+
+/// Check the stripped view while retaining the caller's original spelling.
+Outcome!string validatedDisplayName(string value, size_t max = 120,
+    ErrorContext context = ErrorContext.init) {
+  auto result = displayNameValidation(value, max);
+  return validatedDomainValue(value, result, context);
 }
 
 /// A user name: 1..256 characters out of letters, digits and . _ - @ + '.
@@ -93,4 +121,20 @@ unittest {
   assert(isScope("directory.read") && isScope("uaa.resource") && !isScope("a b"));
   assert(isOptionalUrl("") && isOptionalUrl("https://x.io/me") && !isOptionalUrl("ftp://x"));
   assert(normalizedNames([" a", "B", "A", "", "b "]) == ["a", "B"]);
+}
+
+unittest {
+  auto rejected = validatedDisplayName("a\tb", 2, ErrorContext("rename", "dir-1"));
+  assert(rejected.isErr && rejected.error().context.correlationId == "dir-1");
+  auto issues = rejected.error().issues;
+  assert(issues.length == 2 && issues[0].code == "directory.display_name.length");
+  assert(issues[1].code == "directory.display_name.control");
+  assert(validatedDisplayName("  A  ", 1).value() == "  A  ");
+  assert(!displayNameValidation("   ").isValid);
+  try {
+    validateDisplayName("Schema name", "a\tb", 2);
+    assert(false);
+  } catch (DirectoryValidationException e) {
+    assert(e.status == 422 && e.msg == "Schema name must not exceed 2 characters");
+  }
 }

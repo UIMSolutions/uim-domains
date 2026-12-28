@@ -8,6 +8,10 @@ module uim.domains.authorization.entities.assignment;
 import uim.domains.authorization;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
+import uim.foundation.core.validation : ValidationResult;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
+
 mixin(ShowModule!());
 
 @safe:
@@ -42,12 +46,35 @@ struct PolicyAssignment {
   }
 
   void validate() const {
-    if (policyId.isNull)
-      throw AuthorizationException.invalid("policyId is required");
-    if (principalId.strip.length == 0)
-      throw AuthorizationException.invalid("principalId is required");
-    if (validFrom != 0 && validTo != 0 && validTo <= validFrom)
-      throw AuthorizationException.ruleViolation("validTo must be after validFrom");
+    checkFields(true);
+  }
+
+  /// Structural checks only. Policy evaluation remains a separate operation.
+  ValidationResult validationResult() const {
+    return checkFields(false);
+  }
+
+  private ValidationResult checkFields(bool legacy) const {
+    ValidationResult result;
+    if (policyId.isNull) {
+      if (legacy)
+        throw AuthorizationException.invalid("policyId is required");
+      result.addError("authorization.assignment.policyId.required", "policyId",
+          "policyId is required");
+    }
+    if (principalId.strip.length == 0) {
+      if (legacy)
+        throw AuthorizationException.invalid("principalId is required");
+      result.addError("authorization.assignment.principalId.required", "principalId",
+          "principalId is required");
+    }
+    if (validFrom != 0 && validTo != 0 && validTo <= validFrom) {
+      if (legacy)
+        throw AuthorizationException.ruleViolation("validTo must be after validFrom");
+      result.addError("authorization.assignment.interval.invalid", "validTo",
+          "validTo must be after validFrom");
+    }
+    return result;
   }
 }
 
@@ -67,4 +94,28 @@ unittest {
   assert(a.isExpired(200));
   a.validTo = 50;
   assert(failsWith(AuthorizationErrorKind.ruleViolation, () { a.validate(); }));
+}
+
+/// Return a checked candidate without activating or assigning any policy.
+Outcome!PolicyAssignment validatedPolicyAssignment(PolicyAssignment candidate, ErrorContext context = ErrorContext.init) {
+  auto result = candidate.validationResult();
+  return validatedDomainValue(candidate, result, context);
+}
+
+unittest {
+  PolicyAssignment candidate;
+  candidate.validFrom = 20;
+  candidate.validTo = 10;
+  auto rejected = validatedPolicyAssignment(candidate, ErrorContext("check", "authz-1"));
+  assert(rejected.isErr && rejected.error().context.correlationId == "authz-1");
+  auto issues = rejected.error().issues;
+  assert(issues == candidate.validationResult().issues);
+  assert(issues.length == 3 && issues[0].field == "policyId");
+  assert(failsWith(AuthorizationErrorKind.invalid, () { candidate.validate(); }));
+  candidate.policyId = PolicyId("p");
+  candidate.principalId = "group";
+  assert(failsWith(AuthorizationErrorKind.ruleViolation, () { candidate.validate(); }));
+  candidate.validTo = 21;
+  candidate.validate();
+  assert(validatedPolicyAssignment(candidate).isOk);
 }
