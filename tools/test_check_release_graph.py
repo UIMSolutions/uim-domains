@@ -1,4 +1,7 @@
+import json
+import shlex
 import unittest
+from pathlib import Path
 from check_release_graph import check_graph, FOUNDATION, FRAMEWORK
 
 
@@ -29,3 +32,30 @@ class ReleaseGraphTests(unittest.TestCase):
     def test_bim_rejects_framework(self):
         with self.assertRaises(ValueError):
             check_graph({"packages": self.aggregate}, "bim")
+
+    def test_release_pins(self):
+        root = Path(__file__).resolve().parents[1]
+        versions = json.loads((root / "dub.selections.json").read_text())["versions"]
+        self.assertEqual(versions["uim-foundation"], FOUNDATION)
+        self.assertEqual(versions["uim-framework"], FRAMEWORK)
+
+        shared = {"uim-foundation": FOUNDATION, "uim-framework:oop": FRAMEWORK}
+        for path, pins in {
+            "dub.sdl": shared,
+            "packages/domain/dub.sdl": shared,
+            "packages/bim/dub.sdl": {
+                "uim-foundation:core": FOUNDATION,
+                "uim-foundation:types": FOUNDATION,
+            },
+            "packages/mydomain/dub.sdl": {"uim-foundation": FOUNDATION},
+        }.items():
+            with self.subTest(path=path):
+                lines = (root / path).read_text(encoding="utf-8").splitlines()
+                actual = []
+                for line in lines:
+                    if line.split(maxsplit=1)[:1] == ["dependency"]:
+                        tokens = shlex.split(line)
+                        if tokens[1].split(":")[0] in ("uim-foundation", "uim-framework"):
+                            actual.append(tokens[1:])
+                expected = [[name, "version=" + f"=={version}"] for name, version in pins.items()]
+                self.assertCountEqual(actual, expected)
