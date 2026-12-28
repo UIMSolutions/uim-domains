@@ -1,8 +1,8 @@
 import json
-import shlex
 import unittest
 from pathlib import Path
-from check_release_graph import check_graph, FOUNDATION, FRAMEWORK
+
+from check_release_graph import check_graph, FOUNDATION, FRAMEWORK, release_pins
 
 
 class ReleaseGraphTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class ReleaseGraphTests(unittest.TestCase):
         self.assertEqual(versions["uim-framework"], FRAMEWORK)
 
         shared = {"uim-foundation": FOUNDATION, "uim-framework:oop": FRAMEWORK}
-        for path, pins in {
+        required = {
             "dub.sdl": shared,
             "packages/domain/dub.sdl": shared,
             "packages/bim/dub.sdl": {
@@ -48,14 +48,30 @@ class ReleaseGraphTests(unittest.TestCase):
                 "uim-foundation:types": FOUNDATION,
             },
             "packages/mydomain/dub.sdl": {"uim-foundation": FOUNDATION},
-        }.items():
+        }
+        manifests = set(required)
+        manifests.update(path.relative_to(root).as_posix()
+                         for path in root.glob("packages/*/dub.sdl"))
+        for path in sorted(manifests):
             with self.subTest(path=path):
-                lines = (root / path).read_text(encoding="utf-8").splitlines()
-                actual = []
-                for line in lines:
-                    if line.split(maxsplit=1)[:1] == ["dependency"]:
-                        tokens = shlex.split(line)
-                        if tokens[1].split(":")[0] in ("uim-foundation", "uim-framework"):
-                            actual.append(tokens[1:])
-                expected = [[name, "version=" + f"=={version}"] for name, version in pins.items()]
-                self.assertCountEqual(actual, expected)
+                actual = release_pins((root / path).read_text(encoding="utf-8"))
+                if path in required:
+                    self.assertEqual(actual, required[path])
+
+    def test_optional_package_release_constraints(self):
+        manifest = 'dependency "uim-domains:common" version="*"\n'
+        self.assertEqual(release_pins(manifest), {})
+        for dependency in (
+            'dependency "uim-foundation" version="~main"',
+            'dependency "uim-framework:oop" version="*"',
+            'dependency "uim-framework" version="==26.12.3"',
+            'dependency "uim-foundation:core" path="../local"',
+            f'dependency "uim-foundation" repository="git+https://example.org/repo" version="=={FOUNDATION}"',
+        ):
+            with self.subTest(dependency=dependency), self.assertRaises(ValueError):
+                release_pins(manifest + dependency)
+
+    def test_duplicate_release_dependency(self):
+        line = f'dependency "uim-foundation:core" version="=={FOUNDATION}"\n'
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            release_pins(line * 2)
