@@ -8,6 +8,10 @@ module uim.domains.authentication.services.validator;
 
 import uim.domains.authentication;
 
+import uim.foundation.core.validation : ValidationResult;
+import uim.foundation.core.errors : Outcome, ErrorContext;
+import uim.domains.domain.validation : validatedDomainValue;
+
 mixin(ShowModule!());
 
 @safe:
@@ -28,26 +32,58 @@ struct IdentityValidator {
     return (value.startsWith("https://") && value.length > 8) || (value.startsWith("http://") && value.length > 7);
   }
 
+  private static string[] messages(ValidationResult result) {
+    string[] errors;
+    foreach (issue; result.issues)
+      errors ~= issue.message;
+    return errors;
+  }
+
   /// Password policy: at least minLength characters with letters and digits.
   static string[] validatePassword(string password, size_t minLength = 8) {
-    string[] errors;
+    return messages(passwordValidation(password, minLength));
+  }
+
+  /// Report only policy violations. Never return the password as an outcome.
+  static ValidationResult passwordValidation(string password, size_t minLength = 8) {
+    ValidationResult errors;
     if (password.length < minLength)
-      errors ~= "password must have at least " ~ minLength.to!string ~ " characters";
+      errors.addError("authentication.password.length", "password",
+          "password must have at least " ~ minLength.to!string ~ " characters");
     if (!password.any!(c => c >= '0' && c <= '9'))
-      errors ~= "password must contain a digit";
+      errors.addError("authentication.password.digit", "password",
+          "password must contain a digit");
     if (!password.any!(c => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
-      errors ~= "password must contain a letter";
+      errors.addError("authentication.password.letter", "password",
+          "password must contain a letter");
     return errors;
   }
 
   static string[] validate(const IAUser u) {
-    string[] errors;
+    return messages(checkUser(u, true));
+  }
+
+  static ValidationResult userValidation(const ref IAUser u) {
+    return checkUser(u, false);
+  }
+
+  /// Validate profile fields only. Return no credential-bearing entity.
+  static Outcome!string validatedUserName(const ref IAUser u, ErrorContext context = ErrorContext.init) {
+    auto result = userValidation(u);
+    return validatedDomainValue(u.userName, result, context);
+  }
+
+  private static ValidationResult checkUser(const ref IAUser u, bool legacy) {
+    ValidationResult errors;
     if (u.userName.strip.length == 0)
-      errors ~= "userName is required";
+      errors.addError("authentication.username.required", "userName",
+          "userName is required");
     else if (u.userName.canFind(' '))
-      errors ~= "userName must not contain spaces";
+      errors.addError("authentication.username.spaces", "userName",
+          "userName must not contain spaces");
     if (!isEmail(u.email))
-      errors ~= "email '" ~ u.email ~ "' is not a valid e-mail address";
+      errors.addError("authentication.email.invalid", "email",
+          legacy ? "email '" ~ u.email ~ "' is not a valid e-mail address" : "Invalid e-mail address");
     return errors;
   }
 
@@ -132,6 +168,21 @@ unittest {
   u.userName = "jane";
   u.email = "jane@example.com";
   assert(IdentityValidator.validate(u).length == 0);
+
+  assert(IdentityValidator.validatedUserName(u).value() == "jane");
+  u.userName = " ";
+  u.email = "private-input";
+  auto failure = IdentityValidator.validatedUserName(u, ErrorContext("profile", "req-1"));
+  assert(failure.isErr && failure.error().context.correlationId == "req-1");
+  auto issues = failure.error().issues;
+  assert(issues.length == 2 && issues[0].field == "userName");
+  assert(issues[1].field == "email" && issues[1].message == "Invalid e-mail address");
+  assert(IdentityValidator.validate(u) == ["userName is required",
+      "email 'private-input' is not a valid e-mail address"]);
+  auto passwordIssues = IdentityValidator.passwordValidation("abc", 9).issues;
+  assert(passwordIssues.length == 2 && passwordIssues[0].code == "authentication.password.length");
+  assert(passwordIssues[1].message == "password must contain a digit");
+  assert(IdentityValidator.passwordValidation("Secret123").isValid);
 
   AuthorizationPolicy p;
   p.name = "admins";
