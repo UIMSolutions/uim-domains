@@ -59,6 +59,30 @@ done
 
 The root manifest pins UIM Foundation 0.3.0 and UIM Framework 26.12.4 and uses vibe.d 0.10.7-compatible releases. A successful root build does not replace individual subpackage tests. CI must validate the baseline before release.
 
+## Validating received events
+
+Use `validatedEvent` from `uim.domains.domain` to check a received
+`DomainEvent` before processing it. For example, inside a consumer:
+
+```d
+import uim.domains.domain : validatedEvent;
+import uim.foundation.core.errors : ErrorContext;
+
+auto outcome = validatedEvent(event, ErrorContext("receive", requestId));
+if (outcome.isErr) {
+    auto error = outcome.error();
+    // Report error.issues and error.context.correlationId to the caller.
+    return;
+}
+auto accepted = outcome.value();
+```
+
+The check covers envelope metadata only. Validate the payload and authorize
+the tenant separately. The caller supplies the diagnostic correlation ID.
+Use `validateEvent` from `uim.domains.domain.events` for a read-only
+`ValidationResult` without copying the event. Local creation through
+`createDomainEvent` still throws on invalid metadata.
+
 ## Architecture direction
 
 See [modernization plan](docs/modernization.md).

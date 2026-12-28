@@ -5,6 +5,8 @@ import std.datetime.systime : SysTime;
 import uim.foundation.core.identifiers : Id;
 import uim.foundation.core.clock : IClock, FixedClock;
 import uim.foundation.core.uuid : IIdGenerator;
+import uim.domains.domain.validation : validatedDomainValue;
+import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.foundation.core.validation : ValidationResult;
 
 alias DomainEventId = Id!"uim.domains.domain.event";
@@ -34,24 +36,40 @@ private bool missingEventId(T)(const ref T id) @safe {
         return !id.isAssigned();
 }
 
+// Check caller-supplied fields before consuming an event ID or reading the clock.
+private void checkMetadata(T, A)(ref ValidationResult result, const ref T tenantId,
+    const ref A aggregateId, string eventType, uint schemaVersion, ulong aggregateRevision) @safe {
+    if (missingEventId(tenantId))
+        result.addError("required", "tenantId", "Tenant identifier required");
+    if (missingEventId(aggregateId))
+        result.addError("required", "aggregateId", "Aggregate identifier required");
+    if (eventType.length == 0)
+        result.addError("required", "eventType", "Event type required");
+    if (schemaVersion == 0)
+        result.addError("positive", "schemaVersion", "Schema version must be positive");
+    if (aggregateRevision == 0)
+        result.addError("positive", "aggregateRevision", "Aggregate revision must be positive");
+}
+
 /// Check envelope metadata. Payload rules belong to the owning domain.
 ValidationResult validateEvent(P, A, T)(const ref DomainEvent!(P, A, T) event) @safe {
     ValidationResult result;
     if (event.eventId.isEmpty)
         result.addError("required", "eventId", "Event identifier required");
-    if (missingEventId(event.tenantId))
-        result.addError("required", "tenantId", "Tenant identifier required");
-    if (missingEventId(event.aggregateId))
-        result.addError("required", "aggregateId", "Aggregate identifier required");
-    if (event.eventType.length == 0)
-        result.addError("required", "eventType", "Event type required");
-    if (event.schemaVersion == 0)
-        result.addError("positive", "schemaVersion", "Schema version must be positive");
-    if (event.aggregateRevision == 0)
-        result.addError("positive", "aggregateRevision", "Aggregate revision must be positive");
+    checkMetadata(result, event.tenantId, event.aggregateId, event.eventType,
+        event.schemaVersion, event.aggregateRevision);
     if (!event.causationId.isEmpty && event.causationId == event.eventId)
         result.addError("self_reference", "causationId", "Event cannot cause itself");
     return result;
+}
+
+/// Validate a received snapshot and retain all envelope issues in ErrorInfo.
+/// The diagnostic context is supplied by the caller, independent of the envelope.
+/// As with Foundation Result, the payload must be default-initializable and assignable.
+Outcome!(DomainEvent!(P, A, T)) validatedEvent(P, A, T)(
+    DomainEvent!(P, A, T) event, ErrorContext context = ErrorContext.init) @safe {
+    auto validation = validateEvent(event);
+    return validatedDomainValue(event, validation, context);
 }
 
 /// Create metadata with injectable infrastructure. Does not publish or persist.
@@ -63,8 +81,9 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     DomainEventId causation = DomainEventId.init) @safe {
     if (clock is null || generator is null)
         throw new Exception("Event clock and identifier generator required");
-    if (missingEventId(tenantId) || missingEventId(aggregateId) || eventType.length == 0 ||
-        schemaVersion == 0 || aggregateRevision == 0)
+    ValidationResult validation;
+    checkMetadata(validation, tenantId, aggregateId, eventType, schemaVersion, aggregateRevision);
+    if (!validation.isValid)
         throw new Exception("Invalid domain event metadata");
     auto id = DomainEventId(generator.newId());
     if (id.isEmpty || id == causation)
@@ -83,7 +102,8 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     struct OrderCreated { int quantity; }
     final class TestGenerator : IIdGenerator {
         string value = "event-1";
-        override string newId() @safe { return value; }
+        size_t calls;
+        override string newId() @safe { ++calls; return value; }
     }
     auto time = SysTime(DateTime(2026, 1, 1), UTC());
     auto clock = new FixedClock(time);
@@ -94,14 +114,34 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     assert(validateEvent(event).isValid);
     assert(event.occurredAt == time && event.eventId.value == "event-1");
     assert(event.payload.quantity == 2 && event.correlationId.value == "request-1");
+    auto accepted = validatedEvent(event);
+    assert(accepted.isOk && accepted.value().eventId == event.eventId);
+    assert(accepted.value().payload.quantity == 2);
     event.causationId = event.eventId;
     assert(!validateEvent(event).isValid);
+    auto self = validatedEvent(event);
+    assert(self.isErr && self.error().issues[0].code == "self_reference");
     event.causationId = DomainEventId.init;
     event.tenantId = Tenant.init;
     event.schemaVersion = 0;
     assert(validateEvent(event).issues.length == 2);
     auto empty = typeof(event).init;
     assert(!validateEvent(empty).isValid);
+    import uim.foundation.core.errors : ErrorCategory;
+    auto rejected = validatedEvent(empty, ErrorContext("receive", "request-42"));
+    assert(rejected.isErr);
+    auto error = rejected.error();
+    assert(error.category == ErrorCategory.validation);
+    assert(error.context.correlationId == "request-42");
+    auto issues = error.issues;
+    assert(issues == validateEvent(empty).issues);
+    assert(issues.length == 6);
+    foreach (i, field; ["eventId", "tenantId", "aggregateId", "eventType",
+                         "schemaVersion", "aggregateRevision"]) {
+        assert(issues[i].field == field);
+        assert(issues[i].code == (i < 4 ? "required" : "positive"));
+    }
+    assert(generator.calls == 1);
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 1, null, generator));
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
@@ -114,6 +154,7 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
         Tenant("t"), "order.created", 0, 1, clock, generator));
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 0, clock, generator));
+    assert(generator.calls == 1); // Invalid input consumed no IDs.
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 1, clock, generator,
         DomainCorrelationId.init, DomainEventId("event-1")));
@@ -124,6 +165,7 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     auto row = createDomainEvent(OrderCreated(2), RowId.fromValue(0L),
         tenant, "order.created", 1, 1, clock, generator);
     assert(validateEvent(row).isValid);
+    assert(validatedEvent(row).isOk);
     assert(row.tenantId.value == "000123" && row.aggregateId.value == 0L);
     row.aggregateId = RowId.init;
     row.tenantId = TenantKey.init;
@@ -141,6 +183,7 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     auto composite = createDomainEvent(OrderCreated(2), order,
         tenant, "order.created", 1, 1, clock, generator);
     assert(validateEvent(composite).isValid);
+    assert(validatedEvent(composite).isOk);
     assert(composite.aggregateId.value.company == "0010");
     assertThrown!Exception(createDomainEvent(OrderCreated(2), order,
         TenantKey.init, "order.created", 1, 1, clock, generator));
