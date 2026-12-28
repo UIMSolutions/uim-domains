@@ -175,7 +175,7 @@ and persist the new balance and its snapshot event atomically.
 
 Use one `InventoryLedger` per trusted tenant, starting with empty stock.
 Post receipts before issuing or reserving goods. A reservation document ID
-identifies a full allocation against an order reference.
+identifies an allocation against an order reference.
 
 ```d
 alias Doc = MaterialDocumentId;
@@ -191,7 +191,7 @@ if (incoming.isOk) {
 }
 ```
 
-Use `Movement.release` to free the entire reservation instead. Transfers
+Use `Movement.release` to free the remaining reservation instead. Transfers
 require distinct warehouses for the same product and unit. Both legs are
 checked before changing balances. A reversal uses a fresh ID and the original
 document ID, for example `ledger.reverse(tenant, Doc("4"), Doc("3"))`.
@@ -209,6 +209,27 @@ PurchaseOrder owns the tenant, supplier and text order number. Use
 Each item has a numeric line ID, product ID and measured quantity. Line IDs
 must be unique within the order. The application resolves product units and
 supplier references. Both models support the ERP snapshot functions above.
+
+### Partial fulfillment and stock tracking
+
+- `settlePartial(tenant, doc, reservation, order, movement, quantity)` consumes
+  or releases a positive portion. `settle` processes the remainder.
+  `findRemaining` reports the open amount, including zero for completed
+  allocations. Undo each active settlement before cancelling a reservation.
+- `receiveDelivery(tenant, doc, purchase, line, stock, quantity)` receives
+  part of an authorized PurchaseOrder line. The first receipt fixes supplier,
+  product, quantity and unit for this order/line pair. Successful reversals
+  reopen only their own quantity. Use this API for purchase receipts. Generic
+  receipts carry no order limit.
+- `StockKey(warehouse, productNumber, batch, serial)` defaults the last two
+  fields to empty for untracked goods. A transfer preserves both codes.
+  Each nonempty serial represents one piece per product and tenant, across
+  all warehouses and batches. Issuing it retains its registration. Only
+  reversing the receipt frees it for a corrected receipt.
+
+Rebuild dependent binaries after the StockKey and MaterialDocument layout
+changes. Map legacy keys to empty tracking fields. The application enforces
+the product's tracking policy and supplies canonical, case-sensitive codes.
 
 ## Architecture direction
 

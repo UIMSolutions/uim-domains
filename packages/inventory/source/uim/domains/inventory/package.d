@@ -19,6 +19,8 @@ struct StockKey {
     enum isIdentifierKey = true;
     string warehouse;
     string productNumber;
+    string batch;
+    string serial;
 }
 
 alias StockBalanceId = TypedIdentifier!("uim.domains.inventory.StockBalance", StockKey);
@@ -26,6 +28,8 @@ alias StockBalanceId = TypedIdentifier!("uim.domains.inventory.StockBalance", St
 private void validateStockKey(const ref StockBalanceId id, ref ValidationResult result) {
     if (id.isAssigned) {
         auto key = id.value;
+        if (key.batch != key.batch.strip || key.serial != key.serial.strip)
+            result.addError("stock.tracking.invalid", "id", "Tracking codes cannot have outer whitespace");
         if (key.warehouse.strip.length == 0)
             result.addError("stock.warehouse.required", "id.warehouse", "Warehouse is required");
         if (key.productNumber.strip.length == 0)
@@ -43,6 +47,8 @@ struct StockBalance {
     /// Additional field rules called by validateSnapshot after the tenant check.
     void validateFields(ref ValidationResult result) const {
         validateStockKey(id, result);
+        if (id.isAssigned && id.value.serial.length && onHand > 1)
+            result.addError("stock.serial.capacity", "onHand", "A serial identifies one piece");
         if (reserved > onHand)
             result.addError("stock.reserved.excess", "reserved", "Reservations exceed stock on hand");
     }
@@ -101,6 +107,9 @@ struct MeasuredStock {
         validateStockKey(id, result);
         MeasuredQuantity(unit, onHand).validate(result, "onHand", true);
         MeasuredQuantity(unit, reserved).validate(result, "reserved", true);
+        if (id.isAssigned && id.value.serial.length &&
+            (unit != StockUnit.piece || onHand.raw > 1_000_000))
+            result.addError("stock.serial.capacity", "onHand", "A serial identifies one piece");
         if (reserved.raw > onHand.raw)
             result.addError("stock.reserved.excess", "reserved", "Reservations exceed stock on hand");
     }
@@ -150,6 +159,8 @@ Outcome!MeasuredStock applyStockAction(TenantId tenant, MeasuredStock stock,
         default:
             result.addError("stock.action.invalid", "action", "Unknown stock action");
     }
+    if (result.isValid)
+        stock.validateFields(result);
     return validatedDomainValue(stock, result, context);
 }
 

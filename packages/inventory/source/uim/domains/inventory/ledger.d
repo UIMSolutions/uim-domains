@@ -5,7 +5,9 @@ import std.string : strip;
 import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.domains.domain.validation : validatedDomainValue;
 import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, applyStockAction;
-import uim.domains.measurement : MeasuredQuantity;
+import uim.domains.measurement : MeasuredQuantity, Amount;
+import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId;
+import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.foundation.core.typedidentifier : StringId;
 import uim.foundation.core.validation : ValidationResult;
@@ -28,6 +30,7 @@ struct MaterialDocument {
     OrderReference order;
     MaterialDocumentId reservation;
     MaterialDocumentId reverses;
+    PurchaseOrderLineId purchaseLine;
 }
 
 /// One tenant per ledger. The caller serializes writes and authorizes each operation.
@@ -35,7 +38,17 @@ final class InventoryLedger {
     private TenantId owner;
     private MeasuredStock[StockBalanceId] balances;
     private MaterialDocument[MaterialDocumentId] journal;
-    private bool[MaterialDocumentId] closed;
+    private long[MaterialDocumentId] remaining;
+    private struct SerialKey { string product; string serial; }
+    private bool[SerialKey] registered;
+    private struct LineKey { string order; ulong line; }
+    private struct Delivery {
+        string product;
+        string supplier;
+        MeasuredQuantity ordered;
+        long received;
+    }
+    private Delivery[LineKey] deliveries;
     private bool[MaterialDocumentId] reversed;
 
     this(TenantId tenant) {
@@ -81,19 +94,72 @@ final class InventoryLedger {
         return apply(MaterialDocument(owner, id, movement, stock, quantity, destination, order), context);
     }
 
-    /// Release or consume the full quantity recorded on the original reservation.
+    /// Only the open part of the specified order allocation can be settled.
+    bool findRemaining(TenantId tenant, MaterialDocumentId reservation, OrderReference order,
+        out MeasuredQuantity quantity) {
+        if (tenant != owner || reservation !in remaining || reservation in reversed ||
+            journal[reservation].order != order)
+            return false;
+        quantity = journal[reservation].quantity;
+        quantity.amount = Amount.fromRaw(remaining[reservation]);
+        return true;
+    }
+
     Outcome!MaterialDocument settle(TenantId tenant, MaterialDocumentId id,
         MaterialDocumentId reservation, OrderReference order, Movement movement,
         ErrorContext context = ErrorContext.init) {
-        MaterialDocument original;
-        if (!findDocument(tenant, reservation, original) || original.movement != Movement.reserve ||
-            original.reverses.isAssigned || original.order != order ||
-            reservation in closed || reservation in reversed)
+        MeasuredQuantity open;
+        if (!findRemaining(tenant, reservation, order, open))
+            return reject("reservation.unavailable", "reservation", context);
+        return settlePartial(tenant, id, reservation, order, movement, open, context);
+    }
+
+    Outcome!MaterialDocument settlePartial(TenantId tenant, MaterialDocumentId id,
+        MaterialDocumentId reservation, OrderReference order, Movement movement,
+        MeasuredQuantity quantity, ErrorContext context = ErrorContext.init) {
+        MeasuredQuantity open;
+        if (!findRemaining(tenant, reservation, order, open) || open.amount.raw == 0 ||
+            quantity.unit != open.unit || quantity.amount.raw > open.amount.raw)
             return reject("reservation.unavailable", "reservation", context);
         if (movement != Movement.release && movement != Movement.consume)
             return reject("settlement.invalid", "movement", context);
-        return apply(MaterialDocument(owner, id, movement, original.stockId,
-            original.quantity, StockBalanceId.init, order, reservation), context);
+        return apply(MaterialDocument(owner, id, movement, journal[reservation].stockId,
+            quantity, StockBalanceId.init, order, reservation), context);
+    }
+
+    /// Receive against a trusted order snapshot. The first receipt fixes line terms.
+    Outcome!MaterialDocument receiveDelivery(TenantId tenant, MaterialDocumentId id,
+        PurchaseOrder purchase, PurchaseOrderLineId line, StockBalanceId stock,
+        MeasuredQuantity quantity, ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || !validateSnapshot(tenant, purchase).isValid ||
+            !line.isAssigned || !stock.isAssigned)
+            return reject("delivery.invalid", "purchase", context);
+        foreach (ref item; purchase.items) {
+            if (item.id != line) continue;
+            auto key = LineKey(purchase.id.value, line.value);
+            auto terms = Delivery(item.productId.value, purchase.supplierId.value, item.quantity, 0);
+            if (key in deliveries) {
+                auto prior = deliveries[key];
+                if (prior.product != terms.product || prior.supplier != terms.supplier ||
+                    prior.ordered.unit != terms.ordered.unit ||
+                    prior.ordered.amount.raw != terms.ordered.amount.raw)
+                    return reject("delivery.changed", "purchase", context);
+                terms.received = prior.received;
+            }
+            if (stock.value.productNumber != terms.product || quantity.unit != terms.ordered.unit ||
+                quantity.amount.raw > terms.ordered.amount.raw - terms.received)
+                return reject("delivery.mismatch", "quantity", context);
+            auto doc = MaterialDocument(owner, id, Movement.receipt, stock, quantity);
+            doc.order = OrderReference(key.order);
+            doc.purchaseLine = line;
+            auto posted = apply(doc, context);
+            if (posted.isOk) {
+                terms.received += quantity.amount.raw;
+                deliveries[key] = terms;
+            }
+            return posted;
+        }
+        return reject("delivery.unknown", "line", context);
     }
 
     /// Reverse once against current balances, never by restoring an old snapshot.
@@ -101,7 +167,8 @@ final class InventoryLedger {
         MaterialDocumentId originalId, ErrorContext context = ErrorContext.init) {
         MaterialDocument doc;
         if (!findDocument(tenant, originalId, doc) || doc.reverses.isAssigned ||
-            originalId in reversed || originalId in closed)
+            originalId in reversed ||
+            (doc.movement == Movement.reserve && remaining[originalId] != doc.quantity.amount.raw))
             return reject("reversal.unavailable", "reverses", context);
         doc.id = id;
         doc.reverses = originalId;
@@ -131,7 +198,8 @@ final class InventoryLedger {
                 break;
             case Movement.transfer:
                 if (!source.isAssigned || !target.isAssigned || source == target ||
-                    source.value.productNumber != target.value.productNumber)
+                    source.value.productNumber != target.value.productNumber ||
+                    source.value.batch != target.value.batch || source.value.serial != target.value.serial)
                     return reject("transfer.invalid", "destination", context);
                 if (undo) {
                     source = doc.destination;
@@ -152,6 +220,12 @@ final class InventoryLedger {
                 return reject("movement.invalid", "movement", context);
         }
 
+        SerialKey serialKey;
+        if (doc.movement == Movement.receipt && source.isAssigned && source.value.serial.length) {
+            serialKey = SerialKey(source.value.productNumber, source.value.serial);
+            if (!undo && serialKey in registered)
+                return reject("serial.duplicate", "stockId", context);
+        }
         auto changed = applyStockAction(owner, current(source, doc.quantity), action, doc.quantity, context);
         if (changed.isErr) return Result.err(changed.error());
         if (undo && doc.movement == Movement.consume) {
@@ -166,10 +240,16 @@ final class InventoryLedger {
             balances[target] = credited.value();
         }
         balances[source] = changed.value();
-        if (doc.reservation.isAssigned) {
-            if (undo) closed.remove(doc.reservation);
-            else closed[doc.reservation] = true;
+        if (serialKey.serial.length) {
+            if (undo) registered.remove(serialKey);
+            else registered[serialKey] = true;
         }
+        if (undo && doc.purchaseLine.isAssigned)
+            deliveries[LineKey(doc.order.value, doc.purchaseLine.value)].received -= doc.quantity.amount.raw;
+        if (doc.movement == Movement.reserve && !undo)
+            remaining[doc.id] = doc.quantity.amount.raw;
+        if (doc.reservation.isAssigned)
+            remaining[doc.reservation] += undo ? doc.quantity.amount.raw : -doc.quantity.amount.raw;
         if (undo) reversed[doc.reverses] = true;
         journal[doc.id] = doc;
         return Result.ok(doc);
@@ -235,4 +315,86 @@ unittest {
     assert(ledger.findStock(tenant, b, stock) && stock.onHand.raw == long.max);
     assert(ledger.reverse(tenant, Id("back"), Id("in")).isOk);
     assert(!ledger.findStock(other, a, stock) && !stock.id.isAssigned);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto stock = StockBalanceId(StockKey("A", "P", "lot1"));
+    auto order = OrderReference("001");
+    auto full = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(900_000));
+    auto part = MeasuredQuantity(full.unit, Amount.fromRaw(300_000));
+    auto r = Id("reserve");
+    assert(ledger.post(t, Id("in"), Movement.receipt, stock, full).isOk);
+    assert(ledger.post(t, r, Movement.reserve, stock, full, StockBalanceId.init, order).isOk);
+    assert(ledger.settlePartial(t, Id("use"), r, order, Movement.consume, part).isOk);
+    assert(ledger.settlePartial(t, Id("over"), r, order, Movement.release, full).isErr);
+    assert(ledger.reverse(t, Id("cancel"), r).isErr);
+    assert(ledger.settlePartial(t, Id("free"), r, order, Movement.release, part).isOk);
+    MeasuredQuantity open;
+    assert(!ledger.findRemaining(TenantId("other"), r, order, open));
+    assert(ledger.findRemaining(t, r, order, open) && open.amount.raw == 300_000);
+    assert(ledger.settle(t, Id("rest"), r, order, Movement.consume).value().quantity.amount.raw == 300_000);
+    assert(ledger.findRemaining(t, r, order, open) && open.amount.raw == 0);
+    assert(ledger.reverse(t, Id("undo-use"), Id("use")).isOk);
+    assert(ledger.findRemaining(t, r, order, open) && open.amount.raw == 300_000);
+    assert(ledger.reverse(t, Id("undo-free"), Id("free")).isOk);
+    assert(ledger.reverse(t, Id("undo-rest"), Id("rest")).isOk);
+    assert(ledger.reverse(t, Id("cancel"), r).isOk);
+    MeasuredStock balance;
+    assert(ledger.findStock(t, stock, balance) && balance.reserved.raw == 0 &&
+        balance.onHand.raw == full.amount.raw);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto two = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(2_000_000));
+    auto purchase = PurchaseOrder(t, PurchaseOrderId("PO1"), BusinessPartnerId("S"),
+        [OrderItem(line, ProductId("P"), two)].idup);
+    auto a = StockBalanceId(StockKey("A", "P", "lot1", "001"));
+    auto b = StockBalanceId(StockKey("B", "P", "lot1", "001"));
+    auto c = StockBalanceId(StockKey("A", "P", "lot2", "002"));
+    assert(ledger.receiveDelivery(t, Id("bad"), purchase, line, a, two).isErr);
+    assert(ledger.receiveDelivery(t, Id("first"), purchase, line, a, one).isOk);
+    assert(ledger.receiveDelivery(t, Id("dup"), purchase, line, b, one).isErr);
+    assert(ledger.post(t, Id("wrong"), Movement.transfer, a, one, c).isErr);
+    assert(ledger.post(t, Id("move"), Movement.transfer, a, one, b).isOk);
+    assert(ledger.receiveDelivery(t, Id("second"), purchase, line, c, one).isOk);
+    auto d = StockBalanceId(StockKey("B", "P", "lot3", "003"));
+    assert(ledger.receiveDelivery(t, Id("third"), purchase, line, d, one).isErr);
+    assert(ledger.reverse(t, Id("undo"), Id("first")).isErr);
+    assert(ledger.receiveDelivery(t, Id("third"), purchase, line, d, one).isErr);
+    assert(ledger.reverse(t, Id("undo"), Id("second")).isOk);
+    assert(ledger.receiveDelivery(t, Id("third"), purchase, line, d, one).isOk);
+    assert(ledger.post(t, Id("issue"), Movement.issue, b, one).isOk);
+    assert(ledger.post(t, Id("reuse"), Movement.receipt, a, one).isErr);
+    assert(ledger.post(t, Id("repeat"), Movement.receipt, c, one).isOk);
+    MeasuredStock balance;
+    assert(ledger.findStock(t, c, balance) && balance.onHand.raw == one.amount.raw);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto a = StockBalanceId(StockKey("A", "P", "01"));
+    auto b = StockBalanceId(StockKey("A", "P", "02"));
+    auto q = MeasuredQuantity(StockUnit.liter, Amount.fromRaw(250_000));
+    assert(ledger.post(t, MaterialDocumentId("in"), Movement.receipt, a, q).isOk);
+    assert(ledger.post(t, MaterialDocumentId("wrong"), Movement.issue, b, q).isErr);
+    auto other = StockBalanceId(StockKey("B", "P", "02"));
+    assert(ledger.post(t, MaterialDocumentId("move"), Movement.transfer, a, q, other).isErr);
 }
