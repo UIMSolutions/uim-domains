@@ -116,6 +116,40 @@ accept an optional final `ErrorContext`. Supply only non-sensitive metadata.
 Keep the legacy text and exception APIs internal because their messages can
 include submitted values. Use the structured issues for field-level feedback.
 
+## ERP snapshots
+
+Import the desired subpackage directly. Each exports `validateSnapshot`
+(diagnostics), `validatedSnapshot` (checked value) and `createSnapshotEvent`
+(schema 1 event outcome).
+
+| Package | Model | Key within a tenant |
+| --- | --- | --- |
+| businesspartner | BusinessPartner | Text partner number |
+| product | Product | Text product number |
+| inventory | StockBalance | Warehouse and product number |
+| procurement | PurchaseOrderLine | Numeric row ID unique across orders, including zero |
+
+```d
+import uim.domains.product;
+import uim.domains.domain.types.ids.tenant : TenantId;
+
+auto tenant = TenantId("t1");
+auto item = Product(tenant, ProductId("00042"), "Bolt", "EA");
+auto result = validatedSnapshot(tenant, item);
+assert(result.isOk);
+```
+
+Supply the trusted tenant from the application and authorize separately.
+Call `createSnapshotEvent(tenant, item, revision, clock, generator)` with a
+positive stream revision. Invalid candidates consume no event ID. The caller
+owns revision concurrency, persistence and publication. Recheck received
+payloads and match their tenant and key against the envelope.
+
+These initial models use whole quantities in the product base unit. Stock
+reservations cannot exceed on-hand quantity. Procurement uses the partner
+and product ID types directly. Resolve references, supplier eligibility and
+unit consistency within the authorized tenant before committing changes.
+
 ## Architecture direction
 
 See [modernization plan](docs/modernization.md).

@@ -11,6 +11,8 @@ targetName "uim-domain-procurement"
 
 dependency "uim-domains:domain" version="*"
 dependency "uim-domains:common" version="*"
+dependency "uim-domains:businesspartner" version="*"
+dependency "uim-domains:product" version="*"
 configuration "default" {
 	targetType "library"
 }
