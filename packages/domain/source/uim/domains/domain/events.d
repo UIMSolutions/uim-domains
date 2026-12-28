@@ -26,14 +26,22 @@ struct DomainEvent(TPayload, TAggregateId, TTenantId) {
     TPayload payload;
 }
 
+/// Legacy IDs expose isEmpty. Typed IDs distinguish zero from unassigned.
+private bool missingEventId(T)(const ref T id) @safe {
+    static if (__traits(compiles, { bool empty = id.isEmpty; }))
+        return id.isEmpty;
+    else
+        return !id.isAssigned();
+}
+
 /// Check envelope metadata. Payload rules belong to the owning domain.
 ValidationResult validateEvent(P, A, T)(const ref DomainEvent!(P, A, T) event) @safe {
     ValidationResult result;
     if (event.eventId.isEmpty)
         result.addError("required", "eventId", "Event identifier required");
-    if (event.tenantId.isEmpty)
+    if (missingEventId(event.tenantId))
         result.addError("required", "tenantId", "Tenant identifier required");
-    if (event.aggregateId.isEmpty)
+    if (missingEventId(event.aggregateId))
         result.addError("required", "aggregateId", "Aggregate identifier required");
     if (event.eventType.length == 0)
         result.addError("required", "eventType", "Event type required");
@@ -55,7 +63,7 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     DomainEventId causation = DomainEventId.init) @safe {
     if (clock is null || generator is null)
         throw new Exception("Event clock and identifier generator required");
-    if (tenantId.isEmpty || aggregateId.isEmpty || eventType.length == 0 ||
+    if (missingEventId(tenantId) || missingEventId(aggregateId) || eventType.length == 0 ||
         schemaVersion == 0 || aggregateRevision == 0)
         throw new Exception("Invalid domain event metadata");
     auto id = DomainEventId(generator.newId());
@@ -109,6 +117,34 @@ DomainEvent!(P, A, T) createDomainEvent(P, A, T)(
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 1, clock, generator,
         DomainCorrelationId.init, DomainEventId("event-1")));
+    import uim.foundation.core.typedidentifier : StringId, LongId, TypedIdentifier;
+    alias TenantKey = StringId!"tenant";
+    alias RowId = LongId!"order";
+    auto tenant = TenantKey.fromValue("000123");
+    auto row = createDomainEvent(OrderCreated(2), RowId.fromValue(0L),
+        tenant, "order.created", 1, 1, clock, generator);
+    assert(validateEvent(row).isValid);
+    assert(row.tenantId.value == "000123" && row.aggregateId.value == 0L);
+    row.aggregateId = RowId.init;
+    row.tenantId = TenantKey.init;
+    assert(validateEvent(row).issues.length == 2);
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), RowId.init,
+        tenant, "order.created", 1, 1, clock, generator));
+
+    struct OrderKey {
+        enum isIdentifierKey = true;
+        string company;
+        long number;
+    }
+    alias OrderId = TypedIdentifier!("order", OrderKey);
+    auto order = OrderId.fromValue(OrderKey("0010", 42));
+    auto composite = createDomainEvent(OrderCreated(2), order,
+        tenant, "order.created", 1, 1, clock, generator);
+    assert(validateEvent(composite).isValid);
+    assert(composite.aggregateId.value.company == "0010");
+    assertThrown!Exception(createDomainEvent(OrderCreated(2), order,
+        TenantKey.init, "order.created", 1, 1, clock, generator));
+
     generator.value = "";
     assertThrown!Exception(createDomainEvent(OrderCreated(2), Aggregate("a"),
         Tenant("t"), "order.created", 1, 1, clock, generator));
