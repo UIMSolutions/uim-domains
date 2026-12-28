@@ -2,7 +2,7 @@
 
 Portable reusable BIM domain geometry and spatial hierarchy. This is the first
 migration slice of the old `uim-base/bim` library, not a full BIM/IFC engine.
-The package depends on the released Foundation 0.2.0 core and types, not on
+The package depends on the released Foundation 0.3.0 core and types, not on
 vibe.d, Framework OOP, a database or the previous package.
 
 ```d

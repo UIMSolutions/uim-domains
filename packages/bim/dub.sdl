@@ -9,5 +9,5 @@ targetPath "build"
 sourcePaths "source"
 importPaths "source"
 
-dependency "uim-foundation:core" version="==0.2.0"
-dependency "uim-foundation:types" version="==0.2.0"
+dependency "uim-foundation:core" version="==0.3.0"
+dependency "uim-foundation:types" version="==0.3.0"
