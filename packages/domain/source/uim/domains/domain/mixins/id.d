@@ -57,15 +57,28 @@ unittest {
     assert(id.isEmpty());
 }
 
+/// Keep the public conversion names and support legacy fromValue types.
 string stringIdFunctions(string name) {
     return format(
-    `Json toJson(%s id) => Json(id.value);
-    Json toJson(%s[] ids) => Json(ids.map!toJson.array); 
-    %s to%s(string value) => %s.fromValue(value);
-    %s[] to%s(string[] values) => values.map!to%s.array;
-    string toString(%s id) => id.value;
-    string[] toString(%s[] ids) => ids.map!toString.array;`,
-    name, name, name, name, name, name, name, name, name, name);
+    `Json toJson(%1$s id) => Json(id.value);
+    Json toJson(%1$s[] ids) => Json(ids.map!toJson.array);
+    %1$s to%1$s(string value) {
+        import uim.foundation.core.datatypes.identifiers.typed : StringId, toStringId;
+        static if (is(%1$s == StringId!(%1$s.tag)))
+            return toStringId!(%1$s.tag)(value);
+        else
+            return %1$s.fromValue(value);
+    }
+    %1$s[] to%1$s(string[] values) {
+        import uim.foundation.core.datatypes.identifiers.typed : StringId, toStringId;
+        static if (is(%1$s == StringId!(%1$s.tag)))
+            return toStringId!(%1$s.tag)(values);
+        else
+            return values.map!to%1$s.array;
+    }
+    string toString(%1$s id) => id.value;
+    string[] toString(%1$s[] ids) => ids.map!toString.array;`,
+    name);
 }
 
 string testStringId(string name) {
