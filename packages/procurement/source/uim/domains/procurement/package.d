@@ -10,6 +10,9 @@ import uim.domains.product : ProductId;
 import uim.domains.domain.snapshots : requireSnapshotId;
 public import uim.domains.domain.snapshots : validateSnapshot, validatedSnapshot, createSnapshotEvent;
 
+import uim.foundation.core.typedidentifier : StringId;
+import uim.domains.measurement : MeasuredQuantity;
+
 @safe:
 
 alias PurchaseOrderLineId = ULongId!("uim.domains.procurement.PurchaseOrderLine");
@@ -70,4 +73,69 @@ unittest {
     assert(generator.calls == 1 && event.payload.id == event.aggregateId);
     candidate.id = PurchaseOrderLineId.init;
     assert(validateSnapshot(tenant, candidate).issues[0].field == "id");
+}
+
+alias PurchaseOrderId = StringId!"uim.domains.procurement.PurchaseOrder";
+
+/// The enclosing order supplies tenant, supplier and order number.
+struct OrderItem {
+    PurchaseOrderLineId id;
+    ProductId productId;
+    MeasuredQuantity quantity;
+}
+
+struct PurchaseOrder {
+    enum snapshotType = "procurement.PurchaseOrder.snapshot";
+    TenantId tenantId;
+    PurchaseOrderId id;
+    BusinessPartnerId supplierId;
+    immutable(OrderItem)[] items;
+
+    void validateFields(ref ValidationResult result) const {
+        import std.conv : to;
+        requireSnapshotId(result, supplierId, "supplierId");
+        if (!items.length)
+            result.addError("purchase.items.required", "items", "At least one item is required");
+        bool[ulong] seen;
+        foreach (i, ref item; items) {
+            auto field = "items[" ~ i.to!string ~ "]";
+            requireSnapshotId(result, item.id, field ~ ".id");
+            if (item.id.isAssigned) {
+                if (item.id.value in seen)
+                    result.addError("purchase.item.duplicate", field ~ ".id", "Duplicate item ID");
+                seen[item.id.value] = true;
+            }
+            requireSnapshotId(result, item.productId, field ~ ".productId");
+            item.quantity.validate(result, field ~ ".quantity");
+        }
+    }
+}
+
+unittest {
+    import uim.domains.measurement : Amount, StockUnit;
+    import uim.foundation.core.clock : FixedClock;
+    import uim.foundation.core.uuid : IIdGenerator;
+    import std.datetime.systime : SysTime;
+    final class Generator : IIdGenerator {
+        override string newId() @safe { return "purchase-1"; }
+    }
+    auto t = TenantId("t");
+    auto order = PurchaseOrder(t, PurchaseOrderId("00015"), BusinessPartnerId("00003"));
+    assert(validatedSnapshot(t, order).isErr);
+    auto first = OrderItem(PurchaseOrderLineId(0), ProductId("A"),
+        MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(125_000)));
+    auto second = OrderItem(PurchaseOrderLineId(1), ProductId("B"),
+        MeasuredQuantity(StockUnit.piece, Amount.fromRaw(2_000_000)));
+    auto rows = [first, second];
+    order.items = rows.idup;
+    auto event = createSnapshotEvent(t, order, 1, new FixedClock(SysTime.init), new Generator).value();
+    rows[0].productId = ProductId("changed");
+    assert(event.payload.items.length == 2 && event.payload.items[0].productId.value == "A");
+    assert(validatedSnapshot(TenantId("other"), order).isErr);
+    second.id = first.id;
+    second.quantity.amount = Amount.init;
+    order.items = [first, second].idup;
+    auto issues = validateSnapshot(t, order).issues;
+    assert(issues.length == 2 && issues[0].code == "purchase.item.duplicate");
+    assert(issues[1].field == "items[1].quantity");
 }

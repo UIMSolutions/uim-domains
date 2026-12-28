@@ -145,10 +145,37 @@ positive stream revision. Invalid candidates consume no event ID. The caller
 owns revision concurrency, persistence and publication. Recheck received
 payloads and match their tenant and key against the envelope.
 
-These initial models use whole quantities in the product base unit. Stock
+The original StockBalance and PurchaseOrderLine use whole quantities. Stock
 reservations cannot exceed on-hand quantity. Procurement uses the partner
 and product ID types directly. Resolve references, supplier eligibility and
 unit consistency within the authorized tenant before committing changes.
+
+## Measured stock and purchase orders
+
+Use `uim-domains:measurement` for `Amount` (Foundation FixedDecimal with
+six decimal places) and `MeasuredQuantity`. Supported units are pc, kg, g, m
+and L. Pieces must be whole. Convert explicitly before posting.
+
+```d
+import uim.domains.measurement;
+import uim.domains.inventory;
+
+auto receipt = MeasuredQuantity.from!Kilogram(Quantity!Kilogram.parse("0.125"));
+auto next = applyStockAction(tenant, stock, StockAction.receive, receipt);
+```
+
+Supply an authorized tenant and a MeasuredStock in the product base unit.
+The operation returns a new balance or validation errors. Reserve and issue
+use free stock. Release reduces the reservation total. A reserved issue
+reduces both totals. These totals do not identify individual reservations.
+The application must verify allocation ownership, prevent repeated postings
+and persist the new balance and its snapshot event atomically.
+
+PurchaseOrder owns the tenant, supplier and text order number. Use
+`order.items = rows.idup;` for an immutable copy of an OrderItem array.
+Each item has a numeric line ID, product ID and measured quantity. Line IDs
+must be unique within the order. The application resolves product units and
+supplier references. Both models support the ERP snapshot functions above.
 
 ## Architecture direction
 
