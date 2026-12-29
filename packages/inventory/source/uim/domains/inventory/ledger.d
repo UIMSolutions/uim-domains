@@ -5,7 +5,7 @@ import std.string : strip;
 import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.domains.domain.validation : validatedDomainValue;
 import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, applyStockAction;
-import uim.domains.measurement : MeasuredQuantity, Amount;
+import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
@@ -16,6 +16,18 @@ import uim.foundation.core.validation : ValidationResult;
 
 alias MaterialDocumentId = StringId!"uim.domains.inventory.MaterialDocument";
 alias OrderReference = StringId!"uim.domains.inventory.OrderReference";
+
+alias CountId = StringId!"uim.domains.inventory.Count";
+enum CountState { unset, open, counted, posted, cancelled }
+
+struct PhysicalCount {
+    CountId id;
+    CountState state;
+    MeasuredStock book;
+    MaterialDocumentId baseline;
+    Amount counted;
+    MaterialDocumentId correction;
+}
 
 enum Movement { unset, receipt, issue, transfer, reserve, release, consume }
 
@@ -31,11 +43,14 @@ struct MaterialDocument {
     MaterialDocumentId reservation;
     MaterialDocumentId reverses;
     PurchaseOrderLineId purchaseLine;
+    CountId countId;
 }
 
 /// One tenant per ledger. The caller serializes writes and authorizes each operation.
 final class InventoryLedger {
     private TenantId owner;
+    private PhysicalCount[CountId] counts;
+    private MaterialDocumentId[StockBalanceId] latest;
     private MeasuredStock[StockBalanceId] balances;
     private MaterialDocument[MaterialDocumentId] journal;
     private long[MaterialDocumentId] remaining;
@@ -175,6 +190,93 @@ final class InventoryLedger {
         return apply(doc, context);
     }
 
+    bool findCount(TenantId tenant, CountId id, out PhysicalCount count) {
+        if (tenant != owner || id !in counts) return false;
+        count = counts[id];
+        return true;
+    }
+
+    private Outcome!PhysicalCount countError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("inventory.count." ~ code, "count", "Invalid inventory count operation");
+        return validatedDomainValue(PhysicalCount.init, result, context);
+    }
+
+    /// The last successful document identifies the baseline even after a net-zero movement.
+    Outcome!PhysicalCount beginCount(TenantId tenant, CountId id, StockBalanceId stock,
+        StockUnit unit, ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || !id.isAssigned || !id.value.strip.length || id in counts)
+            return countError("invalid", context);
+        auto book = current(stock, MeasuredQuantity(unit, Amount.init));
+        auto validation = validateSnapshot(tenant, book);
+        if (book.unit != unit)
+            validation.addError("inventory.count.unit", "unit", "Stock unit mismatch");
+        auto count = PhysicalCount(id, CountState.open, book);
+        if (!validation.isValid)
+            return validatedDomainValue(count, validation, context);
+        if (stock in latest) count.baseline = latest[stock];
+        counts[id] = count;
+        return Outcome!PhysicalCount.ok(count);
+    }
+
+    /// Recounts may replace an unposted observation. Shortages are recorded
+    /// even when reserved stock prevents posting the adjustment.
+    Outcome!PhysicalCount recordCount(TenantId tenant, CountId id, MeasuredQuantity actual,
+        ErrorContext context = ErrorContext.init) {
+        PhysicalCount count;
+        if (!findCount(tenant, id, count) ||
+            (count.state != CountState.open && count.state != CountState.counted))
+            return countError("state", context);
+        ValidationResult result;
+        actual.validate(result, "counted", true);
+        if (actual.unit != count.book.unit ||
+            (count.book.id.value.serial.length && actual.amount.raw > 1_000_000))
+            result.addError("inventory.count.quantity", "counted", "Unit or serial quantity mismatch");
+        if (!result.isValid)
+            return validatedDomainValue(count, result, context);
+        count.counted = actual.amount;
+        count.state = CountState.counted;
+        counts[id] = count;
+        return Outcome!PhysicalCount.ok(count);
+    }
+
+    Outcome!PhysicalCount cancelCount(TenantId tenant, CountId id, ErrorContext context = ErrorContext.init) {
+        PhysicalCount count;
+        if (!findCount(tenant, id, count) ||
+            (count.state != CountState.open && count.state != CountState.counted))
+            return countError("state", context);
+        count.state = CountState.cancelled;
+        counts[id] = count;
+        return Outcome!PhysicalCount.ok(count);
+    }
+
+    /// Omit the document ID for a matching count. Differences use the normal
+    /// receipt/issue checks and remain reversible through the material journal.
+    Outcome!PhysicalCount postCount(TenantId tenant, CountId id,
+        MaterialDocumentId correction = MaterialDocumentId.init, ErrorContext context = ErrorContext.init) {
+        PhysicalCount count;
+        if (!findCount(tenant, id, count) || count.state != CountState.counted)
+            return countError("state", context);
+        auto key = count.book.id;
+        if (latest.get(key, MaterialDocumentId.init) != count.baseline)
+            return countError("stale", context);
+        const delta = count.counted.raw - count.book.onHand.raw;
+        if ((delta != 0) != correction.isAssigned)
+            return countError("document", context);
+        if (delta != 0) {
+            auto quantity = MeasuredQuantity(count.book.unit, Amount.fromRaw(delta > 0 ? delta : -delta));
+            auto doc = MaterialDocument(owner, correction, delta > 0 ? Movement.receipt : Movement.issue,
+                key, quantity);
+            doc.countId = id;
+            auto posted = apply(doc, context);
+            if (posted.isErr) return Outcome!PhysicalCount.err(posted.error());
+            count.correction = correction;
+        }
+        count.state = CountState.posted;
+        counts[id] = count;
+        return Outcome!PhysicalCount.ok(count);
+    }
+
     private MeasuredStock current(StockBalanceId id, MeasuredQuantity quantity) {
         if (id in balances) return balances[id];
         return MeasuredStock(owner, id, quantity.unit);
@@ -238,8 +340,10 @@ final class InventoryLedger {
                 StockAction.receive, doc.quantity, context);
             if (credited.isErr) return Result.err(credited.error());
             balances[target] = credited.value();
+            latest[target] = doc.id;
         }
         balances[source] = changed.value();
+        latest[source] = doc.id;
         if (serialKey.serial.length) {
             if (undo) registered.remove(serialKey);
             else registered[serialKey] = true;
@@ -397,4 +501,64 @@ unittest {
     assert(ledger.post(t, MaterialDocumentId("wrong"), Movement.issue, b, q).isErr);
     auto other = StockBalanceId(StockKey("B", "P", "02"));
     assert(ledger.post(t, MaterialDocumentId("move"), Movement.transfer, a, q, other).isErr);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    alias Doc = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto a = StockBalanceId(StockKey("W", "P", "", "", "01", "L1", "A"));
+    auto b = StockBalanceId(StockKey("W", "P", "", "", "01", "L1", "B"));
+    auto q = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(500_000));
+    auto zero = MeasuredQuantity(q.unit, Amount.init);
+    auto opening = CountId("opening");
+    assert(ledger.beginCount(t, opening, a, q.unit).isOk);
+    assert(ledger.beginCount(t, opening, a, q.unit).isErr);
+    assert(ledger.postCount(t, opening).isErr);
+    assert(ledger.recordCount(TenantId("other"), opening, q).isErr);
+    assert(ledger.recordCount(t, opening, MeasuredQuantity(StockUnit.gram, q.amount)).isErr);
+    assert(ledger.recordCount(t, opening, zero).isOk);
+    assert(ledger.recordCount(t, opening, q).isOk);
+    assert(ledger.postCount(t, opening).isErr);
+    assert(ledger.postCount(t, opening, Doc("gain")).value().state == CountState.posted);
+    assert(ledger.postCount(t, opening, Doc("again")).isErr);
+    MaterialDocument doc;
+    assert(ledger.findDocument(t, Doc("gain"), doc) && doc.countId == opening);
+    auto first = CountId("first");
+    auto second = CountId("second");
+    assert(ledger.beginCount(t, first, a, q.unit).isOk);
+    assert(ledger.beginCount(t, second, b, q.unit).isOk);
+    assert(ledger.recordCount(t, first, zero).isOk);
+    assert(ledger.recordCount(t, second, zero).isOk);
+    assert(ledger.post(t, Doc("move"), Movement.transfer, a, q, b).isOk);
+    assert(ledger.reverse(t, Doc("undo"), Doc("move")).isOk);
+    assert(ledger.postCount(t, first, Doc("loss")).error().issues[0].code == "inventory.count.stale");
+    assert(ledger.postCount(t, second).isErr);
+    assert(ledger.cancelCount(t, first).isOk && ledger.cancelCount(t, second).isOk);
+    assert(ledger.recordCount(t, first, q).isErr);
+
+    auto matched = CountId("matched");
+    assert(ledger.beginCount(t, matched, a, q.unit).isOk);
+    assert(ledger.recordCount(t, matched, q).isOk);
+    assert(ledger.postCount(t, matched).isOk);
+    auto loss = CountId("loss");
+    assert(ledger.beginCount(t, loss, a, q.unit).isOk);
+    assert(ledger.recordCount(t, loss, zero).isOk);
+    assert(ledger.postCount(t, loss, Doc("loss")).isOk);
+    assert(ledger.findDocument(t, Doc("loss"), doc) && doc.movement == Movement.issue);
+    assert(ledger.reverse(t, Doc("restore"), Doc("loss")).isOk);
+
+    assert(ledger.post(t, Doc("hold"), Movement.reserve, a, q,
+        StockBalanceId.init, OrderReference("order")).isOk);
+    auto blocked = CountId("short");
+    assert(ledger.beginCount(t, blocked, a, q.unit).isOk);
+    assert(ledger.recordCount(t, blocked, zero).isOk);
+    assert(ledger.postCount(t, blocked, Doc("blocked")).isErr);
+    assert(!ledger.findDocument(t, Doc("blocked"), doc));
+    PhysicalCount count;
+    assert(ledger.findCount(t, blocked, count) && count.state == CountState.counted);
+    assert(!ledger.findCount(TenantId("other"), blocked, count));
+    MeasuredStock stock;
+    assert(ledger.findStock(t, a, stock) && stock.onHand.raw == 500_000 && stock.reserved.raw == 500_000);
 }

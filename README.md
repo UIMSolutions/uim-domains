@@ -192,7 +192,7 @@ if (incoming.isOk) {
 ```
 
 Use `Movement.release` to free the remaining reservation instead. Transfers
-require distinct warehouses for the same product and unit. Both legs are
+require distinct stock addresses for the same product and unit. Both legs are
 checked before changing balances. A reversal uses a fresh ID and the original
 document ID, for example `ledger.reverse(tenant, Doc("4"), Doc("3"))`.
 It rechecks current balances and restores the reservation for a reversed
@@ -230,6 +230,35 @@ supplier references. Both models support the ERP snapshot functions above.
 Rebuild dependent binaries after the StockKey and MaterialDocument layout
 changes. Map legacy keys to empty tracking fields. The application enforces
 the product's tracking policy and supplies canonical, case-sensitive codes.
+
+### Storage addresses, stock limits and physical counts
+
+StockKey accepts optional plant, storageLocation and bin codes after batch
+and serial. A bin requires a location, and a location requires a plant.
+The warehouse remains required. Codes are case-sensitive. For example,
+`StockKey("W", "P", "", "", "01", "L1", "B4")` identifies bin B4.
+Existing positional calls remain valid. Rebuild consumers and map missing
+address fields to empty strings when reading old records. MaterialDocument
+also gains a trailing countId.
+
+Use `assessStock(tenant, stock, limits)` with StockLimits for the exact
+address, product, batch, serial and unit. Available stock is on-hand minus
+reserved. Reorder at or below the reorder point. Report a shortage strictly
+below the minimum. The minimum cannot exceed the reorder point.
+
+1. Call `ledger.beginCount(tenant, countId, stockId, unit)` to capture
+   the current balance and its last document. Unknown stock starts at zero.
+2. Use `recordCount` for the physical quantity or a recount.
+3. Use `postCount` with a fresh material document ID for a difference.
+   Omit that ID if the quantities agree. A shortage cannot consume reserved
+   stock. A rejected adjustment leaves the observation available.
+4. Cancel stale counts with `cancelCount` and start again with a fresh ID.
+   Every successful movement on the key invalidates the baseline, including
+   either leg of a transfer and any subsequent reversal.
+
+A posted count remains a historical record. Reverse its correction through
+the journal if necessary. The caller manages stock address master data,
+posting authority, durable storage and concurrency.
 
 ## Architecture direction
 
