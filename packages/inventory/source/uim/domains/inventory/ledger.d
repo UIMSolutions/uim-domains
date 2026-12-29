@@ -59,10 +59,10 @@ final class InventoryLedger {
     private struct LineKey { string order; ulong line; }
     private struct Delivery {
         string product;
-        string supplier;
         MeasuredQuantity ordered;
         long received;
     }
+    private string[string] supplierByOrder;
     private Delivery[LineKey] deliveries;
     private bool[MaterialDocumentId] reversed;
 
@@ -142,20 +142,23 @@ final class InventoryLedger {
             quantity, StockBalanceId.init, order, reservation), context);
     }
 
-    /// Receive against a trusted order snapshot. The first receipt fixes line terms.
+    /// Receive against a trusted order snapshot. Bind the supplier per order and terms per line.
     Outcome!MaterialDocument receiveDelivery(TenantId tenant, MaterialDocumentId id,
         PurchaseOrder purchase, PurchaseOrderLineId line, StockBalanceId stock,
         MeasuredQuantity quantity, ErrorContext context = ErrorContext.init) {
         if (tenant != owner || !validateSnapshot(tenant, purchase).isValid ||
             !line.isAssigned || !stock.isAssigned)
             return reject("delivery.invalid", "purchase", context);
+        if (auto supplier = purchase.id.value in supplierByOrder)
+            if (*supplier != purchase.supplierId.value)
+                return reject("delivery.changed", "purchase", context);
         foreach (ref item; purchase.items) {
             if (item.id != line) continue;
             auto key = LineKey(purchase.id.value, line.value);
-            auto terms = Delivery(item.productId.value, purchase.supplierId.value, item.quantity, 0);
+            auto terms = Delivery(item.productId.value, item.quantity, 0);
             if (key in deliveries) {
                 auto prior = deliveries[key];
-                if (prior.product != terms.product || prior.supplier != terms.supplier ||
+                if (prior.product != terms.product ||
                     prior.ordered.unit != terms.ordered.unit ||
                     prior.ordered.amount.raw != terms.ordered.amount.raw)
                     return reject("delivery.changed", "purchase", context);
@@ -169,6 +172,7 @@ final class InventoryLedger {
             doc.purchaseLine = line;
             auto posted = apply(doc, context);
             if (posted.isOk) {
+                supplierByOrder[key.order] = purchase.supplierId.value;
                 terms.received += quantity.amount.raw;
                 deliveries[key] = terms;
             }
@@ -451,6 +455,42 @@ unittest {
     MeasuredStock balance;
     assert(ledger.findStock(t, stock, balance) && balance.reserved.raw == 0 &&
         balance.onHand.raw == full.amount.raw);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto items = [OrderItem(line, ProductId("P"), one),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    auto order = PurchaseOrder(t, PurchaseOrderId("PO1"), BusinessPartnerId("S"), items);
+    auto changed = PurchaseOrder(t, order.id, BusinessPartnerId("T"), items);
+    auto p = StockBalanceId(StockKey("A", "P"));
+    auto q = StockBalanceId(StockKey("A", "Q"));
+
+    // A rejected first attempt must not bind the supplier.
+    assert(ledger.receiveDelivery(t, Id("first"), changed, line, q, one).isErr);
+    assert(ledger.receiveDelivery(t, Id("first"), order, line, p, one).isOk);
+    auto denied = ledger.receiveDelivery(t, Id("next"), changed, nextLine, q, one);
+    assert(denied.isErr && denied.error().issues[0].code == "inventory.delivery.changed");
+    MaterialDocument doc;
+    MeasuredStock stock;
+    assert(!ledger.findDocument(t, Id("next"), doc) && !ledger.findStock(t, q, stock));
+
+    // Reversal reopens quantity but preserves the order's supplier.
+    assert(ledger.reverse(t, Id("undo"), Id("first")).isOk);
+    assert(ledger.receiveDelivery(t, Id("next"), changed, nextLine, q, one).isErr);
+    assert(ledger.receiveDelivery(t, Id("next"), order, nextLine, q, one).isOk);
+    auto other = PurchaseOrder(t, PurchaseOrderId("PO2"), changed.supplierId, items);
+    assert(ledger.receiveDelivery(t, Id("other"), other, nextLine, q, one).isOk);
 }
 
 unittest {

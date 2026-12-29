@@ -217,9 +217,10 @@ supplier references. Both models support the ERP snapshot functions above.
   `findRemaining` reports the open amount, including zero for completed
   allocations. Undo each active settlement before cancelling a reservation.
 - `receiveDelivery(tenant, doc, purchase, line, stock, quantity)` receives
-  part of an authorized PurchaseOrder line. The first receipt fixes supplier,
-  product, quantity and unit for this order/line pair. Successful reversals
-  reopen only their own quantity. Use this API for purchase receipts. Generic
+  part of an authorized PurchaseOrder line. The first successful receipt fixes
+  the supplier for the whole order. Each line's first receipt fixes its
+  product, quantity and unit. Reversals reopen only the reversed quantity
+  and preserve both the supplier and line terms. Use this API for purchase receipts. Generic
   receipts carry no order limit.
 - `StockKey(warehouse, productNumber, batch, serial)` defaults the last two
   fields to empty for untracked goods. A transfer preserves both codes.
