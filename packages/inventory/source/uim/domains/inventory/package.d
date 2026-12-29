@@ -12,6 +12,7 @@ import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.domains.domain.validation : validatedDomainValue;
 
 public import uim.domains.inventory.ledger;
+public import uim.domains.inventory.planning;
 
 @safe:
 
@@ -21,6 +22,9 @@ struct StockKey {
     string productNumber;
     string batch;
     string serial;
+    string plant;
+    string storageLocation;
+    string bin;
 }
 
 alias StockBalanceId = TypedIdentifier!("uim.domains.inventory.StockBalance", StockKey);
@@ -28,6 +32,10 @@ alias StockBalanceId = TypedIdentifier!("uim.domains.inventory.StockBalance", St
 private void validateStockKey(const ref StockBalanceId id, ref ValidationResult result) {
     if (id.isAssigned) {
         auto key = id.value;
+        if (key.plant != key.plant.strip || key.storageLocation != key.storageLocation.strip ||
+            key.bin != key.bin.strip || (key.bin.length && !key.storageLocation.length) ||
+            (key.storageLocation.length && !key.plant.length))
+            result.addError("stock.address.invalid", "id", "Invalid plant, storage location or bin hierarchy");
         if (key.batch != key.batch.strip || key.serial != key.serial.strip)
             result.addError("stock.tracking.invalid", "id", "Tracking codes cannot have outer whitespace");
         if (key.warehouse.strip.length == 0)
