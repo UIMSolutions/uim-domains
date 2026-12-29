@@ -6,7 +6,7 @@ copyright "Copyright © 2018 - 2026, ONS"
 license "Apache-2.0"
 
 // Dependencies
-dependency "uim-foundation" version="==0.3.0"
+dependency "uim-foundation" version="~>0.3.0"
 
 targetType "library"
 targetName "uim-domain-mydomain"
