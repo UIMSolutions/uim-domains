@@ -230,6 +230,26 @@ serialize writes and persist both records atomically. Direct purchase
 creation remains available. Enforce mandatory requisition policies in
 the application. Splitting a request across orders is unsupported.
 
+### Supplier quotations for approved requisitions
+
+Before conversion, use `ledger.submitQuote(tenant, quote)` for a firm total
+covering all requested lines in the same order. Each requisition accepts
+one quote per supplier and unique local quote IDs. Use positive `QuoteTotal`
+values (Money with six decimal places) in a single currency. The caller
+must verify supplier eligibility, validity dates and comparable terms
+including taxes and freight.
+
+- `compareQuotes(tenant, id)` returns a copy sorted by increasing total.
+  Equal totals retain submission order. There is no automatic award.
+- `selectQuote(tenant, id, quoteId, buyer, reason)` records a final choice
+  and freezes submission. A higher total requires a nonblank reason.
+  Authenticate and authorize the buyer in the application.
+- Once a quote exists, `convertRequisition` requires the selected supplier.
+  Without quotes, direct conversion remains available. The draft keeps its
+  existing schema. Read the selected total, buyer and reason through
+  `findSelection(tenant, id, selection)` even after conversion.
+  Persist offers and selections with the requisition and draft.
+
 ### Purchase order lifecycle
 
 Use `new InventoryLedger(tenant, PurchaseMode.managed)` to require registration

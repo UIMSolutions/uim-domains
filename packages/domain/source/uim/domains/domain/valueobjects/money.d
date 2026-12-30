@@ -12,21 +12,21 @@ struct Money(uint Scale = 6) if (Scale <= 18) {
     private Amount amount_;
     private CurrencyCode currency_;
 
-    this(Amount amount, string currency) {
+    this(Amount amount, string currency) @safe {
         this(amount, CurrencyCode(currency));
     }
 
-    this(Amount amount, CurrencyCode currency) {
+    this(Amount amount, CurrencyCode currency) @safe {
         if (!currency.isValid)
             throw new Exception("Currency must be a three-letter uppercase code");
         amount_ = amount;
         currency_ = currency;
     }
 
-    bool isValid() const pure nothrow @nogc { return currency_.isValid; }
-    Amount amount() const { return amount_; }
+    bool isValid() const @safe pure nothrow @nogc { return currency_.isValid; }
+    Amount amount() const @safe { return amount_; }
     string currency() const { return currency_.toString(); }
-    CurrencyCode currencyCode() const { return currency_; }
+    CurrencyCode currencyCode() const @safe { return currency_; }
 
     Money opBinary(string op)(Money other) const if (op == "+" || op == "-") {
         if (!isValid || !other.isValid || currency_ != other.currency_)

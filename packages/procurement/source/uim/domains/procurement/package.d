@@ -2,6 +2,7 @@
 module uim.domains.procurement;
 
 import std.string : strip;
+import uim.domains.domain.valueobjects.money : Money;
 import uim.domains.domain.types.ids.user : UserId;
 import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.foundation.core.typedidentifier : ULongId;
@@ -153,6 +154,34 @@ struct PurchaseRequisition {
             result.addError("requisition.requester", "requester", "Use a canonical user ID");
         validateOrderItems(result, items);
     }
+}
+
+alias QuoteId = StringId!"uim.domains.procurement.SupplierQuote";
+alias QuoteTotal = Money!6;
+
+/// A firm total for the full requisition in its original line order.
+struct SupplierQuote {
+    enum snapshotType = "procurement.SupplierQuote.snapshot";
+    TenantId tenantId;
+    QuoteId id;
+    RequisitionId requisitionId;
+    BusinessPartnerId supplierId;
+    immutable(OrderItem)[] items;
+    QuoteTotal total;
+
+    void validateFields(ref ValidationResult result) const {
+        requireSnapshotId(result, requisitionId, "requisitionId");
+        requireSnapshotId(result, supplierId, "supplierId");
+        validateOrderItems(result, items);
+        if (!total.isValid || total.amount.raw <= 0)
+            result.addError("quote.total", "total", "A positive monetary total is required");
+    }
+}
+
+struct QuoteSelection {
+    SupplierQuote quote;
+    UserId buyer;
+    string reason;
 }
 
 struct RequisitionRecord {
