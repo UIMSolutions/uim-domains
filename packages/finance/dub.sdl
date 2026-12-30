@@ -11,6 +11,8 @@ targetName "uim-domain-finance"
 
 dependency "uim-domains:domain" version="*"
 dependency "uim-domains:common" version="*"
+dependency "uim-domains:procurement" version="*"
+dependency "uim-domains:businesspartner" version="*"
 configuration "default" {
 	targetType "library"
 }

@@ -297,6 +297,29 @@ Serialize and persist plans, documents, credits and number reservations
 together. The application authorizes tolerances and handles payments.
 Partial credits within a single invoice and tax calculation are unsupported.
 
+### Accounts payable
+
+Create a tenant book with `new PayablesLedger(tenant, &ledger.invoiceStanding)`.
+The lookup resolves a single recorded invoice by order and number, including
+partial invoices and credits. Finance has no dependency on the inventory package.
+
+- `post(tenant, order, key, baseline, terms)` reserves a supplier and invoice
+  number pair. Blocked invoices remain open. Unknown or credited sources cannot
+  be posted. Use the agreed baseline date, independent of wall-clock time.
+- `PaymentTerms(30, 10, 200, 2)` means net 30 calendar days and 2% discount
+  through day 10 inclusive. Day zero is the baseline. Overdue starts the day
+  after maturity. Specify decimal places explicitly for currency rounding
+  (default six). Gross amounts must fit that precision. Discounts round half up.
+- `openItems(tenant, supplier, on)` and `review(tenant, key, on)` evaluate
+  terms on the supplied date using current source status. A blocked item has
+  zero payable cash and retains its gross amount. Settled history is preserved.
+- `settle(tenant, key, on, reference, paid)` records one external settlement
+  for the exact discounted or net amount. References must be unique per book.
+
+Authorize inputs and serialize source changes with ledger writes. Persist the
+book and references transactionally. No transfers, partial settlements, holiday
+adjustments or automatic recovery of credits after settlement are performed.
+
 ### Purchase order lifecycle
 
 Use `new InventoryLedger(tenant, PurchaseMode.managed)` to require registration

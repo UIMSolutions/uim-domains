@@ -178,6 +178,8 @@ struct SupplierQuote {
     }
 }
 
+enum InvoiceStanding { unknown, blocked, payable, credited }
+
 alias SupplierInvoiceId = StringId!"uim.domains.procurement.SupplierInvoice";
 
 /// One full invoice. Each line references its original purchase order line ID.
