@@ -77,6 +77,38 @@ unittest {
 
 alias PurchaseOrderId = StringId!"uim.domains.procurement.PurchaseOrder";
 
+enum PurchaseState { unset, draft, approved, ordered, partiallyDelivered, delivered, closed, cancelled }
+enum PurchaseAction { unset, create, approve, place, close, cancel }
+
+/// Delivery states are observations. Only explicit business actions are accepted here.
+/// An unset result denotes an invalid transition.
+PurchaseState nextPurchaseState(PurchaseState current, PurchaseAction action) pure nothrow @nogc {
+    alias S = PurchaseState;
+    alias A = PurchaseAction;
+    switch (action) {
+        case A.create: return current == S.unset ? S.draft : S.unset;
+        case A.approve: return current == S.draft ? S.approved : S.unset;
+        case A.place: return current == S.approved ? S.ordered : S.unset;
+        case A.close: return current == S.delivered ? S.closed : S.unset;
+        case A.cancel:
+            return current == S.draft || current == S.approved || current == S.ordered
+                ? S.cancelled : S.unset;
+        default: return S.unset;
+    }
+}
+
+unittest {
+    alias S = PurchaseState;
+    alias A = PurchaseAction;
+    foreach (state; [S.closed, S.cancelled, S.partiallyDelivered])
+        foreach (action; [A.create, A.approve, A.place, A.close, A.cancel])
+            assert(nextPurchaseState(state, action) == S.unset);
+    assert(nextPurchaseState(S.draft, A.cancel) == S.cancelled);
+    assert(nextPurchaseState(S.approved, A.cancel) == S.cancelled);
+    assert(nextPurchaseState(S.delivered, A.cancel) == S.unset);
+    assert(nextPurchaseState(S.ordered, A.unset) == S.unset);
+}
+
 /// The enclosing order supplies tenant, supplier and order number.
 struct OrderItem {
     PurchaseOrderLineId id;

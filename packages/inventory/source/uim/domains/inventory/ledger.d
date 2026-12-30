@@ -6,7 +6,8 @@ import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.domains.domain.validation : validatedDomainValue;
 import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, applyStockAction;
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
-import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId;
+import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
+    PurchaseState, PurchaseAction, nextPurchaseState;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.foundation.core.typedidentifier : StringId;
@@ -16,6 +17,8 @@ import uim.foundation.core.validation : ValidationResult;
 
 alias MaterialDocumentId = StringId!"uim.domains.inventory.MaterialDocument";
 alias OrderReference = StringId!"uim.domains.inventory.OrderReference";
+
+enum PurchaseMode { external, managed }
 
 enum DeliveryState { unset, open, partial, complete }
 
@@ -85,7 +88,21 @@ final class InventoryLedger {
     }
     private bool[MaterialDocumentId] reversed;
 
+    private struct ManagedOrder {
+        PurchaseOrder purchase;
+        PurchaseState phase;
+    }
+    private ManagedOrder[string] orders;
+    private PurchaseMode mode;
+
     this(TenantId tenant) {
+        this(tenant, PurchaseMode.external);
+    }
+
+    this(TenantId tenant, PurchaseMode mode) {
+        if (mode != PurchaseMode.external && mode != PurchaseMode.managed)
+            throw new Exception("Invalid purchase mode");
+        this.mode = mode;
         if (!tenant.isAssigned || !tenant.value.strip.length)
             throw new Exception("Ledger tenant required");
         owner = tenant;
@@ -161,6 +178,51 @@ final class InventoryLedger {
             quantity, StockBalanceId.init, order, reservation), context);
     }
 
+    private static Outcome!PurchaseState purchaseError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("inventory.purchase." ~ code, "purchase", "Invalid order or transition");
+        return validatedDomainValue(PurchaseState.unset, result, context);
+    }
+
+    /// The stored phase remains ordered while net receipts determine fulfillment.
+    Outcome!PurchaseState purchaseState(TenantId tenant, PurchaseOrder purchase,
+        ErrorContext context = ErrorContext.init) {
+        alias S = PurchaseState;
+        if (tenant != owner || !validateSnapshot(tenant, purchase).isValid)
+            return purchaseError("invalid", context);
+        auto entry = purchase.id.value in orders;
+        if (!entry || entry.purchase != purchase)
+            return purchaseError("unknown", context);
+        auto phase = entry.phase;
+        if (phase == S.ordered) {
+            auto progress = deliveryProgress(tenant, purchase, context);
+            if (progress.isErr) return purchaseError("progress", context);
+            auto state = progress.value().state;
+            if (state == DeliveryState.complete) phase = S.delivered;
+            else if (state == DeliveryState.partial) phase = S.partiallyDelivered;
+        }
+        return Outcome!PurchaseState.ok(phase);
+    }
+
+    Outcome!PurchaseState transitionPurchase(TenantId tenant, PurchaseOrder purchase,
+        PurchaseAction action, ErrorContext context = ErrorContext.init) {
+        PurchaseState current;
+        if (action == PurchaseAction.create) {
+            if (tenant != owner || !validateSnapshot(tenant, purchase).isValid ||
+                purchase.id.value in orders || purchase.id.value in deliveries)
+                return purchaseError("invalid", context);
+        } else {
+            auto prior = purchaseState(tenant, purchase, context);
+            if (prior.isErr) return prior;
+            current = prior.value();
+        }
+        auto next = nextPurchaseState(current, action);
+        if (next == PurchaseState.unset)
+            return purchaseError("transition", context);
+        orders[purchase.id.value] = ManagedOrder(purchase, next);
+        return Outcome!PurchaseState.ok(next);
+    }
+
     private static Outcome!DeliveryProgress progressError(string code, ErrorContext context) {
         ValidationResult result;
         result.addError("inventory.delivery." ~ code, "purchase", "Invalid or changed purchase order");
@@ -172,6 +234,8 @@ final class InventoryLedger {
         ErrorContext context = ErrorContext.init) {
         if (tenant != owner || !validateSnapshot(tenant, purchase).isValid)
             return progressError("invalid", context);
+        if (auto entry = purchase.id.value in orders)
+            if (entry.purchase != purchase) return progressError("changed", context);
         if (auto supplier = purchase.id.value in supplierByOrder)
             if (*supplier != purchase.supplierId.value)
                 return progressError("changed", context);
@@ -217,6 +281,12 @@ final class InventoryLedger {
         if (tenant != owner || !validateSnapshot(tenant, purchase).isValid ||
             !line.isAssigned || !stock.isAssigned)
             return reject("delivery.invalid", "purchase", context);
+        if (auto entry = purchase.id.value in orders) {
+            if (entry.phase != PurchaseState.ordered || entry.purchase != purchase)
+                return reject("purchase.state", "purchase", context);
+        } else if (mode == PurchaseMode.managed) {
+            return reject("purchase.unknown", "purchase", context);
+        }
         if (auto supplier = purchase.id.value in supplierByOrder)
             if (*supplier != purchase.supplierId.value)
                 return reject("delivery.changed", "purchase", context);
@@ -256,6 +326,11 @@ final class InventoryLedger {
             originalId in reversed ||
             (doc.movement == Movement.reserve && remaining[originalId] != doc.quantity.amount.raw))
             return reject("reversal.unavailable", "reverses", context);
+        if (doc.purchaseLine.isAssigned) {
+            if (auto entry = doc.order.value in orders)
+                if (entry.phase != PurchaseState.ordered)
+                    return reject("purchase.state", "reverses", context);
+        }
         doc.id = id;
         doc.reverses = originalId;
         return apply(doc, context);
@@ -720,4 +795,66 @@ unittest {
     assert(ledger.deliveryProgress(t, order).value().state == State.open);
     assert(ledger.deliveryProgress(t, missing).isErr);
     assert(first.lines[0].received == half);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t, PurchaseMode.managed);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    auto order = PurchaseOrder(t, PurchaseOrderId("PO"), BusinessPartnerId("S"), items);
+    auto p = StockBalanceId(StockKey("A", "P"));
+    auto q = StockBalanceId(StockKey("A", "Q"));
+    alias S = PurchaseState;
+    alias A = PurchaseAction;
+    auto foreign = TenantId("other");
+    assert(ledger.receiveDelivery(t, Id("a"), order, line, p, kg).isErr);
+    assert(ledger.transitionPurchase(foreign, order, A.create).isErr);
+    assert(ledger.transitionPurchase(t, order, A.create).value() == S.draft);
+    assert(ledger.transitionPurchase(t, order, A.create).isErr);
+    assert(ledger.transitionPurchase(t, order, A.place).isErr);
+    assert(ledger.transitionPurchase(t, order, A.approve).value() == S.approved);
+    assert(ledger.receiveDelivery(t, Id("a"), order, line, p, kg).isErr);
+    assert(ledger.transitionPurchase(foreign, order, A.place).isErr);
+    assert(ledger.transitionPurchase(t, order, A.place).value() == S.ordered);
+    auto shortened = PurchaseOrder(t, order.id, order.supplierId, items[0 .. 1]);
+    assert(ledger.receiveDelivery(t, Id("a"), shortened, line, p, kg).isErr);
+    assert(ledger.deliveryProgress(t, shortened).isErr);
+    assert(ledger.transitionPurchase(t, shortened, A.cancel).isErr);
+    assert(ledger.receiveDelivery(t, Id("a"), order, line, p, kg).isOk);
+    assert(ledger.purchaseState(t, order).value() == S.partiallyDelivered);
+    assert(ledger.transitionPurchase(t, order, A.cancel).isErr);
+    assert(ledger.transitionPurchase(t, order, A.close).isErr);
+    assert(ledger.receiveDelivery(t, Id("b"), order, nextLine, q, one).isOk);
+    assert(ledger.purchaseState(t, order).value() == S.delivered);
+    assert(ledger.reverse(t, Id("undo"), Id("a")).isOk);
+    assert(ledger.purchaseState(t, order).value() == S.partiallyDelivered);
+    assert(ledger.receiveDelivery(t, Id("c"), order, line, p, kg).isOk);
+    assert(ledger.transitionPurchase(t, order, A.close).value() == S.closed);
+    assert(ledger.reverse(t, Id("blocked"), Id("c")).isErr);
+    assert(ledger.deliveryProgress(t, order).value().state == DeliveryState.complete);
+    assert(ledger.transitionPurchase(t, order, A.cancel).isErr);
+
+    auto other = new InventoryLedger(t);
+    foreach (action; [A.create, A.approve, A.place])
+        assert(other.transitionPurchase(t, order, action).isOk);
+    assert(other.receiveDelivery(t, Id("d"), order, line, p, kg).isOk);
+    assert(other.reverse(t, Id("e"), Id("d")).isOk);
+    assert(other.purchaseState(t, order).value() == S.ordered);
+    assert(other.transitionPurchase(t, order, A.cancel).value() == S.cancelled);
+    assert(other.receiveDelivery(t, Id("f"), order, line, p, kg).isErr);
+    assert(other.transitionPurchase(t, order, A.create).isErr);
+    auto legacy = new InventoryLedger(t);
+    assert(legacy.receiveDelivery(t, Id("g"), order, line, p, kg).isOk);
+    assert(legacy.transitionPurchase(t, order, A.create).isErr);
 }

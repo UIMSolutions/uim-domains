@@ -210,6 +210,32 @@ Each item has a numeric line ID, product ID and measured quantity. Line IDs
 must be unique within the order. The application resolves product units and
 supplier references. Both models support the ERP snapshot functions above.
 
+### Purchase order lifecycle
+
+Use `new InventoryLedger(tenant, PurchaseMode.managed)` to require registration
+before any purchase receipt. The original constructor keeps external order
+approval for unregistered orders. In both modes, registration binds the exact
+snapshot including item order and is only possible before the first receipt.
+
+Call `ledger.transitionPurchase(tenant, purchase, action)` with a
+`PurchaseAction` and check its outcome. Read the current `PurchaseState`
+with `ledger.purchaseState(tenant, purchase)`.
+
+| Action or observation | Prior state | Result |
+| --- | --- | --- |
+| create | unused ID | draft |
+| approve | draft | approved |
+| place | approved | ordered |
+| net receipts | ordered | partiallyDelivered or delivered |
+| close | delivered | closed |
+| cancel | draft, approved or ordered with zero net receipts | cancelled |
+
+Use `receiveDelivery` for purchase receipts. Reversals before closure
+recompute fulfillment down to ordered when all receipts are reversed.
+Closed and cancelled orders are final. Generic stock movements do not count
+as purchase receipts. The application must authorize actions, serialize
+writes and persist the order phase together with the journal.
+
 ### Partial fulfillment and stock tracking
 
 - `settlePartial(tenant, doc, reservation, order, movement, quantity)` consumes
