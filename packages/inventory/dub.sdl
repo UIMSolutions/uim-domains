@@ -12,6 +12,7 @@ targetName "uim-domain-inventory"
 dependency "uim-domains:domain" version="*"
 dependency "uim-domains:common" version="*"
 dependency "uim-domains:measurement" version="*"
+dependency "uim-domains:businesspartner" version="*"
 dependency "uim-domains:procurement" version="*"
 configuration "default" {
 	targetType "library"

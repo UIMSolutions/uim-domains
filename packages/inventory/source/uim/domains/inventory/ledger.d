@@ -2,12 +2,15 @@
 module uim.domains.inventory.ledger;
 
 import std.string : strip;
+import uim.domains.domain.types.ids.user : UserId;
+import uim.domains.businesspartner : BusinessPartnerId;
 import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.domains.domain.validation : validatedDomainValue;
 import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, applyStockAction;
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
-    PurchaseState, PurchaseAction, nextPurchaseState;
+    PurchaseState, PurchaseAction, nextPurchaseState, PurchaseOrderId,
+    RequisitionId, PurchaseRequisition, RequisitionRecord, RequisitionState, RequisitionDecision;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
 import uim.foundation.core.typedidentifier : StringId;
@@ -87,6 +90,65 @@ final class InventoryLedger {
             prior.ordered.amount.raw == ordered.amount.raw;
     }
     private bool[MaterialDocumentId] reversed;
+
+    private RequisitionRecord[RequisitionId] requisitions;
+
+    bool findRequisition(TenantId tenant, RequisitionId id, out RequisitionRecord record) {
+        if (tenant != owner || id !in requisitions) return false;
+        record = requisitions[id];
+        return true;
+    }
+
+    private static Outcome!RequisitionRecord requisitionError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("procurement.requisition." ~ code, "requisition", "Invalid request or decision");
+        return validatedDomainValue(RequisitionRecord.init, result, context);
+    }
+
+    /// The caller resolves the actor independently of the submitted snapshot.
+    Outcome!RequisitionRecord submitRequisition(TenantId tenant, PurchaseRequisition request,
+        UserId actor, ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || actor != request.requester || request.id in requisitions)
+            return requisitionError("submission", context);
+        auto validation = validateSnapshot(tenant, request);
+        if (!validation.isValid)
+            return validatedDomainValue(RequisitionRecord.init, validation, context);
+        auto record = RequisitionRecord(request, RequisitionState.submitted);
+        requisitions[request.id] = record;
+        return Outcome!RequisitionRecord.ok(record);
+    }
+
+    Outcome!RequisitionRecord decideRequisition(TenantId tenant, RequisitionId id,
+        UserId reviewer, RequisitionDecision decision, ErrorContext context = ErrorContext.init) {
+        RequisitionRecord record;
+        if (!findRequisition(tenant, id, record) || record.state != RequisitionState.submitted ||
+            !reviewer.isAssigned || !reviewer.value.length || reviewer.value != reviewer.value.strip ||
+            reviewer == record.request.requester)
+            return requisitionError("review", context);
+        switch (decision) {
+            case RequisitionDecision.approve: record.state = RequisitionState.approved; break;
+            case RequisitionDecision.reject: record.state = RequisitionState.rejected; break;
+            default: return requisitionError("decision", context);
+        }
+        record.reviewer = reviewer;
+        requisitions[id] = record;
+        return Outcome!RequisitionRecord.ok(record);
+    }
+
+    /// A failed draft creation leaves the approved request available for retry.
+    Outcome!PurchaseOrder convertRequisition(TenantId tenant, RequisitionId id,
+        PurchaseOrderId orderId, BusinessPartnerId supplier, ErrorContext context = ErrorContext.init) {
+        RequisitionRecord record;
+        if (!findRequisition(tenant, id, record) || record.state != RequisitionState.approved)
+            return Outcome!PurchaseOrder.err(requisitionError("conversion", context).error());
+        auto purchase = PurchaseOrder(tenant, orderId, supplier, record.request.items);
+        auto created = transitionPurchase(tenant, purchase, PurchaseAction.create, context);
+        if (created.isErr) return Outcome!PurchaseOrder.err(created.error());
+        record.state = RequisitionState.converted;
+        record.orderId = orderId;
+        requisitions[id] = record;
+        return Outcome!PurchaseOrder.ok(purchase);
+    }
 
     private struct ManagedOrder {
         PurchaseOrder purchase;
@@ -857,4 +919,64 @@ unittest {
     auto legacy = new InventoryLedger(t);
     assert(legacy.receiveDelivery(t, Id("g"), order, line, p, kg).isOk);
     assert(legacy.transitionPurchase(t, order, A.create).isErr);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t, PurchaseMode.managed);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    import uim.domains.domain.types.ids.user : toUserId;
+    alias State = RequisitionState;
+    alias Decision = RequisitionDecision;
+    auto requester = toUserId("requester");
+    auto reviewer = toUserId("reviewer");
+    auto id = RequisitionId("R1");
+    auto request = PurchaseRequisition(t, id, requester, items);
+    auto foreign = TenantId("other");
+    auto supplier = BusinessPartnerId("S");
+    auto po = PurchaseOrderId("PO");
+    assert(ledger.submitRequisition(foreign, request, requester).isErr);
+    assert(ledger.submitRequisition(t, request, reviewer).isErr);
+    assert(ledger.submitRequisition(t, PurchaseRequisition(t, id, requester, null), requester).isErr);
+    auto duplicates = [OrderItem(line, ProductId("P"), kg), OrderItem(line, ProductId("Q"), one)].idup;
+    assert(ledger.submitRequisition(t, PurchaseRequisition(t, id, requester, duplicates), requester).isErr);
+    assert(ledger.submitRequisition(t, request, requester).value().state == State.submitted);
+    assert(ledger.submitRequisition(t, request, requester).isErr);
+    assert(ledger.convertRequisition(t, id, po, supplier).isErr);
+    assert(ledger.decideRequisition(foreign, id, reviewer, Decision.approve).isErr);
+    assert(ledger.decideRequisition(t, id, requester, Decision.approve).isErr);
+    assert(ledger.decideRequisition(t, id, UserId.init, Decision.approve).isErr);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.unset).isErr);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.approve).value().state == State.approved);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.reject).isErr);
+    assert(ledger.convertRequisition(foreign, id, po, supplier).isErr);
+    assert(ledger.convertRequisition(t, id, po, BusinessPartnerId.init).isErr);
+    auto taken = PurchaseOrder(t, PurchaseOrderId("taken"), supplier, items);
+    assert(ledger.transitionPurchase(t, taken, PurchaseAction.create).isOk);
+    assert(ledger.convertRequisition(t, id, taken.id, supplier).isErr);
+    auto order = ledger.convertRequisition(t, id, po, supplier).value();
+    assert(order.items == items && order.id == po && order.supplierId == supplier);
+    assert(ledger.purchaseState(t, order).value() == PurchaseState.draft);
+    assert(ledger.receiveDelivery(t, Id("early"), order, line, StockBalanceId(StockKey("A", "P")), kg).isErr);
+    assert(ledger.convertRequisition(t, id, PurchaseOrderId("again"), supplier).isErr);
+    RequisitionRecord record;
+    assert(ledger.findRequisition(t, id, record) && record.state == State.converted);
+    assert(record.orderId == po && record.reviewer == reviewer);
+    assert(!ledger.findRequisition(foreign, id, record) && record.state == State.unset);
+    request.id = RequisitionId("R2");
+    assert(ledger.submitRequisition(t, request, requester).isOk);
+    assert(ledger.decideRequisition(t, request.id, reviewer, Decision.reject).value().state == State.rejected);
+    assert(ledger.decideRequisition(t, request.id, reviewer, Decision.approve).isErr);
+    assert(ledger.convertRequisition(t, request.id, PurchaseOrderId("new"), supplier).isErr);
 }
