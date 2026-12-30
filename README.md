@@ -297,6 +297,33 @@ Serialize and persist plans, documents, credits and number reservations
 together. The application authorizes tolerances and handles payments.
 Partial credits within a single invoice and tax calculation are unsupported.
 
+### General ledger
+
+Create one `GeneralLedger(tenant)` per book. Register accounts with
+`addAccount` and open inclusive, nonoverlapping date ranges with `openPeriod`.
+Use `closePeriod(tenant, firstDay)` for permanent closure. Manual postings
+require a unique reference, at least two accounts, positive amounts, one
+currency and equal debit and credit totals. Document numbers start at one.
+`findDocument` returns a copy. `accountTotals` reports cumulative turnover
+per currency in millionths with a positive net debit.
+
+For automatic posting, pass the journal and a `PayableAccounts` mapping as
+the third and fourth arguments of `PayablesLedger`. The two-argument
+constructor keeps standalone operation. Configure the four accounts before
+constructing the linked book.
+
+| Operation | Posting date | Debit | Credit |
+| --- | --- | --- | --- |
+| Invoice | Terms baseline | Purchases or inventory | Trade creditors |
+| Settlement | Settlement date | Trade creditors | Bank and any discount |
+| Full credit before settlement | Explicit credit date | Trade creditors | Original purchases account |
+
+Call `recognizeCredit(tenant, key, on)` when processing a confirmed credit.
+Review is read-only. Rejected journal entries leave payable writes pending
+for retry. Application code must authorize account mappings, serialize
+writes and persist both books in one transaction. The mapping uses gross
+amounts without tax splitting or currency conversion.
+
 ### Accounts payable
 
 Create a tenant book with `new PayablesLedger(tenant, &ledger.invoiceStanding)`.
