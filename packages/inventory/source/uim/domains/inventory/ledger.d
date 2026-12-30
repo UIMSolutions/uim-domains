@@ -10,6 +10,7 @@ import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, apply
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
     PurchaseState, PurchaseAction, nextPurchaseState, PurchaseOrderId,
+    QuoteId, SupplierQuote, QuoteSelection,
     RequisitionId, PurchaseRequisition, RequisitionRecord, RequisitionState, RequisitionDecision;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
@@ -135,12 +136,84 @@ final class InventoryLedger {
         return Outcome!RequisitionRecord.ok(record);
     }
 
+    private SupplierQuote[][RequisitionId] quotes;
+    private QuoteSelection[RequisitionId] selections;
+
+    private static Outcome!SupplierQuote quoteError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("procurement.quote." ~ code, "quote", "Invalid quote or sourcing decision");
+        return validatedDomainValue(SupplierQuote.init, result, context);
+    }
+
+    /// Keep a stable ascending price order. IDs are local to the requisition.
+    Outcome!SupplierQuote submitQuote(TenantId tenant, SupplierQuote quote,
+        ErrorContext context = ErrorContext.init) {
+        auto id = quote.requisitionId;
+        RequisitionRecord record;
+        if (!findRequisition(tenant, id, record) || record.state != RequisitionState.approved ||
+            id in selections)
+            return quoteError("state", context);
+        auto validation = validateSnapshot(tenant, quote);
+        if (!validation.isValid)
+            return validatedDomainValue(SupplierQuote.init, validation, context);
+        if (quote.items != record.request.items)
+            return quoteError("items", context);
+        SupplierQuote[] prior;
+        if (auto existing = id in quotes) prior = *existing;
+        size_t position;
+        foreach (ref other; prior) {
+            if (other.id == quote.id || other.supplierId == quote.supplierId)
+                return quoteError("duplicate", context);
+            if (other.total.currencyCode != quote.total.currencyCode)
+                return quoteError("currency", context);
+            if (other.total.amount.raw <= quote.total.amount.raw) ++position;
+        }
+        quotes[id] = prior[0 .. position] ~ quote ~ prior[position .. $];
+        return Outcome!SupplierQuote.ok(quote);
+    }
+
+    /// Return a detached comparison, including the original offers after conversion.
+    SupplierQuote[] compareQuotes(TenantId tenant, RequisitionId id) {
+        if (tenant != owner || id !in quotes) return null;
+        return quotes[id].dup;
+    }
+
+    bool findSelection(TenantId tenant, RequisitionId id, out QuoteSelection selection) {
+        if (tenant != owner || id !in selections) return false;
+        selection = selections[id];
+        return true;
+    }
+
+    Outcome!SupplierQuote selectQuote(TenantId tenant, RequisitionId id, QuoteId chosen,
+        UserId buyer, string reason = "", ErrorContext context = ErrorContext.init) {
+        RequisitionRecord record;
+        if (!findRequisition(tenant, id, record) || record.state != RequisitionState.approved ||
+            id in selections || id !in quotes)
+            return quoteError("state", context);
+        if (!buyer.isAssigned || !buyer.value.length || buyer.value != buyer.value.strip)
+            return quoteError("buyer", context);
+        auto offers = quotes[id];
+        foreach (ref offer; offers) {
+            if (offer.id != chosen) continue;
+            if (offer.total.amount.raw > offers[0].total.amount.raw && !reason.strip.length)
+                return quoteError("reason", context);
+            selections[id] = QuoteSelection(offer, buyer, reason);
+            return Outcome!SupplierQuote.ok(offer);
+        }
+        return quoteError("unknown", context);
+    }
+
     /// A failed draft creation leaves the approved request available for retry.
     Outcome!PurchaseOrder convertRequisition(TenantId tenant, RequisitionId id,
         PurchaseOrderId orderId, BusinessPartnerId supplier, ErrorContext context = ErrorContext.init) {
         RequisitionRecord record;
         if (!findRequisition(tenant, id, record) || record.state != RequisitionState.approved)
             return Outcome!PurchaseOrder.err(requisitionError("conversion", context).error());
+        if (id in quotes) {
+            QuoteSelection selection;
+            if (!findSelection(tenant, id, selection) || supplier != selection.quote.supplierId)
+                return Outcome!PurchaseOrder.err(requisitionError("selection", context).error());
+        }
         auto purchase = PurchaseOrder(tenant, orderId, supplier, record.request.items);
         auto created = transitionPurchase(tenant, purchase, PurchaseAction.create, context);
         if (created.isErr) return Outcome!PurchaseOrder.err(created.error());
@@ -979,4 +1052,91 @@ unittest {
     assert(ledger.decideRequisition(t, request.id, reviewer, Decision.reject).value().state == State.rejected);
     assert(ledger.decideRequisition(t, request.id, reviewer, Decision.approve).isErr);
     assert(ledger.convertRequisition(t, request.id, PurchaseOrderId("new"), supplier).isErr);
+}
+
+unittest {
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t, PurchaseMode.managed);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    import uim.domains.domain.types.ids.user : toUserId;
+    alias Decision = RequisitionDecision;
+    auto requester = toUserId("requester");
+    auto reviewer = toUserId("reviewer");
+    auto id = RequisitionId("R1");
+    auto request = PurchaseRequisition(t, id, requester, items);
+    auto foreign = TenantId("other");
+    auto supplier = BusinessPartnerId("S");
+    auto po = PurchaseOrderId("PO");
+    import uim.domains.procurement : QuoteTotal;
+    alias Price = QuoteTotal.Amount;
+    auto buyer = toUserId("buyer");
+    auto first = SupplierQuote(t, QuoteId("A"), id, supplier, items,
+        QuoteTotal(Price.fromRaw(10_000_001), "EUR"));
+    auto lower = SupplierQuote(t, QuoteId("B"), id, BusinessPartnerId("B"), items,
+        QuoteTotal(Price.fromRaw(10_000_000), "EUR"));
+    assert(ledger.submitRequisition(t, request, requester).isOk);
+    assert(ledger.submitQuote(t, first).isErr);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.approve).isOk);
+    assert(ledger.submitQuote(foreign, first).isErr);
+    auto bad = first;
+    bad.tenantId = foreign;
+    assert(ledger.submitQuote(t, bad).isErr);
+    bad = first;
+    bad.items = items[0 .. 1];
+    assert(ledger.submitQuote(t, bad).isErr);
+    bad = first;
+    bad.total = QuoteTotal(Price.fromRaw(0), "EUR");
+    assert(ledger.submitQuote(t, bad).isErr);
+    assert(ledger.submitQuote(t, first).isOk);
+    bad = lower;
+    bad.total = QuoteTotal(Price.fromRaw(1), "USD");
+    assert(ledger.submitQuote(t, bad).isErr);
+    bad = lower;
+    bad.id = first.id;
+    assert(ledger.submitQuote(t, bad).isErr);
+    bad = lower;
+    bad.supplierId = supplier;
+    assert(ledger.submitQuote(t, bad).isErr);
+    assert(ledger.submitQuote(t, lower).isOk);
+    auto tied = lower;
+    tied.id = QuoteId("C");
+    tied.supplierId = BusinessPartnerId("C");
+    assert(ledger.submitQuote(t, tied).isOk);
+    auto ranked = ledger.compareQuotes(t, id);
+    assert(ranked.length == 3 && ranked[0].id == lower.id &&
+        ranked[1].id == tied.id && ranked[2].id == first.id);
+    ranked[0] = first;
+    assert(ledger.compareQuotes(t, id)[0].id == lower.id);
+    assert(!ledger.compareQuotes(foreign, id).length);
+    assert(ledger.convertRequisition(t, id, po, supplier).isErr);
+    assert(ledger.selectQuote(foreign, id, lower.id, buyer).isErr);
+    assert(ledger.selectQuote(t, id, lower.id, UserId.init).isErr);
+    assert(ledger.selectQuote(t, id, QuoteId("missing"), buyer).isErr);
+    assert(ledger.selectQuote(t, id, first.id, buyer, "  ").isErr);
+    assert(ledger.selectQuote(t, id, first.id, buyer, "Earlier delivery").isOk);
+    assert(ledger.selectQuote(t, id, lower.id, buyer).isErr);
+    assert(ledger.submitQuote(t, first).isErr);
+    assert(ledger.convertRequisition(t, id, po, lower.supplierId).isErr);
+    auto draft = ledger.convertRequisition(t, id, po, supplier).value();
+    assert(draft.supplierId == supplier && ledger.purchaseState(t, draft).value() == PurchaseState.draft);
+    QuoteSelection selection;
+    assert(ledger.findSelection(t, id, selection) && selection.buyer == buyer &&
+        selection.reason == "Earlier delivery" && selection.quote.id == first.id);
+    assert(!ledger.findSelection(foreign, id, selection) && !selection.quote.id.isAssigned);
+    request.id = RequisitionId("R2");
+    assert(ledger.submitRequisition(t, request, requester).isOk);
+    assert(ledger.decideRequisition(t, request.id, reviewer, Decision.approve).isOk);
+    lower.requisitionId = request.id;
+    tied.requisitionId = request.id;
+    assert(ledger.submitQuote(t, lower).isOk && ledger.submitQuote(t, tied).isOk);
+    assert(ledger.selectQuote(t, request.id, tied.id, buyer).isOk);
 }
