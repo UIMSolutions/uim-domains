@@ -17,6 +17,21 @@ import uim.foundation.core.validation : ValidationResult;
 alias MaterialDocumentId = StringId!"uim.domains.inventory.MaterialDocument";
 alias OrderReference = StringId!"uim.domains.inventory.OrderReference";
 
+enum DeliveryState { unset, open, partial, complete }
+
+struct DeliveryLineProgress {
+    PurchaseOrderLineId line;
+    MeasuredQuantity ordered;
+    MeasuredQuantity received;
+    MeasuredQuantity outstanding;
+    DeliveryState state;
+}
+
+struct DeliveryProgress {
+    DeliveryState state;
+    DeliveryLineProgress[] lines;
+}
+
 alias CountId = StringId!"uim.domains.inventory.Count";
 enum CountState { unset, open, counted, posted, cancelled }
 
@@ -56,14 +71,18 @@ final class InventoryLedger {
     private long[MaterialDocumentId] remaining;
     private struct SerialKey { string product; string serial; }
     private bool[SerialKey] registered;
-    private struct LineKey { string order; ulong line; }
     private struct Delivery {
         string product;
         MeasuredQuantity ordered;
         long received;
     }
     private string[string] supplierByOrder;
-    private Delivery[LineKey] deliveries;
+    private Delivery[ulong][string] deliveries;
+
+    private static bool matchesTerms(Delivery prior, string product, MeasuredQuantity ordered) {
+        return prior.product == product && prior.ordered.unit == ordered.unit &&
+            prior.ordered.amount.raw == ordered.amount.raw;
+    }
     private bool[MaterialDocumentId] reversed;
 
     this(TenantId tenant) {
@@ -142,6 +161,55 @@ final class InventoryLedger {
             quantity, StockBalanceId.init, order, reservation), context);
     }
 
+    private static Outcome!DeliveryProgress progressError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("inventory.delivery." ~ code, "purchase", "Invalid or changed purchase order");
+        return validatedDomainValue(DeliveryProgress.init, result, context);
+    }
+
+    /// Return a detached view in snapshot order. Never sum across units or products.
+    Outcome!DeliveryProgress deliveryProgress(TenantId tenant, PurchaseOrder purchase,
+        ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || !validateSnapshot(tenant, purchase).isValid)
+            return progressError("invalid", context);
+        if (auto supplier = purchase.id.value in supplierByOrder)
+            if (*supplier != purchase.supplierId.value)
+                return progressError("changed", context);
+
+        Delivery[ulong] history;
+        if (auto existing = purchase.id.value in deliveries)
+            history = *existing;
+        size_t matched;
+        bool anyReceived;
+        bool allComplete = true;
+        DeliveryProgress report;
+        report.lines = new DeliveryLineProgress[purchase.items.length];
+        foreach (i, ref item; purchase.items) {
+            long received;
+            if (auto prior = item.id.value in history) {
+                if (!matchesTerms(*prior, item.productId.value, item.quantity))
+                    return progressError("changed", context);
+                received = prior.received;
+                ++matched;
+            }
+            auto ordered = item.quantity;
+            const outstanding = ordered.amount.raw - received;
+            auto state = received == 0 ? DeliveryState.open :
+                (outstanding == 0 ? DeliveryState.complete : DeliveryState.partial);
+            report.lines[i] = DeliveryLineProgress(item.id, ordered,
+                MeasuredQuantity(ordered.unit, Amount.fromRaw(received)),
+                MeasuredQuantity(ordered.unit, Amount.fromRaw(outstanding)), state);
+            anyReceived = anyReceived || received > 0;
+            allComplete = allComplete && state == DeliveryState.complete;
+        }
+        // Snapshot validation guarantees unique line IDs. Do not hide a posted line.
+        if (matched != history.length)
+            return progressError("changed", context);
+        report.state = allComplete ? DeliveryState.complete :
+            (anyReceived ? DeliveryState.partial : DeliveryState.open);
+        return Outcome!DeliveryProgress.ok(report);
+    }
+
     /// Receive against a trusted order snapshot. Bind the supplier per order and terms per line.
     Outcome!MaterialDocument receiveDelivery(TenantId tenant, MaterialDocumentId id,
         PurchaseOrder purchase, PurchaseOrderLineId line, StockBalanceId stock,
@@ -154,27 +222,26 @@ final class InventoryLedger {
                 return reject("delivery.changed", "purchase", context);
         foreach (ref item; purchase.items) {
             if (item.id != line) continue;
-            auto key = LineKey(purchase.id.value, line.value);
+            auto orderId = purchase.id.value;
             auto terms = Delivery(item.productId.value, item.quantity, 0);
-            if (key in deliveries) {
-                auto prior = deliveries[key];
-                if (prior.product != terms.product ||
-                    prior.ordered.unit != terms.ordered.unit ||
-                    prior.ordered.amount.raw != terms.ordered.amount.raw)
-                    return reject("delivery.changed", "purchase", context);
-                terms.received = prior.received;
+            if (auto history = orderId in deliveries) {
+                if (auto prior = line.value in *history) {
+                    if (!matchesTerms(*prior, terms.product, terms.ordered))
+                        return reject("delivery.changed", "purchase", context);
+                    terms.received = prior.received;
+                }
             }
             if (stock.value.productNumber != terms.product || quantity.unit != terms.ordered.unit ||
                 quantity.amount.raw > terms.ordered.amount.raw - terms.received)
                 return reject("delivery.mismatch", "quantity", context);
             auto doc = MaterialDocument(owner, id, Movement.receipt, stock, quantity);
-            doc.order = OrderReference(key.order);
+            doc.order = OrderReference(orderId);
             doc.purchaseLine = line;
             auto posted = apply(doc, context);
             if (posted.isOk) {
-                supplierByOrder[key.order] = purchase.supplierId.value;
+                supplierByOrder[orderId] = purchase.supplierId.value;
                 terms.received += quantity.amount.raw;
-                deliveries[key] = terms;
+                deliveries[orderId][line.value] = terms;
             }
             return posted;
         }
@@ -353,7 +420,7 @@ final class InventoryLedger {
             else registered[serialKey] = true;
         }
         if (undo && doc.purchaseLine.isAssigned)
-            deliveries[LineKey(doc.order.value, doc.purchaseLine.value)].received -= doc.quantity.amount.raw;
+            deliveries[doc.order.value][doc.purchaseLine.value].received -= doc.quantity.amount.raw;
         if (doc.movement == Movement.reserve && !undo)
             remaining[doc.id] = doc.quantity.amount.raw;
         if (doc.reservation.isAssigned)
@@ -601,4 +668,56 @@ unittest {
     assert(!ledger.findCount(TenantId("other"), blocked, count));
     MeasuredStock stock;
     assert(ledger.findStock(t, a, stock) && stock.onHand.raw == 500_000 && stock.reserved.raw == 500_000);
+}
+
+unittest {
+    import uim.domains.inventory : StockKey;
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    alias Id = MaterialDocumentId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto half = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(500_000));
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    auto order = PurchaseOrder(t, PurchaseOrderId("PO"), BusinessPartnerId("S"), items);
+    auto p = StockBalanceId(StockKey("A", "P"));
+    auto q = StockBalanceId(StockKey("A", "Q"));
+    alias State = DeliveryState;
+    assert(ledger.deliveryProgress(TenantId("other"), order).isErr);
+    assert(ledger.deliveryProgress(t, PurchaseOrder.init).isErr);
+    auto initial = ledger.deliveryProgress(t, order).value();
+    assert(initial.state == State.open && initial.lines.length == 2);
+    assert(initial.lines[0].line == line && initial.lines[0].outstanding == kg);
+    assert(ledger.receiveDelivery(t, Id("a"), order, line, p, half).isOk);
+    auto first = ledger.deliveryProgress(t, order).value();
+    assert(first.state == State.partial && first.lines[0].state == State.partial);
+    assert(first.lines[0].received == half && first.lines[0].outstanding == half);
+    assert(first.lines[1].state == State.open && first.lines[1].ordered == one);
+    auto changed = PurchaseOrder(t, order.id, BusinessPartnerId("T"), items);
+    assert(ledger.deliveryProgress(t, changed).isErr);
+    auto missing = PurchaseOrder(t, order.id, order.supplierId, items[1 .. $]);
+    assert(ledger.deliveryProgress(t, missing).isErr);
+    auto altered = PurchaseOrder(t, order.id, order.supplierId,
+        [OrderItem(line, ProductId("P"), half), OrderItem(nextLine, ProductId("Q"), one)].idup);
+    assert(ledger.deliveryProgress(t, altered).isErr);
+    assert(ledger.receiveDelivery(t, Id("b"), order, line, p, half).isOk);
+    auto mixed = ledger.deliveryProgress(t, order).value();
+    assert(mixed.state == State.partial && mixed.lines[0].state == State.complete);
+    assert(mixed.lines[0].outstanding.amount.raw == 0);
+    assert(ledger.receiveDelivery(t, Id("c"), order, nextLine, q, one).isOk);
+    assert(ledger.deliveryProgress(t, order).value().state == State.complete);
+    assert(ledger.reverse(t, Id("undo-b"), Id("b")).isOk);
+    assert(ledger.deliveryProgress(t, order).value().state == State.partial);
+    assert(ledger.reverse(t, Id("undo-c"), Id("c")).isOk);
+    assert(ledger.reverse(t, Id("undo-a"), Id("a")).isOk);
+    assert(ledger.deliveryProgress(t, order).value().state == State.open);
+    assert(ledger.deliveryProgress(t, missing).isErr);
+    assert(first.lines[0].received == half);
 }

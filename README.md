@@ -216,6 +216,13 @@ supplier references. Both models support the ERP snapshot functions above.
   or releases a positive portion. `settle` processes the remainder.
   `findRemaining` reports the open amount, including zero for completed
   allocations. Undo each active settlement before cancelling a reservation.
+- `ledger.deliveryProgress(tenant, purchase)` returns a detached report for
+  a complete, authorized order snapshot. Each line retains its ID, ordered,
+  received and outstanding quantities in its original unit. The order is
+  `open` when nothing is received, `complete` when every line is fulfilled
+  and `partial` otherwise. Reversals reduce received quantities.
+  A supplier change or a missing or altered previously received line is
+  rejected, even after reversal. The caller supplies all unposted lines.
 - `receiveDelivery(tenant, doc, purchase, line, stock, quantity)` receives
   part of an authorized PurchaseOrder line. The first successful receipt fixes
   the supplier for the whole order. Each line's first receipt fixes its
