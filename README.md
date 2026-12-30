@@ -269,8 +269,33 @@ payment, call `reviewRecordedInvoice(tenant, orderId)` under the same
 serialization boundary as receipts. A reversal can reinstate the block.
 Persist the agreed total, invoice and uniqueness indexes with the ledger.
 The application handles authorization, payment execution and payment
-idempotency. This check covers one full invoice per order. Partial invoices,
-credit notes, tax calculation and unit-price tolerances are outside its scope.
+idempotency. This path supports one active full invoice per order.
+
+### Planned partial invoices and credits
+
+An authorized caller can instead register a fixed allocation with
+`setBillingPlan(tenant, orderId, parts)` after placement and before billing.
+Each BillingPart lists immutable BillingLine entries and a monetary total.
+Across the plan, quantities must exactly cover every ordered line and
+totals must equal the selected quote in its currency. Plan registration
+disables the full invoice path for that order.
+
+- Use `recordPartialInvoice(tenant, zeroBasedIndex, invoice)` once per
+  active part. Absolute price tolerance per part and quantity tolerance
+  per line default to zero in the quote currency and line unit respectively.
+  Active quantities cannot exceed net receipts, even within tolerance.
+- Use `creditInvoice(tenant, orderId, originalNumber, creditNumber)` for a
+  full credit against one active partial or full invoice. Both numbers stay
+  reserved. Only the credited slot reopens, requiring a new invoice number.
+- Recheck `invoiceBalance(tenant, orderId)` before paying any active part.
+  A receipt reversal can block the order again. Outstanding and excess
+  compare the agreed amount to active invoices after credits. These are
+  unbilled and overbilled amounts, not cash balances. A tolerated difference
+  can remain after every slot is filled. A credit does not reverse stock.
+
+Serialize and persist plans, documents, credits and number reservations
+together. The application authorizes tolerances and handles payments.
+Partial credits within a single invoice and tax calculation are unsupported.
 
 ### Purchase order lifecycle
 

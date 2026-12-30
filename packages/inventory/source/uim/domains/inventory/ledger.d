@@ -10,7 +10,7 @@ import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, apply
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
     PurchaseState, PurchaseAction, nextPurchaseState, PurchaseOrderId,
-    QuoteId, SupplierQuote, QuoteSelection, SupplierInvoice, QuoteTotal,
+    QuoteId, SupplierQuote, QuoteSelection, SupplierInvoice, SupplierInvoiceId, QuoteTotal,
     RequisitionId, PurchaseRequisition, RequisitionRecord, RequisitionState, RequisitionDecision;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
@@ -21,6 +21,27 @@ import uim.foundation.core.validation : ValidationResult;
 
 alias MaterialDocumentId = StringId!"uim.domains.inventory.MaterialDocument";
 alias OrderReference = StringId!"uim.domains.inventory.OrderReference";
+
+/// Quantities and absolute tolerances use the order line's unit.
+struct BillingLine {
+    PurchaseOrderLineId id;
+    MeasuredQuantity quantity;
+    Amount tolerance;
+}
+
+struct BillingPart {
+    immutable(BillingLine)[] lines;
+    QuoteTotal total;
+    QuoteTotal.Amount priceTolerance;
+}
+
+struct InvoiceBalance {
+    QuoteTotal netInvoiced;
+    QuoteTotal outstanding;
+    QuoteTotal excess;
+    size_t activeInvoices;
+    bool paymentBlocked = true;
+}
 
 /// All evidence must be present. The default result blocks payment.
 struct InvoiceMatch {
@@ -264,7 +285,8 @@ final class InventoryLedger {
         auto report = result.value();
         auto key = InvoiceKey(invoice.supplierId.value, invoice.id.value);
         report.duplicate = (key in invoiceNumbers) !is null ||
-            (invoice.orderId in recordedInvoices) !is null;
+            (invoice.orderId in recordedInvoices) !is null ||
+            (invoice.orderId in billingPlans) !is null;
         return Outcome!InvoiceMatch.ok(report);
     }
 
@@ -322,6 +344,173 @@ final class InventoryLedger {
         if (tenant != owner || orderId !in recordedInvoices)
             return invoiceError("unknown", context);
         return evaluateInvoice(recordedInvoices[orderId], context);
+    }
+
+    private BillingPart[][PurchaseOrderId] billingPlans;
+    private SupplierInvoice[size_t][PurchaseOrderId] installments;
+    private SupplierInvoice[InvoiceKey] creditedInvoices;
+
+    private static Outcome!InvoiceBalance billingError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("inventory.billing." ~ code, "billing", "Invalid billing operation");
+        return validatedDomainValue(InvoiceBalance.init, result, context);
+    }
+
+    /// Set once for an ordered purchase. Validate the entire plan before mutation.
+    Outcome!InvoiceBalance setBillingPlan(TenantId tenant, PurchaseOrderId id, BillingPart[] parts,
+        ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || id !in agreedTotals || id in billingPlans || id in recordedInvoices ||
+            !parts.length || orders[id.value].phase != PurchaseState.ordered)
+            return billingError("state", context);
+        auto purchase = orders[id.value].purchase;
+        auto agreed = agreedTotals[id];
+        long left = agreed.amount.raw;
+        long[ulong] quantities;
+        StockUnit[ulong] units;
+        foreach (ref item; purchase.items) {
+            quantities[item.id.value] = item.quantity.amount.raw;
+            units[item.id.value] = item.quantity.unit;
+        }
+        foreach (ref part; parts) {
+            auto price = part.total.amount.raw;
+            if (!part.lines.length || part.total.currencyCode != agreed.currencyCode ||
+                price <= 0 || price > left || part.priceTolerance.raw < 0)
+                return billingError("price", context);
+            left -= price;
+            bool[ulong] seen;
+            foreach (ref line; part.lines) {
+                auto key = line.id.value;
+                if (!line.id.isAssigned || key !in quantities || key in seen ||
+                    units[key] != line.quantity.unit || line.quantity.amount.raw > quantities[key])
+                    return billingError("line", context);
+                ValidationResult validation;
+                auto quantity = line.quantity;
+                quantity.validate(validation, "quantity");
+                MeasuredQuantity(quantity.unit, line.tolerance).validate(validation, "tolerance", true);
+                if (!validation.isValid) return billingError("quantity", context);
+                quantities[key] -= quantity.amount.raw;
+                seen[key] = true;
+            }
+        }
+        if (left != 0) return billingError("total", context);
+        foreach (remainingQuantity; quantities)
+            if (remainingQuantity != 0) return billingError("incomplete", context);
+        billingPlans[id] = parts.dup;
+        return invoiceBalance(tenant, id, context);
+    }
+
+    /// Recompute net billing and receipt coverage from active documents.
+    Outcome!InvoiceBalance invoiceBalance(TenantId tenant, PurchaseOrderId id,
+        ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || id !in agreedTotals)
+            return billingError("unknown", context);
+        return calculateBalance(id, SupplierInvoice.init, context);
+    }
+
+    private Outcome!InvoiceBalance calculateBalance(PurchaseOrderId id, SupplierInvoice candidate,
+        ErrorContext context) {
+        auto purchase = orders[id.value].purchase;
+        auto progress = deliveryProgress(owner, purchase, context);
+        if (progress.isErr) return billingError("progress", context);
+        long[ulong] available;
+        foreach (ref line; progress.value().lines) available[line.line.value] = line.received.amount.raw;
+        long net;
+        size_t count;
+        bool covered = true;
+        bool includeInvoice(SupplierInvoice invoice) {
+            if (invoice.total.amount.raw > long.max - net) return false;
+            net += invoice.total.amount.raw;
+            ++count;
+            foreach (ref item; invoice.items) {
+                auto key = item.id.value;
+                if (item.quantity.amount.raw > available[key]) covered = false;
+                else available[key] -= item.quantity.amount.raw;
+            }
+            return true;
+        }
+        if (auto full = id in recordedInvoices)
+            if (!includeInvoice(*full)) return billingError("overflow", context);
+        if (auto active = id in installments)
+            foreach (ref invoice; *active)
+                if (!includeInvoice(invoice)) return billingError("overflow", context);
+        if (candidate.id.isAssigned && !includeInvoice(candidate)) return billingError("overflow", context);
+        auto agreed = agreedTotals[id];
+        auto delta = agreed.amount.raw - net;
+        QuoteTotal money(long raw) {
+            return QuoteTotal(QuoteTotal.Amount.fromRaw(raw), agreed.currencyCode);
+        }
+        return Outcome!InvoiceBalance.ok(InvoiceBalance(money(net), money(delta > 0 ? delta : 0),
+            money(delta < 0 ? -delta : 0), count, count == 0 || !covered));
+    }
+
+    private static bool withinTolerance(long actual, long expected, long tolerance) {
+        return (actual > expected ? actual - expected : expected - actual) <= tolerance;
+    }
+
+    /// The zero-based part index identifies a fixed allocation, never a caller-supplied limit.
+    Outcome!InvoiceBalance recordPartialInvoice(TenantId tenant, size_t index, SupplierInvoice invoice,
+        ErrorContext context = ErrorContext.init) {
+        auto id = invoice.orderId;
+        if (tenant != owner || !validateSnapshot(tenant, invoice).isValid || id !in billingPlans ||
+            index >= billingPlans[id].length)
+            return billingError("invalid", context);
+        auto entry = orders[id.value];
+        auto key = InvoiceKey(invoice.supplierId.value, invoice.id.value);
+        if ((entry.phase != PurchaseState.ordered && entry.phase != PurchaseState.closed) ||
+            entry.purchase.supplierId != invoice.supplierId || key in invoiceNumbers ||
+            (id in installments && index in installments[id]))
+            return billingError("state", context);
+        auto part = billingPlans[id][index];
+        if (invoice.items.length != part.lines.length || invoice.total.currencyCode != part.total.currencyCode ||
+            !withinTolerance(invoice.total.amount.raw, part.total.amount.raw, part.priceTolerance.raw))
+            return billingError("terms", context);
+        size_t[ulong] positions;
+        foreach (i, ref line; part.lines) positions[line.id.value] = i;
+        string[ulong] products;
+        foreach (ref item; entry.purchase.items) products[item.id.value] = item.productId.value;
+        foreach (ref item; invoice.items) {
+            auto pos = item.id.value in positions;
+            if (!pos || item.productId.value != products[item.id.value])
+                return billingError("product", context);
+            auto line = part.lines[*pos];
+            if (item.quantity.unit != line.quantity.unit ||
+                !withinTolerance(item.quantity.amount.raw, line.quantity.amount.raw, line.tolerance.raw))
+                return billingError("quantity", context);
+        }
+        auto projected = calculateBalance(id, invoice, context);
+        if (projected.isErr) return projected;
+        if (projected.value().paymentBlocked) return billingError("receipts", context);
+        installments[id][index] = invoice;
+        invoiceNumbers[key] = true;
+        return projected;
+    }
+
+    /// Credit an entire active document. Retain the original and both number reservations.
+    Outcome!InvoiceBalance creditInvoice(TenantId tenant, PurchaseOrderId id,
+        SupplierInvoiceId original, SupplierInvoiceId credit, ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || id !in agreedTotals || !original.isAssigned || !credit.isAssigned ||
+            !credit.value.length || credit.value != credit.value.strip)
+            return billingError("invalid", context);
+        auto key = InvoiceKey(orders[id.value].purchase.supplierId.value, credit.value);
+        if (key in invoiceNumbers) return billingError("duplicate", context);
+        SupplierInvoice source;
+        size_t slot;
+        bool full = (id in recordedInvoices) !is null;
+        if (full) source = recordedInvoices[id];
+        else if (auto active = id in installments) {
+            foreach (i, ref invoice; *active) {
+                if (invoice.id != original) continue;
+                source = invoice;
+                slot = i;
+                break;
+            }
+        }
+        if (source.id != original) return billingError("unknown", context);
+        creditedInvoices[key] = source;
+        invoiceNumbers[key] = true;
+        if (full) recordedInvoices.remove(id);
+        else installments[id].remove(slot);
+        return invoiceBalance(tenant, id, context);
     }
 
     private struct ManagedOrder {
@@ -1321,6 +1510,9 @@ unittest {
     assert(ledger.receiveDelivery(t, Doc("again"), order, nextLine, q, one).isOk);
     assert(ledger.transitionPurchase(t, order, PurchaseAction.close).isOk);
     assert(!ledger.reviewRecordedInvoice(t, po).value().paymentBlocked);
+    auto credit = ledger.creditInvoice(t, po, invoice.id, SupplierInvoiceId("CN")).value();
+    assert(credit.activeInvoices == 0 && credit.outstanding.amount.raw == first.total.amount.raw);
+    assert(ledger.reviewRecordedInvoice(t, po).isErr);
 
     auto direct = PurchaseOrder(t, PurchaseOrderId("direct"), supplier, items);
     foreach (action; [PurchaseAction.create, PurchaseAction.approve, PurchaseAction.place])
@@ -1332,4 +1524,107 @@ unittest {
     invoice.id = SupplierInvoiceId("direct");
     auto missing = ledger.matchInvoice(t, invoice).value();
     assert(!missing.duplicate && missing.fullyReceived && !missing.expectedTotal.isValid && missing.paymentBlocked);
+}
+
+unittest {
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t, PurchaseMode.managed);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    import uim.domains.domain.types.ids.user : toUserId;
+    alias Decision = RequisitionDecision;
+    auto requester = toUserId("requester");
+    auto reviewer = toUserId("reviewer");
+    auto id = RequisitionId("R1");
+    auto request = PurchaseRequisition(t, id, requester, items);
+    auto foreign = TenantId("other");
+    auto supplier = BusinessPartnerId("S");
+    auto po = PurchaseOrderId("PO");
+    import uim.domains.procurement : QuoteTotal;
+    alias Price = QuoteTotal.Amount;
+    auto buyer = toUserId("buyer");
+    auto first = SupplierQuote(t, QuoteId("A"), id, supplier, items,
+        QuoteTotal(Price.fromRaw(10_000_001), "EUR"));
+    import uim.domains.inventory : StockKey;
+    import uim.domains.procurement : SupplierInvoiceId;
+    alias Doc = MaterialDocumentId;
+    assert(InvoiceMatch.init.paymentBlocked);
+    assert(ledger.submitRequisition(t, request, requester).isOk);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.approve).isOk);
+    assert(ledger.submitQuote(t, first).isOk);
+    assert(ledger.selectQuote(t, id, first.id, buyer).isOk);
+    auto order = ledger.convertRequisition(t, id, po, supplier).value();
+    auto invoice = SupplierInvoice(t, SupplierInvoiceId("INV"), po, supplier,
+        [OrderItem(nextLine, ProductId("Q"), one), OrderItem(line, ProductId("P"), kg)].idup,
+        first.total);
+    assert(ledger.matchInvoice(foreign, invoice).isErr);
+    assert(!ledger.matchInvoice(t, invoice).value().orderEligible);
+    assert(ledger.transitionPurchase(t, order, PurchaseAction.approve).isOk);
+    assert(ledger.transitionPurchase(t, order, PurchaseAction.place).isOk);
+    alias Number = SupplierInvoiceId;
+    auto half = MeasuredQuantity(kg.unit, Amount.fromRaw(500_000));
+    auto a = BillingPart([BillingLine(line, half, Amount.fromRaw(1))].idup,
+        QuoteTotal(Price.fromRaw(4_000_000), "EUR"), Price.fromRaw(2));
+    auto b = BillingPart([BillingLine(line, half), BillingLine(nextLine, one)].idup,
+        QuoteTotal(Price.fromRaw(6_000_001), "EUR"));
+    assert(ledger.setBillingPlan(foreign, po, [a,b]).isErr);
+    assert(ledger.setBillingPlan(t, po, [a]).isErr);
+    auto invalid = b;
+    invalid.lines = [BillingLine(nextLine, one)].idup;
+    assert(ledger.setBillingPlan(t, po, [a,invalid]).isErr);
+    auto plan = [a,b];
+    assert(ledger.setBillingPlan(t, po, plan).value().outstanding.amount.raw == 10_000_001);
+    plan[0] = b;
+    assert(ledger.setBillingPlan(t, po, [a,b]).isErr);
+    auto p = StockBalanceId(StockKey("A", "P"));
+    auto q = StockBalanceId(StockKey("A", "Q"));
+    auto part = SupplierInvoice(t, Number("1"), po, supplier,
+        [OrderItem(line, ProductId("P"), half)].idup, a.total);
+    assert(ledger.recordPartialInvoice(t, 0, part).isErr);
+    assert(ledger.receiveDelivery(t, Doc("p"), order, line, p, half).isOk);
+    assert(ledger.recordPartialInvoice(foreign, 0, part).isErr);
+    auto bad = part;
+    bad.total = QuoteTotal(Price.fromRaw(4_000_003), "EUR");
+    assert(ledger.recordPartialInvoice(t, 0, bad).isErr);
+    bad.total = QuoteTotal(Price.fromRaw(4_000_000), "USD");
+    assert(ledger.recordPartialInvoice(t, 0, bad).isErr);
+    bad = part;
+    bad.items = [OrderItem(line, ProductId("P"), MeasuredQuantity(kg.unit, Amount.fromRaw(499_998)))].idup;
+    assert(ledger.recordPartialInvoice(t, 0, bad).isErr);
+    bad.items = [OrderItem(line, ProductId("P"), MeasuredQuantity(kg.unit, Amount.fromRaw(500_001)))].idup;
+    assert(ledger.recordPartialInvoice(t, 0, bad).isErr);
+    part.items = [OrderItem(line, ProductId("P"), MeasuredQuantity(kg.unit, Amount.fromRaw(499_999)))].idup;
+    part.total = QuoteTotal(Price.fromRaw(4_000_002), "EUR");
+    auto balance = ledger.recordPartialInvoice(t, 0, part).value();
+    assert(balance.activeInvoices == 1 && balance.outstanding.amount.raw == 5_999_999);
+    assert(ledger.recordPartialInvoice(t, 0, part).isErr);
+    assert(ledger.reverse(t, Doc("undo"), Doc("p")).isOk);
+    assert(ledger.invoiceBalance(t, po).value().paymentBlocked);
+    assert(ledger.receiveDelivery(t, Doc("again"), order, line, p, kg).isOk);
+    assert(ledger.receiveDelivery(t, Doc("q"), order, nextLine, q, one).isOk);
+    assert(ledger.recordMatchedInvoice(t, invoice).isErr);
+    auto second = SupplierInvoice(t, Number("2"), po, supplier,
+        [OrderItem(nextLine, ProductId("Q"), one), OrderItem(line, ProductId("P"), half)].idup, b.total);
+    auto complete = ledger.recordPartialInvoice(t, 1, second).value();
+    assert(!complete.paymentBlocked && complete.excess.amount.raw == 2 && complete.outstanding.amount.raw == 0);
+    assert(ledger.creditInvoice(foreign, po, part.id, Number("C")).isErr);
+    assert(ledger.creditInvoice(t, po, part.id, second.id).isErr);
+    auto credited = ledger.creditInvoice(t, po, part.id, Number("C")).value();
+    assert(credited.activeInvoices == 1 && credited.outstanding.amount.raw == 4_000_000);
+    assert(ledger.creditInvoice(t, po, part.id, Number("D")).isErr);
+    assert(ledger.recordPartialInvoice(t, 0, part).isErr);
+    part.id = Number("C");
+    assert(ledger.recordPartialInvoice(t, 0, part).isErr);
+    part.id = Number("3");
+    part.total = a.total;
+    assert(ledger.recordPartialInvoice(t, 0, part).value().netInvoiced.amount.raw == 10_000_001);
+    assert(ledger.invoiceBalance(foreign, po).isErr);
 }
