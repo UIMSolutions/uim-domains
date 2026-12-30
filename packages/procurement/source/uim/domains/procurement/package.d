@@ -178,6 +178,29 @@ struct SupplierQuote {
     }
 }
 
+alias SupplierInvoiceId = StringId!"uim.domains.procurement.SupplierInvoice";
+
+/// One full invoice. Each line references its original purchase order line ID.
+struct SupplierInvoice {
+    enum snapshotType = "procurement.SupplierInvoice.snapshot";
+    TenantId tenantId;
+    SupplierInvoiceId id;
+    PurchaseOrderId orderId;
+    BusinessPartnerId supplierId;
+    immutable(OrderItem)[] items;
+    QuoteTotal total;
+
+    void validateFields(ref ValidationResult result) const {
+        requireSnapshotId(result, orderId, "orderId");
+        requireSnapshotId(result, supplierId, "supplierId");
+        validateOrderItems(result, items);
+        if (id.isAssigned && id.value != id.value.strip)
+            result.addError("invoice.id", "id", "Use a canonical invoice number");
+        if (!total.isValid || total.amount.raw <= 0)
+            result.addError("invoice.total", "total", "A positive monetary total is required");
+    }
+}
+
 struct QuoteSelection {
     SupplierQuote quote;
     UserId buyer;

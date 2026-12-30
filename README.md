@@ -250,6 +250,28 @@ including taxes and freight.
   `findSelection(tenant, id, selection)` even after conversion.
   Persist offers and selections with the requisition and draft.
 
+### Three-way matching for full supplier invoices
+
+Use `ledger.matchInvoice(tenant, invoice)` to check a candidate without
+recording it. Only a successful result with `paymentBlocked == false`
+passes. Treat errors as blocked. The check requires all of the following.
+
+- A managed order in the ordered or closed phase and the same supplier.
+- Exactly the ordered products, units and quantities by line ID, in any
+  sequence, with full net receipts after reversals.
+- The exact currency and total from the selected quote at draft creation.
+  Orders without an agreed total remain blocked.
+- A fresh supplier invoice number and no prior invoice for this order.
+
+`recordMatchedInvoice` repeats the check and stores only passing invoices.
+A failed attempt leaves both keys free for correction. Immediately before
+payment, call `reviewRecordedInvoice(tenant, orderId)` under the same
+serialization boundary as receipts. A reversal can reinstate the block.
+Persist the agreed total, invoice and uniqueness indexes with the ledger.
+The application handles authorization, payment execution and payment
+idempotency. This check covers one full invoice per order. Partial invoices,
+credit notes, tax calculation and unit-price tolerances are outside its scope.
+
 ### Purchase order lifecycle
 
 Use `new InventoryLedger(tenant, PurchaseMode.managed)` to require registration

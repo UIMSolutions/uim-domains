@@ -10,7 +10,7 @@ import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, apply
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
     PurchaseState, PurchaseAction, nextPurchaseState, PurchaseOrderId,
-    QuoteId, SupplierQuote, QuoteSelection,
+    QuoteId, SupplierQuote, QuoteSelection, SupplierInvoice, QuoteTotal,
     RequisitionId, PurchaseRequisition, RequisitionRecord, RequisitionState, RequisitionDecision;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
@@ -21,6 +21,24 @@ import uim.foundation.core.validation : ValidationResult;
 
 alias MaterialDocumentId = StringId!"uim.domains.inventory.MaterialDocument";
 alias OrderReference = StringId!"uim.domains.inventory.OrderReference";
+
+/// All evidence must be present. The default result blocks payment.
+struct InvoiceMatch {
+    bool orderEligible;
+    bool supplierMatches;
+    bool linesMatch;
+    bool quantitiesMatch;
+    bool fullyReceived;
+    QuoteTotal expectedTotal;
+    bool currencyMatches;
+    bool priceMatches;
+    bool duplicate;
+
+    bool paymentBlocked() const {
+        return !orderEligible || !supplierMatches || !linesMatch || !quantitiesMatch ||
+            !fullyReceived || !expectedTotal.isValid || !currencyMatches || !priceMatches || duplicate;
+    }
+}
 
 enum PurchaseMode { external, managed }
 
@@ -217,10 +235,93 @@ final class InventoryLedger {
         auto purchase = PurchaseOrder(tenant, orderId, supplier, record.request.items);
         auto created = transitionPurchase(tenant, purchase, PurchaseAction.create, context);
         if (created.isErr) return Outcome!PurchaseOrder.err(created.error());
+        if (auto award = id in selections)
+            agreedTotals[orderId] = award.quote.total;
         record.state = RequisitionState.converted;
         record.orderId = orderId;
         requisitions[id] = record;
         return Outcome!PurchaseOrder.ok(purchase);
+    }
+
+    private QuoteTotal[PurchaseOrderId] agreedTotals;
+    private struct InvoiceKey { string supplier; string number; }
+    private bool[InvoiceKey] invoiceNumbers;
+    private SupplierInvoice[PurchaseOrderId] recordedInvoices;
+
+    private static Outcome!InvoiceMatch invoiceError(string code, ErrorContext context) {
+        ValidationResult result;
+        result.addError("inventory.invoice." ~ code, "invoice", "Invoice cannot be matched or recorded");
+        return validatedDomainValue(InvoiceMatch.init, result, context);
+    }
+
+    /// Check a candidate without reserving the order or the supplier invoice number.
+    Outcome!InvoiceMatch matchInvoice(TenantId tenant, SupplierInvoice invoice,
+        ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || !validateSnapshot(tenant, invoice).isValid)
+            return invoiceError("invalid", context);
+        auto result = evaluateInvoice(invoice, context);
+        if (result.isErr) return result;
+        auto report = result.value();
+        auto key = InvoiceKey(invoice.supplierId.value, invoice.id.value);
+        report.duplicate = (key in invoiceNumbers) !is null ||
+            (invoice.orderId in recordedInvoices) !is null;
+        return Outcome!InvoiceMatch.ok(report);
+    }
+
+    private Outcome!InvoiceMatch evaluateInvoice(SupplierInvoice invoice, ErrorContext context) {
+        auto entry = invoice.orderId.value in orders;
+        if (!entry) return invoiceError("unknown", context);
+        auto purchase = entry.purchase;
+        InvoiceMatch report;
+        report.orderEligible = entry.phase == PurchaseState.ordered || entry.phase == PurchaseState.closed;
+        report.supplierMatches = invoice.supplierId == purchase.supplierId;
+        auto progress = deliveryProgress(owner, purchase, context);
+        if (progress.isErr) return invoiceError("progress", context);
+        report.fullyReceived = progress.value().state == DeliveryState.complete;
+
+        // Both snapshots have unique line IDs. Invoice line ordering is immaterial.
+        size_t[ulong] positions;
+        foreach (i, ref item; purchase.items) positions[item.id.value] = i;
+        report.linesMatch = purchase.items.length == invoice.items.length;
+        report.quantitiesMatch = report.linesMatch;
+        foreach (ref billed; invoice.items) {
+            auto pos = billed.id.value in positions;
+            if (!pos) {
+                report.linesMatch = false;
+                report.quantitiesMatch = false;
+                continue;
+            }
+            auto ordered = purchase.items[*pos];
+            if (ordered.productId != billed.productId || ordered.quantity.unit != billed.quantity.unit)
+                report.linesMatch = false;
+            if (ordered.quantity.amount.raw != billed.quantity.amount.raw)
+                report.quantitiesMatch = false;
+        }
+        if (auto total = invoice.orderId in agreedTotals) {
+            report.expectedTotal = *total;
+            report.currencyMatches = total.currencyCode == invoice.total.currencyCode;
+            report.priceMatches = report.currencyMatches && total.amount.raw == invoice.total.amount.raw;
+        }
+        return Outcome!InvoiceMatch.ok(report);
+    }
+
+    /// A failed check consumes neither key. Callers must serialize writes.
+    Outcome!InvoiceMatch recordMatchedInvoice(TenantId tenant, SupplierInvoice invoice,
+        ErrorContext context = ErrorContext.init) {
+        auto result = matchInvoice(tenant, invoice, context);
+        if (result.isErr) return result;
+        if (result.value().paymentBlocked) return invoiceError("blocked", context);
+        invoiceNumbers[InvoiceKey(invoice.supplierId.value, invoice.id.value)] = true;
+        recordedInvoices[invoice.orderId] = invoice;
+        return result;
+    }
+
+    /// Re-evaluate the stored invoice against current receipts, including reversals.
+    Outcome!InvoiceMatch reviewRecordedInvoice(TenantId tenant, PurchaseOrderId orderId,
+        ErrorContext context = ErrorContext.init) {
+        if (tenant != owner || orderId !in recordedInvoices)
+            return invoiceError("unknown", context);
+        return evaluateInvoice(recordedInvoices[orderId], context);
     }
 
     private struct ManagedOrder {
@@ -1139,4 +1240,96 @@ unittest {
     tied.requisitionId = request.id;
     assert(ledger.submitQuote(t, lower).isOk && ledger.submitQuote(t, tied).isOk);
     assert(ledger.selectQuote(t, request.id, tied.id, buyer).isOk);
+}
+
+unittest {
+    import uim.domains.measurement : StockUnit;
+    import uim.domains.procurement : PurchaseOrderId, OrderItem;
+    import uim.domains.product : ProductId;
+    import uim.domains.businesspartner : BusinessPartnerId;
+    auto t = TenantId("t");
+    auto ledger = new InventoryLedger(t, PurchaseMode.managed);
+    auto line = PurchaseOrderLineId(0);
+    auto one = MeasuredQuantity(StockUnit.piece, Amount.fromRaw(1_000_000));
+    auto nextLine = PurchaseOrderLineId(1);
+    auto kg = MeasuredQuantity(StockUnit.kilogram, Amount.fromRaw(1_000_000));
+    auto items = [OrderItem(line, ProductId("P"), kg),
+                  OrderItem(nextLine, ProductId("Q"), one)].idup;
+    import uim.domains.domain.types.ids.user : toUserId;
+    alias Decision = RequisitionDecision;
+    auto requester = toUserId("requester");
+    auto reviewer = toUserId("reviewer");
+    auto id = RequisitionId("R1");
+    auto request = PurchaseRequisition(t, id, requester, items);
+    auto foreign = TenantId("other");
+    auto supplier = BusinessPartnerId("S");
+    auto po = PurchaseOrderId("PO");
+    import uim.domains.procurement : QuoteTotal;
+    alias Price = QuoteTotal.Amount;
+    auto buyer = toUserId("buyer");
+    auto first = SupplierQuote(t, QuoteId("A"), id, supplier, items,
+        QuoteTotal(Price.fromRaw(10_000_001), "EUR"));
+    import uim.domains.inventory : StockKey;
+    import uim.domains.procurement : SupplierInvoiceId;
+    alias Doc = MaterialDocumentId;
+    assert(InvoiceMatch.init.paymentBlocked);
+    assert(ledger.submitRequisition(t, request, requester).isOk);
+    assert(ledger.decideRequisition(t, id, reviewer, Decision.approve).isOk);
+    assert(ledger.submitQuote(t, first).isOk);
+    assert(ledger.selectQuote(t, id, first.id, buyer).isOk);
+    auto order = ledger.convertRequisition(t, id, po, supplier).value();
+    auto invoice = SupplierInvoice(t, SupplierInvoiceId("INV"), po, supplier,
+        [OrderItem(nextLine, ProductId("Q"), one), OrderItem(line, ProductId("P"), kg)].idup,
+        first.total);
+    assert(ledger.matchInvoice(foreign, invoice).isErr);
+    assert(!ledger.matchInvoice(t, invoice).value().orderEligible);
+    assert(ledger.transitionPurchase(t, order, PurchaseAction.approve).isOk);
+    assert(ledger.transitionPurchase(t, order, PurchaseAction.place).isOk);
+    auto p = StockBalanceId(StockKey("A", "P"));
+    auto q = StockBalanceId(StockKey("A", "Q"));
+    assert(ledger.receiveDelivery(t, Doc("p"), order, line, p, kg).isOk);
+    assert(!ledger.matchInvoice(t, invoice).value().fullyReceived);
+    assert(ledger.recordMatchedInvoice(t, invoice).isErr);
+    assert(ledger.receiveDelivery(t, Doc("q"), order, nextLine, q, one).isOk);
+    auto bad = invoice;
+    bad.tenantId = foreign;
+    assert(ledger.matchInvoice(t, bad).isErr);
+    bad = invoice;
+    bad.supplierId = BusinessPartnerId("different");
+    assert(!ledger.matchInvoice(t, bad).value().supplierMatches);
+    bad = invoice;
+    bad.items = items[0 .. 1];
+    assert(!ledger.matchInvoice(t, bad).value().linesMatch);
+    auto less = MeasuredQuantity(kg.unit, Amount.fromRaw(999_999));
+    bad.items = [OrderItem(line, ProductId("P"), less), OrderItem(nextLine, ProductId("Q"), one)].idup;
+    assert(!ledger.matchInvoice(t, bad).value().quantitiesMatch);
+    assert(ledger.recordMatchedInvoice(t, bad).isErr);
+    bad = invoice;
+    bad.total = QuoteTotal(first.total.amount, "USD");
+    assert(!ledger.matchInvoice(t, bad).value().currencyMatches);
+    bad.total = QuoteTotal(Price.fromRaw(10_000_002), "EUR");
+    assert(!ledger.matchInvoice(t, bad).value().priceMatches);
+    assert(ledger.recordMatchedInvoice(t, bad).isErr);
+    assert(!ledger.recordMatchedInvoice(t, invoice).value().paymentBlocked);
+    assert(ledger.recordMatchedInvoice(t, invoice).isErr);
+    bad = invoice;
+    bad.id = SupplierInvoiceId("another");
+    assert(ledger.matchInvoice(t, bad).value().duplicate);
+    assert(ledger.reviewRecordedInvoice(foreign, po).isErr);
+    assert(ledger.reverse(t, Doc("undo"), Doc("q")).isOk);
+    assert(ledger.reviewRecordedInvoice(t, po).value().paymentBlocked);
+    assert(ledger.receiveDelivery(t, Doc("again"), order, nextLine, q, one).isOk);
+    assert(ledger.transitionPurchase(t, order, PurchaseAction.close).isOk);
+    assert(!ledger.reviewRecordedInvoice(t, po).value().paymentBlocked);
+
+    auto direct = PurchaseOrder(t, PurchaseOrderId("direct"), supplier, items);
+    foreach (action; [PurchaseAction.create, PurchaseAction.approve, PurchaseAction.place])
+        assert(ledger.transitionPurchase(t, direct, action).isOk);
+    assert(ledger.receiveDelivery(t, Doc("p2"), direct, line, p, kg).isOk);
+    assert(ledger.receiveDelivery(t, Doc("q2"), direct, nextLine, q, one).isOk);
+    invoice.orderId = direct.id;
+    assert(ledger.matchInvoice(t, invoice).value().duplicate);
+    invoice.id = SupplierInvoiceId("direct");
+    auto missing = ledger.matchInvoice(t, invoice).value();
+    assert(!missing.duplicate && missing.fullyReceived && !missing.expectedTotal.isValid && missing.paymentBlocked);
 }
