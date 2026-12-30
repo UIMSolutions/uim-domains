@@ -2,6 +2,7 @@
 module uim.domains.procurement;
 
 import std.string : strip;
+import uim.domains.domain.types.ids.user : UserId;
 import uim.domains.domain.types.ids.tenant : TenantId;
 import uim.foundation.core.typedidentifier : ULongId;
 import uim.foundation.core.validation : ValidationResult;
@@ -116,6 +117,51 @@ struct OrderItem {
     MeasuredQuantity quantity;
 }
 
+private void validateOrderItems(ref ValidationResult result, const(OrderItem)[] items) {
+    import std.conv : to;
+    if (!items.length)
+        result.addError("purchase.items.required", "items", "At least one item is required");
+    bool[ulong] seen;
+    foreach (i, ref item; items) {
+        auto field = "items[" ~ i.to!string ~ "]";
+        requireSnapshotId(result, item.id, field ~ ".id");
+        if (item.id.isAssigned) {
+            if (item.id.value in seen)
+                result.addError("purchase.item.duplicate", field ~ ".id", "Duplicate item ID");
+            seen[item.id.value] = true;
+        }
+        requireSnapshotId(result, item.productId, field ~ ".productId");
+        item.quantity.validate(result, field ~ ".quantity");
+    }
+}
+
+alias RequisitionId = StringId!"uim.domains.procurement.Requisition";
+enum RequisitionState { unset, submitted, approved, rejected, converted }
+enum RequisitionDecision { unset, approve, reject }
+
+/// The supplier is selected when converting the approved demand.
+struct PurchaseRequisition {
+    enum snapshotType = "procurement.PurchaseRequisition.snapshot";
+    TenantId tenantId;
+    RequisitionId id;
+    UserId requester;
+    immutable(OrderItem)[] items;
+
+    void validateFields(ref ValidationResult result) const {
+        requireSnapshotId(result, requester, "requester");
+        if (requester.isAssigned && requester.value != requester.value.strip)
+            result.addError("requisition.requester", "requester", "Use a canonical user ID");
+        validateOrderItems(result, items);
+    }
+}
+
+struct RequisitionRecord {
+    PurchaseRequisition request;
+    RequisitionState state;
+    UserId reviewer;
+    PurchaseOrderId orderId;
+}
+
 struct PurchaseOrder {
     enum snapshotType = "procurement.PurchaseOrder.snapshot";
     TenantId tenantId;
@@ -124,22 +170,8 @@ struct PurchaseOrder {
     immutable(OrderItem)[] items;
 
     void validateFields(ref ValidationResult result) const {
-        import std.conv : to;
         requireSnapshotId(result, supplierId, "supplierId");
-        if (!items.length)
-            result.addError("purchase.items.required", "items", "At least one item is required");
-        bool[ulong] seen;
-        foreach (i, ref item; items) {
-            auto field = "items[" ~ i.to!string ~ "]";
-            requireSnapshotId(result, item.id, field ~ ".id");
-            if (item.id.isAssigned) {
-                if (item.id.value in seen)
-                    result.addError("purchase.item.duplicate", field ~ ".id", "Duplicate item ID");
-                seen[item.id.value] = true;
-            }
-            requireSnapshotId(result, item.productId, field ~ ".productId");
-            item.quantity.validate(result, field ~ ".quantity");
-        }
+        validateOrderItems(result, items);
     }
 }
 

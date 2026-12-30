@@ -210,6 +210,26 @@ Each item has a numeric line ID, product ID and measured quantity. Line IDs
 must be unique within the order. The application resolves product units and
 supplier references. Both models support the ERP snapshot functions above.
 
+### Purchase requisitions (BANF)
+
+1. Submit a `PurchaseRequisition` with tenant, requisition ID, requester
+   and immutable order items via `ledger.submitRequisition(tenant, request, actor)`.
+   The actor must be the requester.
+2. Call `ledger.decideRequisition(tenant, id, reviewer, decision)` with
+   `RequisitionDecision.approve` or `.reject` and a different user.
+   Rejection is final. Submit revisions under a new ID.
+3. Call `ledger.convertRequisition(tenant, id, orderId, supplier)` once
+   approved. All lines become one managed draft. Invalid suppliers or
+   order ID conflicts leave the approval available for retry. The draft
+   still needs purchase approval and placement.
+4. Read the reviewer, status and resulting order ID with
+   `ledger.findRequisition(tenant, id, record)`.
+
+The application must authenticate and authorize canonical user IDs,
+serialize writes and persist both records atomically. Direct purchase
+creation remains available. Enforce mandatory requisition policies in
+the application. Splitting a request across orders is unsupported.
+
 ### Purchase order lifecycle
 
 Use `new InventoryLedger(tenant, PurchaseMode.managed)` to require registration
