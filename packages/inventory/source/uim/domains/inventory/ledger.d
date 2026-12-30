@@ -10,7 +10,7 @@ import uim.domains.inventory : MeasuredStock, StockBalanceId, StockAction, apply
 import uim.domains.measurement : MeasuredQuantity, Amount, StockUnit;
 import uim.domains.procurement : PurchaseOrder, PurchaseOrderLineId,
     PurchaseState, PurchaseAction, nextPurchaseState, PurchaseOrderId,
-    QuoteId, SupplierQuote, QuoteSelection, SupplierInvoice, SupplierInvoiceId, QuoteTotal,
+    QuoteId, SupplierQuote, QuoteSelection, SupplierInvoice, SupplierInvoiceId, InvoiceStanding, QuoteTotal,
     RequisitionId, PurchaseRequisition, RequisitionRecord, RequisitionState, RequisitionDecision;
 import uim.domains.domain.snapshots : validateSnapshot;
 import uim.foundation.core.errors : Outcome, ErrorContext;
@@ -397,6 +397,35 @@ final class InventoryLedger {
             if (remainingQuantity != 0) return billingError("incomplete", context);
         billingPlans[id] = parts.dup;
         return invoiceBalance(tenant, id, context);
+    }
+
+    /// Resolve a specific document. A different active installment cannot clear a credited invoice.
+    InvoiceStanding invoiceStanding(TenantId tenant, PurchaseOrderId orderId,
+        SupplierInvoiceId number, out SupplierInvoice document) {
+        alias S = InvoiceStanding;
+        if (tenant != owner || !orderId.isAssigned || !number.isAssigned) return S.unknown;
+        if (auto full = orderId in recordedInvoices) {
+            if (full.id == number) document = *full;
+        }
+        if (auto parts = orderId in installments) {
+            foreach (ref part; *parts) {
+                if (part.id == number) {
+                    document = part;
+                    break;
+                }
+            }
+        }
+        if (!document.id.isAssigned) {
+            foreach (ref original; creditedInvoices) {
+                if (original.orderId == orderId && original.id == number) {
+                    document = original;
+                    return S.credited;
+                }
+            }
+            return S.unknown;
+        }
+        auto balance = invoiceBalance(tenant, orderId);
+        return balance.isErr || balance.value().paymentBlocked ? S.blocked : S.payable;
     }
 
     /// Recompute net billing and receipt coverage from active documents.
@@ -1510,7 +1539,10 @@ unittest {
     assert(ledger.receiveDelivery(t, Doc("again"), order, nextLine, q, one).isOk);
     assert(ledger.transitionPurchase(t, order, PurchaseAction.close).isOk);
     assert(!ledger.reviewRecordedInvoice(t, po).value().paymentBlocked);
+    SupplierInvoice resolved;
+    assert(ledger.invoiceStanding(t, po, invoice.id, resolved) == InvoiceStanding.payable);
     auto credit = ledger.creditInvoice(t, po, invoice.id, SupplierInvoiceId("CN")).value();
+    assert(ledger.invoiceStanding(t, po, invoice.id, resolved) == InvoiceStanding.credited);
     assert(credit.activeInvoices == 0 && credit.outstanding.amount.raw == first.total.amount.raw);
     assert(ledger.reviewRecordedInvoice(t, po).isErr);
 
@@ -1608,6 +1640,10 @@ unittest {
     assert(ledger.recordPartialInvoice(t, 0, part).isErr);
     assert(ledger.reverse(t, Doc("undo"), Doc("p")).isOk);
     assert(ledger.invoiceBalance(t, po).value().paymentBlocked);
+    SupplierInvoice resolved;
+    assert(ledger.invoiceStanding(t, po, part.id, resolved) == InvoiceStanding.blocked);
+    assert(ledger.invoiceStanding(foreign, po, part.id, resolved) == InvoiceStanding.unknown);
+    assert(!resolved.id.isAssigned);
     assert(ledger.receiveDelivery(t, Doc("again"), order, line, p, kg).isOk);
     assert(ledger.receiveDelivery(t, Doc("q"), order, nextLine, q, one).isOk);
     assert(ledger.recordMatchedInvoice(t, invoice).isErr);
@@ -1618,6 +1654,8 @@ unittest {
     assert(ledger.creditInvoice(foreign, po, part.id, Number("C")).isErr);
     assert(ledger.creditInvoice(t, po, part.id, second.id).isErr);
     auto credited = ledger.creditInvoice(t, po, part.id, Number("C")).value();
+    assert(ledger.invoiceStanding(t, po, part.id, resolved) == InvoiceStanding.credited);
+    assert(ledger.invoiceStanding(t, po, second.id, resolved) == InvoiceStanding.payable);
     assert(credited.activeInvoices == 1 && credited.outstanding.amount.raw == 4_000_000);
     assert(ledger.creditInvoice(t, po, part.id, Number("D")).isErr);
     assert(ledger.recordPartialInvoice(t, 0, part).isErr);
