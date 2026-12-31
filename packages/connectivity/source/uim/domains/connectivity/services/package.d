@@ -13,3 +13,4 @@ public:
   import uim.domains.connectivity.services.endpoints;
   import uim.domains.connectivity.services.lifecycle;
   import uim.domains.connectivity.services.names;
+  import uim.domains.connectivity.services.cloud_network;
