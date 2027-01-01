@@ -14,6 +14,7 @@ Status: proposed; baseline 36ba6f330ecd5b912d6e92e181f39a65cc5ab900 (master).
 | Common users, tenant and account models | Domains | Preserve bounded contexts and public APIs |
 | Authentication, authorization, directory, trust | Domains / Neko Platform | Keep pure rules in Domains; runtime enforcement in Platform; security review required |
 | mydomain template | Developer | Evaluate generator reuse |
+| [Grundschutz ownership records](grundschutz-migration.md) | Domains identity types and Neko Grundschutz | Reconcile tenant, organization and person references separately from target objects. |
 | ERP backlog | Neko ERP | Evaluate ownership before moving anything |
 
 ## Proposed dependency direction
